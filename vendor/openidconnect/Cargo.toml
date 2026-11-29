@@ -41,7 +41,7 @@ name = "okta_device_grant"
 required-features = ["reqwest-blocking"]
 
 [dependencies]
-base64 = "0.21"
+base64 = "0.23"
 # Disable 'time' dependency since it triggers RUSTSEC-2020-0071 and we don't need it.
 chrono = { version = "0.4", default-features = false, features = [
     "clock",
