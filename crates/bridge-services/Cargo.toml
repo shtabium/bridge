@@ -15,7 +15,7 @@ reqwest = { version = "=0.12.24", default-features = false, features = ["rustls-
 tokio = { version = "=1.48.0", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
 openidconnect = { version = "=4.0.1", default-features = false, features = ["reqwest", "rustls-tls", "timing-resistant-secret-traits"] }
 futures-util = "=0.3.31"
-bytes = "=1.11.1"
+bytes = "=1.12.2"
 sha2 = "=0.10.9"
 base64 = "=0.22.1"
 rust_decimal = "=1.43.0"
