@@ -31,4 +31,4 @@ windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Graph
 fs2 = "=0.4.3"
 
 [target.'cfg(any(windows, target_os = "macos"))'.build-dependencies]
-tauri-build = { version = "=2.7.1", features = [] }
+tauri-build = { version = "=2.7.2", features = [] }
