@@ -10,6 +10,6 @@
   },
   "dependencies": {
     "intl-messageformat": "10.7.18",
-    "@formatjs/icu-messageformat-parser": "2.11.4"
+    "@formatjs/icu-messageformat-parser": "3.5.23"
   }
 }
