@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bridge · Preview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          12px "Segoe UI",
+          system-ui,
+          sans-serif;
+        background: #141413;
+        color: #ddd;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      a {
+        position: fixed;
+        top: 14px;
+        left: 16px;
+        z-index: 2;
+        padding: 7px 10px;
+        border: 1px solid #ffffff14;
+        border-radius: 8px;
+        background: #1b1b19dd;
+        color: #a5a59a;
+        text-decoration: none;
+        backdrop-filter: blur(8px);
+      }
+      a:hover {
+        color: #eee;
+        border-color: #ffffff30;
+      }
+      a:focus-visible {
+        outline: 2px solid #c2d9a7;
+        outline-offset: 3px;
+      }
+      .canvas {
+        min-width: 100%;
+        min-height: 100vh;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        padding: 58px 24px 24px;
+        width: max-content;
+        background: radial-gradient(#ffffff09 0.7px, transparent 0.7px);
+        background-size: 16px 16px;
+      }
+      .frame {
+        overflow: hidden;
+        border-radius: 16px;
+        isolation: isolate;
+        line-height: 0;
+      }
+      .frame[data-surface="launcher"] {
+        border-radius: 44px;
+      }
+      .frame[data-surface="tray"] {
+        border-radius: 24px;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        background: transparent;
+        border-radius: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="/" aria-label="Back to Development Studio">← Back to studio</a>
+    <main class="canvas">
+      <div class="frame"><iframe title="Standalone preview"></iframe></div>
+    </main>
+    <script type="module">
+      import { subscribePreview } from "/__live.js";
+      const name = location.pathname.split("/")[2];
+      const query = new URLSearchParams(location.search);
+      const frame = document.querySelector("iframe"),
+        wrap = document.querySelector(".frame");
+      const defaults = {
+        launcher: [520, 700],
+        tray: [320, 330],
+        injected: [1100, 800],
+        byok: [1100, 800],
+      };
+      const size = defaults[name];
+      if (!size) throw Error("Unknown preview surface");
+      function dimension(value, fallback, min) {
+        const number = Number(value);
+        return Number.isInteger(number) && number >= min && number <= 16384
+          ? number
+          : fallback;
+      }
+      frame.style.width =
+        dimension(query.get("width"), size[0], name === "tray" ? 320 : 360) +
+        "px";
+      frame.style.height = dimension(query.get("height"), size[1], 160) + "px";
+      frame.style.colorScheme =
+        query.get("theme") === "light" ? "light" : "dark";
+      wrap.dataset.surface = name;
+      frame.title = name + " preview";
+      frame.src = "/" + name + "/?" + query;
+      window.addEventListener("message", (event) => {
+        if (
+          event.origin !== location.origin ||
+          event.source !== frame.contentWindow ||
+          event.data?.type !== "bridge-preview-size" ||
+          ["injected", "byok"].includes(name) ||
+          !Number.isFinite(event.data.height)
+        )
+          return;
+        frame.style.height =
+          Math.max(
+            name === "tray" ? 180 : 260,
+            Math.min(1600, event.data.height),
+          ) + "px";
+      });
+      let shellRevision;
+      subscribePreview(window, {
+        state(state) {
+          const next = state.instance + ":" + state.workbench;
+          if (shellRevision !== undefined && next !== shellRevision)
+            location.reload();
+          shellRevision = next;
+        },
+      });
+    </script>
+  </body>
+</html>

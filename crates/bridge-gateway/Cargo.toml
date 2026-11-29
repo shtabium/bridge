@@ -1,0 +1,23 @@
+[package]
+name = "bridge-gateway"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+bridge-core = { path = "../bridge-core" }
+bridge-platform = { path = "../bridge-platform" }
+bridge-storage = { path = "../bridge-storage" }
+bridge-services = { path = "../bridge-services" }
+axum = "=0.8.8"
+tokio = { version = "=1.48.0", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }
+futures-util = "=0.3.31"
+bytes = "=1.11.1"
+serde_json.workspace = true
+async-stream = "=0.3.6"
+getrandom = "=0.3.4"
+
+[dev-dependencies]
+tempfile = "=3.23.0"
+reqwest = { version = "=0.12.24", default-features = false, features = ["rustls-tls", "stream", "json"] }

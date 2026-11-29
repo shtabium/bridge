@@ -1,0 +1,5065 @@
+{
+  "en": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "Last test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "s" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " model" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "Edit " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " endpoint" }
+    ],
+    "message.p0.api.key": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " API key" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "Test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " models available · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "s" }
+    ],
+    "message.edit.p0": [
+      { "type": 0, "value": "Edit " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " top-ups are currently unavailable." }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "Enter an exact cent amount between $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " and $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "." }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "Earn " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% on each invited person’s first " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " top-ups until " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", then " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%. That’s our marketing investment." }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " is recommended for most tasks. Higher levels allow more reasoning and can take longer and use more tokens."
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " added to your Shtabium balance." }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "Service status: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " weeks ago" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " request" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " context tokens" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% used" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " per " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "Temperature " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " context · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " max output · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "About " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " is recommended for most tasks. Higher levels trade time and token usage for deeper reasoning."
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "Default · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      {
+        "type": 0,
+        "value": "Use letters, numbers, underscores or hyphens for "
+      },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "Choose a supported " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 0, "value": "Enter " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " between " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " and " },
+      { "type": 1, "value": "p2" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " is required for the selected mode." }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "You can attach up to " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " files." }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0": [
+      { "type": 0, "value": "Remove " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.add.p0": [
+      { "type": 0, "value": "Add " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "Messages must be " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " characters or shorter." }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "You earned $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " from a referral’s top-up." }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " top-ups" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "Earn rewards on their first " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " paid top-ups." }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "Top-up amount in " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "You receive $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " on " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ": " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " required, " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " received" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "Payment amount in " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.discount": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% discount" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " off · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " provider(s) · configuration revision " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Keys remain in the OS vault." }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " providers · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " models · prices in USD per 1M tokens" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " of " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " tokens in the current model context." }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% of " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " models · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " channels" }
+    ],
+    "message.p0.models": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " models" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "Route: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · per 1M tokens" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " is available. " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 0, "value": "Download " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 0, "value": "Remove " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " window" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "Shtabium access is " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " requests missing usage" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " recorded tokens" }
+    ],
+    "models.available": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " model available" }]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " models available" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "notifications.weeksAgo": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " week ago" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " weeks ago" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.chatPartial": [
+      { "type": 0, "value": "Recorded chat spend (partial estimate): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; costs unavailable for " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". The complete total is unknown." }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "Display conversion: $1 = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Recorded charges are unchanged." }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 0, "value": "Pay " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "; receive USD " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " API credit." }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "Pay " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "; expires " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      { "type": 0, "value": "Recorded BYOK spend (partial estimate): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; costs unavailable for " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". The complete total is unknown. Missing cache details use regular input pricing. Provider billing is authoritative."
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " recorded tokens; counters unavailable for " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". The complete total is unknown." }
+    ],
+    "usage.tokensComplete": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " recorded tokens. Input + output; cache and reasoning are included, never counted twice."
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "Synthetic estimate using " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " pricing for the selected model; all mock channels currently use the same managed test adapter."
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " recorded tokens; incomplete total" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex is running in the tray with no open windows. Bridge will close "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " background Desktop instance" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " background Desktop instances" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " and open one debug window. Closed windows and their state will not be restored; active work and unsaved drafts may be lost."
+      }
+    ],
+    "launcher.windowRestart": [
+      {
+        "type": 0,
+        "value": "Bridge needs debugging access to show its interface. Windows detected: "
+      },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": ". Windows to close: " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": ". Debug windows to keep: " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": ". " },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "The background instance without debugging will also close. "
+              }
+            ]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [{ "type": 0, "value": "One new debug window will open." }]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Bridge will connect to the existing debug windows."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": " Closed windows and their state will not be restored; active work and unsaved drafts may be lost. New windows opened from a debug window remain available to Bridge."
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " of " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " context tokens · " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "% used" }
+    ],
+    "usage.contextPartial": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " context tokens used; capacity unavailable" }
+    ],
+    "models.count": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": { "value": [{ "type": 7 }, { "type": 0, "value": " model" }] },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " models" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.requests": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " request" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " requests" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "Test successful" }] },
+          "other": { "value": [{ "type": 0, "value": "Test finished" }] }
+        }
+      },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " models available · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": "s" }
+    ],
+    "models.availability": [
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " models available" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "Use increments of " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": "s" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "Enter " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " or higher." }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "Enter " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " or lower." }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core refused the request (" },
+      { "type": 1, "value": "code" },
+      {
+        "type": 0,
+        "value": "). Refresh limits or sign in again before continuing."
+      }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "Upload cannot continue (" },
+      { "type": 1, "value": "state" },
+      { "type": 0, "value": "). Remove the file before selecting another." }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " top-ups are unavailable in Core." }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "Uploading file: " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "The file cannot be attached: " },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "." }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "Per " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "From " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "Up to " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " tokens, inclusive" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "Tier " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [{ "type": 0, "value": "No unread support messages" }]
+          },
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " unread support message" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " unread support messages" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "Pay by " },
+      { "type": 1, "value": "time" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "+" },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " paid, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " to balance" }
+    ],
+    "topup.presetBonus": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " paid, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " to balance, including " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "Includes " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "Orders (" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": ")" }
+    ]
+  },
+  "zh-Hans": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "上次测试 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " 秒" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个模型" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "编辑 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 接口地址" }
+    ],
+    "message.p0.api.key": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " API 密钥" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "测试 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " 个模型可用 · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " 秒" }
+    ],
+    "message.edit.p0": [
+      { "type": 0, "value": "编辑 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 0, "value": "暂不支持 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 充值。" }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "请输入 $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 至 $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 之间的金额，精确到美分。" }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "截至 " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "，每位受邀用户的前 " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 次充值可获 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% 奖励，之后为 " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%。这是我们对推广的投入。" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      { "type": 0, "value": "大多数任务建议使用 " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": "。更高强度会增加推理，也可能消耗更多时间和 token。"
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " 已计入你的 Shtabium 余额。" }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "服务状态：" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "。" }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 周前" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 次请求" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 0, "value": "上下文 token：" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 0, "value": "已使用 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "，每 " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " token" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "温度 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 0, "value": "上下文 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · 最大输出 " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "关于 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      { "type": 0, "value": "大多数任务建议使用 " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": "。更高强度会以更多时间和 token 换取更深入的推理。"
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "默认 · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 只能包含字母、数字、下划线或连字符。" }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "请选择支持的 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "。" }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 的值需介于 " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 和 " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " 之间" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "。" }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 0, "value": "所选模式需要填写 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "。" }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "最多可附加 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个文件。" }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0": [
+      { "type": 0, "value": "移除 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.add.p0": [
+      { "type": 0, "value": "添加 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "消息不能超过 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个字符。" }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "你从受邀用户的充值中获得了 $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "。" }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 次充值" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "从对方前 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 次付费充值中获得奖励。" }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "充值金额（" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "）" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "你将收到 $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "（" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "）：需要 " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "，已收到 " },
+      { "type": 1, "value": "p3" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "付款金额（" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "）" }
+    ],
+    "message.p0.discount": [
+      { "type": 0, "value": "优惠 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 优惠 · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个服务商 · 配置版本 " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "。密钥保存在系统安全存储中。" }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个服务商 · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 个模型 · 价格为美元/百万 token" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 0, "value": "当前模型上下文中已使用 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " token。" }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% / " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个模型 · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 个通道" }
+    ],
+    "message.p0.models": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个模型" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "路由：" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · 每百万 token" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 已推出。" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 0, "value": "下载 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 0, "value": "移除 " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个窗口" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "Shtabium 访问状态：" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "。" }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 次请求缺少用量数据" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 0, "value": "已记录 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " token" }
+    ],
+    "models.available": [
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": " 个模型可用" }
+    ],
+    "notifications.weeksAgo": [
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": " 周前" }
+    ],
+    "usage.chatPartial": [
+      { "type": 0, "value": "已记录的对话费用（部分估算）：" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "；" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 的费用不可用。完整总额未知。" }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "显示汇率：1 美元 = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "。已记录的扣费不变。" }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 0, "value": "支付 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "，获得 " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " 美元 API 余额。" }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "支付 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "；有效期至 " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      { "type": 0, "value": "已记录的 BYOK 费用（部分估算）：" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "；" },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": " 的费用不可用。完整总额未知。缺少缓存信息时按普通输入价格估算，最终以服务商账单为准。"
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 0, "value": "已记录 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个 token；" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " 的计数不可用。完整总量未知。" }
+    ],
+    "usage.tokensComplete": [
+      { "type": 0, "value": "已记录 " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " 个 token。包含输入和输出；缓存和推理已包含在内，不会重复计数。"
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "按所选模型的 " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " 价格生成的模拟估算；所有模拟通道目前均使用同一个托管测试适配器。"
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 0, "value": "已记录 " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " 个 token；总量不完整" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex 正在托盘中运行，没有打开的窗口。Bridge 将关闭 "
+      },
+      { "type": 1, "value": "count" },
+      {
+        "type": 0,
+        "value": " 个后台 Desktop 实例，并打开一个调试窗口。已关闭窗口及其状态不会恢复；正在进行的工作和未保存的草稿可能丢失。"
+      }
+    ],
+    "launcher.windowRestart": [
+      { "type": 0, "value": "Bridge 需要调试权限才能显示界面。检测到 " },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " 个窗口，将关闭 " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": " 个，保留 " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": " 个调试窗口。" },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [{ "type": 0, "value": "未启用调试的后台实例也将关闭。" }]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [{ "type": 0, "value": "将打开一个新的调试窗口。" }]
+          },
+          "other": {
+            "value": [{ "type": 0, "value": "Bridge 将连接到现有调试窗口。" }]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": "已关闭窗口及其状态不会恢复；正在进行的工作和未保存的草稿可能丢失。从调试窗口打开的新窗口仍可连接到 Bridge。"
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 0, "value": "上下文已用 " },
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " 个 token · " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "usage.contextPartial": [
+      { "type": 0, "value": "上下文已用 " },
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " 个 token；容量未知" }
+    ],
+    "models.count": [
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": " 个模型" }
+    ],
+    "usage.requests": [
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": " 个请求" }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "测试成功" }] },
+          "other": { "value": [{ "type": 0, "value": "测试完成" }] }
+        }
+      },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " 个模型可用 · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " 秒" }
+    ],
+    "models.availability": [
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " 个模型可用" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "请按 " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " 的步长输入。" }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " 秒" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "请输入不小于 " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " 的值。" }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "请输入不大于 " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " 的值。" }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core 拒绝了请求（" },
+      { "type": 1, "value": "code" },
+      { "type": 0, "value": "）。请刷新限额或重新登录后再继续。" }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "无法继续上传（" },
+      { "type": 1, "value": "state" },
+      { "type": 0, "value": "）。请先移除此文件，再选择其他文件。" }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 0, "value": "Core 暂不支持 " },
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " 充值。" }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "正在上传文件：" },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "无法附加文件：" },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "。" }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "每 " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " token" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " token" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "从 " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " token 起" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "不超过 " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " token（含）" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "档位 " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": { "value": [{ "type": 0, "value": "没有未读客服消息" }] },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " 条未读客服消息" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "请在 " },
+      { "type": 1, "value": "time" },
+      { "type": 0, "value": " 前付款" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "赠送 +" },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 0, "value": "支付 " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": "，到账 " },
+      { "type": 1, "value": "credit" }
+    ],
+    "topup.presetBonus": [
+      { "type": 0, "value": "支付 " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": "，到账 " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": "，其中赠送 " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "含赠送金额 " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "订单（" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": "）" }
+    ]
+  },
+  "uk": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "Останній тест " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " с" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 0, "value": "Моделей: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "Редагувати адресу API " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.api.key": [
+      { "type": 0, "value": "Ключ API " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "Тест " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · доступно моделей: " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " с" }
+    ],
+    "message.edit.p0": [
+      { "type": 0, "value": "Редагувати " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 0, "value": "Поповнення в " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " зараз недоступне." }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "Уведіть суму від $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " до $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " з точністю до цента." }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "Отримуйте " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% із перших " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " поповнень кожного запрошеного до " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", потім — " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%. Це наші інвестиції в просування." }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      { "type": 0, "value": "Для більшості завдань рекомендовано " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Вищі рівні дають більше міркування, але можуть потребувати більше часу й токенів."
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 0, "value": "На баланс Shtabium зараховано " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": "." }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "Стан сервісу: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 0, "value": "Тижнів тому: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 0, "value": "Запитів: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 0, "value": "Токени контексту: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 0, "value": "Використано " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " за " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " токенів" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "Температура " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 0, "value": "Контекст " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · макс. вихід " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "Про " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      { "type": 0, "value": "Для більшості завдань рекомендовано " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Вищі рівні дають глибші міркування ціною часу й токенів."
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "Типово · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      { "type": 0, "value": "Для " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " використовуйте літери, цифри, підкреслення або дефіси."
+      }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "Виберіть підтримуване значення " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 0, "value": "Укажіть " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " у межах від " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " до " },
+      { "type": 1, "value": "p2" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 0, "value": "Для вибраного режиму потрібно вказати " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "Можна додати до " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " файлів." }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " КБ" }
+    ],
+    "message.remove.p0": [
+      { "type": 0, "value": "Видалити " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " КБ" }
+    ],
+    "message.add.p0": [
+      { "type": 0, "value": "Додати " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "Повідомлення має містити не більш ніж " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " символів." }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "Ви отримали $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " за поповнення запрошеної людини." }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 0, "value": "Поповнень: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "Отримуйте винагороду за перші " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " платних поповнень." }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "Сума поповнення в " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "Ви отримаєте $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " у мережі " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ": потрібно " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", отримано " },
+      { "type": 1, "value": "p3" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "Сума оплати в " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.discount": [
+      { "type": 0, "value": "Знижка " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 0, "value": "Економія " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 0, "value": "Провайдерів: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · редакція конфігурації " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Ключі залишаються в захищеному сховищі ОС." }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 0, "value": "Провайдерів: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · моделей: " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · ціни в USD за 1 млн токенів" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 0, "value": "У поточному контексті моделі: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " із " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " токенів." }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% із " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 0, "value": "Моделей: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · каналів: " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models": [
+      { "type": 0, "value": "Моделей: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "Маршрут: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · за 1 млн токенів" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Доступне оновлення Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": ". " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 0, "value": "Завантажити " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " КБ" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 0, "value": "Видалити " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 0, "value": "Вікон: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "Стан доступу Shtabium: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 0, "value": "Запитів без даних використання: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 0, "value": "Зафіксовано токенів: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "models.available": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 0, "value": "Доступна " },
+              { "type": 7 },
+              { "type": 0, "value": " модель" }
+            ]
+          },
+          "few": {
+            "value": [
+              { "type": 0, "value": "Доступні " },
+              { "type": 7 },
+              { "type": 0, "value": " моделі" }
+            ]
+          },
+          "many": {
+            "value": [
+              { "type": 0, "value": "Доступно " },
+              { "type": 7 },
+              { "type": 0, "value": " моделей" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 0, "value": "Доступно " },
+              { "type": 7 },
+              { "type": 0, "value": " моделі" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "notifications.weeksAgo": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " тиждень тому" }]
+          },
+          "few": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " тижні тому" }]
+          },
+          "many": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " тижнів тому" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " тижня тому" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.chatPartial": [
+      { "type": 0, "value": "Зафіксовані витрати чату (часткова оцінка): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; вартість недоступна для " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Повна сума невідома." }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "Курс для відображення: $1 = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Зафіксовані списання не змінюються." }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 0, "value": "Сплатіть " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " й отримайте " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " USD на API-баланс." }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "До сплати: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "; дійсна до " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      { "type": 0, "value": "Зафіксовані витрати BYOK (часткова оцінка): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; вартість недоступна для " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". Повна сума невідома. За відсутності даних кешу застосовується звичайна ціна введення. Остаточні суми визначає провайдер."
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 0, "value": "Зафіксовано токенів: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; лічильники недоступні для " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Повна кількість невідома." }
+    ],
+    "usage.tokensComplete": [
+      { "type": 0, "value": "Зафіксовано токенів: " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Введення + виведення; кеш і міркування вже включено, без подвійного підрахунку."
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "Тестова оцінка за цінами " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " для вибраної моделі; усі тестові канали наразі використовують один управляемый тестовый адаптер."
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 0, "value": "Зафіксовано токенів: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; підсумок неповний" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex працює в треї без відкритих вікон. Bridge закриє "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фоновий екземпляр Desktop" }
+            ]
+          },
+          "few": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фонові екземпляри Desktop" }
+            ]
+          },
+          "many": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фонових екземплярів Desktop" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фонового екземпляра Desktop" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " й відкриє одне вікно налагодження. Закриті вікна та їхній стан не відновляться; поточну роботу й незбережені чернетки можна втратити."
+      }
+    ],
+    "launcher.windowRestart": [
+      {
+        "type": 0,
+        "value": "Для показу інтерфейсу Bridge потрібен доступ до налагодження. Виявлено вікон: "
+      },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": ". Буде закрито: " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": ". Залишаться в режимі налагодження: " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": ". " },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Фоновий екземпляр без налагодження також закриється. "
+              }
+            ]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Відкриється одне нове вікно налагодження."
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Bridge під’єднається до наявних вікон налагодження."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": " Закриті вікна та їхній стан не відновляться; поточну роботу й незбережені чернетки можна втратити. Нові вікна, відкриті з вікна налагодження, залишаться доступними для Bridge."
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 0, "value": "Контекст: " },
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " із " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " токенів · використано " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "usage.contextPartial": [
+      { "type": 0, "value": "Використано токенів контексту: " },
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": "; місткість невідома" }
+    ],
+    "models.count": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " модель" }]
+          },
+          "few": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " моделі" }]
+          },
+          "many": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " моделей" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " моделі" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.requests": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запиту" }]
+          },
+          "few": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запитів" }]
+          },
+          "many": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запитів" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запиту" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "Перевірка успішна" }] },
+          "other": { "value": [{ "type": 0, "value": "Перевірку завершено" }] }
+        }
+      },
+      { "type": 0, "value": " · доступно моделей: " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " с" }
+    ],
+    "models.availability": [
+      { "type": 0, "value": "Доступно моделей: " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "Крок зміни: " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " с" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "Введіть " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " або більше." }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "Введіть " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " або менше." }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core відхилив запит (" },
+      { "type": 1, "value": "code" },
+      {
+        "type": 0,
+        "value": "). Оновіть ліміти або ввійдіть знову, перш ніж продовжити."
+      }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "Завантаження неможливо продовжити (" },
+      { "type": 1, "value": "state" },
+      { "type": 0, "value": "). Видаліть файл, перш ніж вибрати інший." }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 0, "value": "Поповнення в " },
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " недоступне в Core." }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "Завантаження файлу: " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "Не вдалося прикріпити файл: " },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "." }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "За " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " токенів" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " токенів" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "Від " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " токенів" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "До " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " токенів включно" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "Рівень " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [
+              { "type": 0, "value": "Немає непрочитаних повідомлень підтримки" }
+            ]
+          },
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитане повідомлення підтримки" }
+            ]
+          },
+          "few": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитані повідомлення підтримки" }
+            ]
+          },
+          "many": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитаних повідомлень підтримки" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитаного повідомлення підтримки" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "Сплатити до " },
+      { "type": 1, "value": "time" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "Бонус +" },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 0, "value": "До оплати " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": ", на баланс " },
+      { "type": 1, "value": "credit" }
+    ],
+    "topup.presetBonus": [
+      { "type": 0, "value": "До оплати " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": ", на баланс " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": ", включно з бонусом " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "З них бонус " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "Замовлення (" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": ")" }
+    ]
+  },
+  "ru": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "Последняя проверка " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " с" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 0, "value": "Моделей: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "Изменить адрес API " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.api.key": [
+      { "type": 0, "value": "Ключ API " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "Тест " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · доступно моделей: " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " с" }
+    ],
+    "message.edit.p0": [
+      { "type": 0, "value": "Редактировать " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 0, "value": "Пополнение в " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " сейчас недоступно." }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "Введите сумму от $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " до $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " с точностью до цента." }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "Получайте " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% с первых " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " пополнений каждого приглашённого до " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", затем — " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%. Это наши инвестиции в продвижение." }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      { "type": 0, "value": "Для большинства задач рекомендуется " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Более высокие уровни дают больше рассуждения, но могут требовать больше времени и токенов."
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 0, "value": "На баланс Shtabium зачислено " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": "." }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "Статус сервиса: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 0, "value": "Недель назад: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 0, "value": "Запросов: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 0, "value": "Токены контекста: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 0, "value": "Использовано " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " за " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " токенов" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "Температура " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 0, "value": "Контекст " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · макс. выход " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "О параметре " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      { "type": 0, "value": "Для большинства задач рекомендуется " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Более высокие уровни дают более глубокое рассуждение ценой времени и токенов."
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "По умолчанию · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      { "type": 0, "value": "Для " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " используйте буквы, цифры, подчёркивания или дефисы."
+      }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "Выберите допустимое значение " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 0, "value": "Укажите " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " в пределах от " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " до " },
+      { "type": 1, "value": "p2" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 0, "value": "Для выбранного режима нужно указать " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "Можно прикрепить до " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " файлов." }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " КБ" }
+    ],
+    "message.remove.p0": [
+      { "type": 0, "value": "Удалить " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " КБ" }
+    ],
+    "message.add.p0": [
+      { "type": 0, "value": "Добавить " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "Сообщение должно содержать не более " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " символов." }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "Вы получили $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " за пополнение приглашённого пользователя." }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 0, "value": "Пополнений: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "Получайте вознаграждение за первые " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " платных пополнений." }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "Сумма пополнения в " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "Вы получите $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " в сети " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ": требуется " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", получено " },
+      { "type": 1, "value": "p3" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "Сумма оплаты в " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.discount": [
+      { "type": 0, "value": "Скидка " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 0, "value": "Экономия " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 0, "value": "Провайдеров: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · редакция конфигурации " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Ключи остаются в защищённом хранилище ОС." }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 0, "value": "Провайдеров: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · моделей: " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · цены в USD за 1 млн токенов" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 0, "value": "В текущем контексте модели: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " из " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " токенов." }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% из " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 0, "value": "Моделей: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · каналов: " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models": [
+      { "type": 0, "value": "Моделей: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "Маршрут: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · за 1 млн токенов" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Доступно обновление Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": ". " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 0, "value": "Скачать " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " КБ" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 0, "value": "Удалить " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 0, "value": "Окон: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "Статус доступа Shtabium: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 0, "value": "Запросов без данных использования: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 0, "value": "Зафиксировано токенов: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "models.available": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 0, "value": "Доступна " },
+              { "type": 7 },
+              { "type": 0, "value": " модель" }
+            ]
+          },
+          "few": {
+            "value": [
+              { "type": 0, "value": "Доступны " },
+              { "type": 7 },
+              { "type": 0, "value": " модели" }
+            ]
+          },
+          "many": {
+            "value": [
+              { "type": 0, "value": "Доступно " },
+              { "type": 7 },
+              { "type": 0, "value": " моделей" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 0, "value": "Доступно " },
+              { "type": 7 },
+              { "type": 0, "value": " модели" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "notifications.weeksAgo": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " неделю назад" }]
+          },
+          "few": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " недели назад" }]
+          },
+          "many": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " недель назад" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " недели назад" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.chatPartial": [
+      {
+        "type": 0,
+        "value": "Зафиксированные расходы чата (частичная оценка): "
+      },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; стоимость недоступна для " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Полная сумма неизвестна." }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "Курс для отображения: $1 = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Зафиксированные списания не меняются." }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 0, "value": "Оплатите " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " и получите " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " USD на API-баланс." }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "К оплате: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "; действует до " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      {
+        "type": 0,
+        "value": "Зафиксированные расходы BYOK (частичная оценка): "
+      },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; стоимость недоступна для " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". Полная сумма неизвестна. При отсутствии данных о кеше применяется обычная цена ввода. Итоговые суммы определяет провайдер."
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 0, "value": "Зафиксировано токенов: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; счётчики недоступны для " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Полное количество неизвестно." }
+    ],
+    "usage.tokensComplete": [
+      { "type": 0, "value": "Зафиксировано токенов: " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Ввод + вывод; кеш и рассуждения уже включены, без двойного подсчёта."
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "Тестовая оценка по ценам " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " для выбранной модели; все тестовые каналы сейчас используют один управляемый тестовый адаптер."
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 0, "value": "Зафиксировано токенов: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; итог неполный" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex работает в трее без открытых окон. Bridge закроет "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фоновый экземпляр Desktop" }
+            ]
+          },
+          "few": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фоновых экземпляра Desktop" }
+            ]
+          },
+          "many": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фоновых экземпляров Desktop" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " фонового экземпляра Desktop" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " и откроет одно окно отладки. Закрытые окна и их состояние не восстановятся; текущую работу и несохранённые черновики можно потерять."
+      }
+    ],
+    "launcher.windowRestart": [
+      {
+        "type": 0,
+        "value": "Для показа интерфейса Bridge нужен доступ к отладке. Обнаружено окон: "
+      },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": ". Будет закрыто: " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": ". Останутся в режиме отладки: " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": ". " },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Фоновый экземпляр без отладки тоже закроется. "
+              }
+            ]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [
+              { "type": 0, "value": "Откроется одно новое окно отладки." }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Bridge подключится к существующим окнам отладки."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": " Закрытые окна и их состояние не восстановятся; текущую работу и несохранённые черновики можно потерять. Новые окна, открытые из окна отладки, останутся доступны для Bridge."
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 0, "value": "Контекст: " },
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " из " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " токенов · использовано " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "usage.contextPartial": [
+      { "type": 0, "value": "Использовано токенов контекста: " },
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": "; ёмкость неизвестна" }
+    ],
+    "models.count": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " модель" }]
+          },
+          "few": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " модели" }]
+          },
+          "many": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " моделей" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " модели" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.requests": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запроса" }]
+          },
+          "few": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запросов" }]
+          },
+          "many": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запросов" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " запроса" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "Проверка успешна" }] },
+          "other": { "value": [{ "type": 0, "value": "Проверка завершена" }] }
+        }
+      },
+      { "type": 0, "value": " · доступно моделей: " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " с" }
+    ],
+    "models.availability": [
+      { "type": 0, "value": "Доступно моделей: " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "Шаг изменения: " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " с" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "Введите " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " или больше." }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "Введите " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " или меньше." }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core отклонил запрос (" },
+      { "type": 1, "value": "code" },
+      {
+        "type": 0,
+        "value": "). Обновите лимиты или войдите снова, прежде чем продолжить."
+      }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "Загрузку нельзя продолжить (" },
+      { "type": 1, "value": "state" },
+      { "type": 0, "value": "). Удалите файл, прежде чем выбрать другой." }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 0, "value": "Пополнение в " },
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " недоступно в Core." }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "Загрузка файла: " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "Не удалось прикрепить файл: " },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "." }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "За " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " токенов" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " токенов" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "От " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " токенов" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "До " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " токенов включительно" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "Ступень " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [
+              { "type": 0, "value": "Нет непрочитанных сообщений поддержки" }
+            ]
+          },
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитанное сообщение поддержки" }
+            ]
+          },
+          "few": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитанных сообщения поддержки" }
+            ]
+          },
+          "many": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитанных сообщений поддержки" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " непрочитанных сообщения поддержки" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "Оплатить до " },
+      { "type": 1, "value": "time" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "Бонус +" },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 0, "value": "К оплате " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": ", на баланс " },
+      { "type": 1, "value": "credit" }
+    ],
+    "topup.presetBonus": [
+      { "type": 0, "value": "К оплате " },
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": ", на баланс " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": ", включая бонус " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "Из них бонус " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "Заказы (" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": ")" }
+    ]
+  },
+  "de": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "Letzter Test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " s" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 0, "value": "Modelle: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "Endpunkt von " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " bearbeiten" }
+    ],
+    "message.p0.api.key": [
+      { "type": 0, "value": "API-Schlüssel für " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "Test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " Modelle verfügbar · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " s" }
+    ],
+    "message.edit.p0": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " bearbeiten" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 0, "value": "Aufladungen in " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " sind derzeit nicht verfügbar." }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "Betrag zwischen $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " und $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " auf den Cent genau eingeben." }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "Bis " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " erhältst du " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% auf die ersten " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Aufladungen jeder eingeladenen Person, danach " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%. Das ist unsere Investition ins Marketing." }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      { "type": 0, "value": "Für die meisten Aufgaben wird " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " empfohlen. Höhere Stufen erlauben mehr Denkarbeit, können aber mehr Zeit und Tokens benötigen."
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " wurden deinem Shtabium-Guthaben gutgeschrieben." }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "Dienststatus: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 0, "value": "Vor " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Wochen" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 0, "value": "Anfragen: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 0, "value": "Kontexttokens: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% belegt" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " pro " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " Tokens" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "Temperatur " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 0, "value": "Kontext " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · max. Ausgabe " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "Über " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      { "type": 0, "value": "Für die meisten Aufgaben wird " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " empfohlen. Höhere Stufen ermöglichen tieferes Denken, benötigen aber mehr Zeit und Tokens."
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "Standard · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      { "type": 0, "value": "Verwende für " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " Buchstaben, Zahlen, Unterstriche oder Bindestriche."
+      }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "Wähle einen unterstützten Wert für " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 0, "value": "Gib für " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " einen Wert zwischen " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " und " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " ein" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " ist für den gewählten Modus erforderlich." }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "Du kannst bis zu " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Dateien anhängen." }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " entfernen" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.add.p0": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " hinzufügen" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "Nachrichten dürfen höchstens " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Zeichen enthalten." }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "Du hast $" },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " durch die Aufladung einer eingeladenen Person verdient."
+      }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Aufladungen" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "Verdiene Prämien auf die ersten " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " bezahlten Aufladungen." }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "Aufladebetrag in " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "Du erhältst $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " auf " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ": " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " erforderlich, " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " erhalten" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "Zahlungsbetrag in " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.discount": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% Rabatt" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " günstiger · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 0, "value": "Anbieter: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · Konfigurationsversion " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Schlüssel bleiben im sicheren Systemspeicher." }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Anbieter · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Modelle · Preise in USD pro Mio. Tokens" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " von " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Tokens im aktuellen Modellkontext." }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% von " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Modelle · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Kanäle" }
+    ],
+    "message.p0.models": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Modelle" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "Route: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · pro Mio. Tokens" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " ist verfügbar. " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " herunterladen" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " entfernen" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 0, "value": "Fenster: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "Shtabium-Zugriffsstatus: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Anfragen ohne Nutzungsdaten" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " erfasste Tokens" }
+    ],
+    "models.available": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " Modell verfügbar" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " Modelle verfügbar" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "notifications.weeksAgo": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 0, "value": "Vor " },
+              { "type": 7 },
+              { "type": 0, "value": " Woche" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 0, "value": "Vor " },
+              { "type": 7 },
+              { "type": 0, "value": " Wochen" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.chatPartial": [
+      { "type": 0, "value": "Erfasste Chatkosten (Teilschätzung): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; für " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " fehlen Kostendaten. Gesamtbetrag unbekannt." }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "Anzeigeumrechnung: 1 $ = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Erfasste Abbuchungen bleiben unverändert." }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " zahlen und " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " USD API-Guthaben erhalten." }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "Zu zahlen: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "; gültig bis " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      { "type": 0, "value": "Erfasste BYOK-Kosten (Teilschätzung): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; für " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": " fehlen Kostendaten. Gesamtbetrag unbekannt. Ohne Cachedaten gilt der reguläre Eingabepreis. Maßgeblich ist die Anbieterrechnung."
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " erfasste Tokens; Zähler für " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " fehlen. Gesamtsumme unbekannt." }
+    ],
+    "usage.tokensComplete": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " erfasste Tokens. Eingabe + Ausgabe; Cache und Reasoning sind enthalten und werden nie doppelt gezählt."
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "Testschätzung mit " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": "-Preisen für das gewählte Modell; alle simulierten Kanäle verwenden derzeit denselben verwalteten Testadapter."
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " erfasste Tokens; unvollständige Summe" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex läuft im Infobereich ohne offene Fenster. Bridge schließt "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " Desktop-Hintergrundinstanz" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " Desktop-Hintergrundinstanzen" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " und öffnet ein Debugfenster. Geschlossene Fenster und ihr Zustand werden nicht wiederhergestellt; laufende Arbeit und ungespeicherte Entwürfe können verloren gehen."
+      }
+    ],
+    "launcher.windowRestart": [
+      {
+        "type": 0,
+        "value": "Bridge benötigt Debugzugriff für seine Oberfläche. Erkannte Fenster: "
+      },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": ". Zu schließen: " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": ". Beibehaltene Debugfenster: " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": ". " },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Die Hintergrundinstanz ohne Debugzugriff wird ebenfalls geschlossen. "
+              }
+            ]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [
+              { "type": 0, "value": "Ein neues Debugfenster wird geöffnet." }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Bridge verbindet sich mit den vorhandenen Debugfenstern."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": " Geschlossene Fenster und ihr Zustand werden nicht wiederhergestellt; laufende Arbeit und ungespeicherte Entwürfe können verloren gehen. Aus Debugfenstern geöffnete Fenster bleiben für Bridge erreichbar."
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " von " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " Kontext-Tokens · " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "% belegt" }
+    ],
+    "usage.contextPartial": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " Kontext-Tokens verwendet; Kapazität unbekannt" }
+    ],
+    "models.count": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " Modell" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " Modelle" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.requests": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " Anfrage" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " Anfragen" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "Test erfolgreich" }] },
+          "other": { "value": [{ "type": 0, "value": "Test abgeschlossen" }] }
+        }
+      },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " Modelle verfügbar · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " s" }
+    ],
+    "models.availability": [
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " Modelle verfügbar" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "Verwende Schritte von " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " s" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "Gib mindestens " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " ein." }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "Gib höchstens " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": " ein." }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core hat die Anfrage abgelehnt (" },
+      { "type": 1, "value": "code" },
+      {
+        "type": 0,
+        "value": "). Aktualisiere die Limits oder melde dich erneut an, bevor du fortfährst."
+      }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "Der Upload kann nicht fortgesetzt werden (" },
+      { "type": 1, "value": "state" },
+      {
+        "type": 0,
+        "value": "). Entferne die Datei, bevor du eine andere auswählst."
+      }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 0, "value": "Aufladungen in " },
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " sind in Core nicht verfügbar." }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "Dateiupload: " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "Die Datei kann nicht angehängt werden: " },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "." }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "Pro " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " Token" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " Token" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "Ab " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " Token" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "Bis einschließlich " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " Token" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "Stufe " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [
+              { "type": 0, "value": "Keine ungelesenen Supportnachrichten" }
+            ]
+          },
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " ungelesene Supportnachricht" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " ungelesene Supportnachrichten" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "Zahlbar bis " },
+      { "type": 1, "value": "time" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "+" },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " Bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " Zahlung, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " Guthaben" }
+    ],
+    "topup.presetBonus": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " Zahlung, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " Guthaben, inklusive " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " Bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "Enthält " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " Bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "Bestellungen (" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": ")" }
+    ]
+  },
+  "fr": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "Dernier test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " s" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 0, "value": "Modèles : " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "Modifier le point d’accès de " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.api.key": [
+      { "type": 0, "value": "Clé API de " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "Test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " modèles disponibles · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " s" }
+    ],
+    "message.edit.p0": [
+      { "type": 0, "value": "Modifier " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 0, "value": "Les recharges en " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " sont indisponibles pour le moment." }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "Saisissez un montant entre $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " et $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ", au centime près." }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "Recevez " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% sur les " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": " premières recharges de chaque personne invitée jusqu’au "
+      },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", puis " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%. C’est notre investissement marketing." }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      { "type": 0, "value": "Le niveau " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " est recommandé pour la plupart des tâches. Les niveaux supérieurs permettent davantage de raisonnement, mais peuvent demander plus de temps et de tokens."
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " ont été ajoutés à votre solde Shtabium." }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "État du service : " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 0, "value": "Il y a " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " semaines" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 0, "value": "Requêtes : " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 0, "value": "Tokens de contexte : " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% utilisé" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " par " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "Température " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 0, "value": "Contexte " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · sortie max. " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "À propos de " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      { "type": 0, "value": "Le niveau " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " est recommandé pour la plupart des tâches. Les niveaux supérieurs permettent un raisonnement plus poussé au prix de temps et de tokens supplémentaires."
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "Par défaut · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      {
+        "type": 0,
+        "value": "Utilisez des lettres, chiffres, traits de soulignement ou tirets pour "
+      },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "Choisissez une valeur prise en charge pour " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 0, "value": "Saisissez pour " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " une valeur comprise entre " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " et " },
+      { "type": 1, "value": "p2" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " est requis pour le mode sélectionné." }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "Vous pouvez joindre jusqu’à " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " fichiers." }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " Ko" }
+    ],
+    "message.remove.p0": [
+      { "type": 0, "value": "Retirer " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Ko" }
+    ],
+    "message.add.p0": [
+      { "type": 0, "value": "Ajouter " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "Les messages ne doivent pas dépasser " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " caractères." }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "Vous avez gagné $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " grâce à la recharge d’une personne parrainée." }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " recharges" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "Recevez des récompenses sur les " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " premières recharges payantes." }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "Montant de la recharge en " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "Vous recevez $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " sur " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " : " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " requis, " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " reçus" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "Montant du paiement en " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.discount": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% de réduction" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " de réduction · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 0, "value": "Fournisseurs : " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · version de configuration " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". Les clés restent dans le stockage sécurisé du système."
+      }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " fournisseurs · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " modèles · tarifs en USD par million de tokens" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " sur " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " tokens dans le contexte actuel du modèle." }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% de " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " modèles · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " canaux" }
+    ],
+    "message.p0.models": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " modèles" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "Route : " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · par million de tokens" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " est disponible. " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 0, "value": "Télécharger " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " Ko" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 0, "value": "Retirer " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 0, "value": "Fenêtres : " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "État de l’accès à Shtabium : " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " requêtes sans données d’utilisation" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " tokens enregistrés" }
+    ],
+    "models.available": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " modèle disponible" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " modèles disponibles" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "notifications.weeksAgo": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 0, "value": "Il y a " },
+              { "type": 7 },
+              { "type": 0, "value": " semaine" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 0, "value": "Il y a " },
+              { "type": 7 },
+              { "type": 0, "value": " semaines" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.chatPartial": [
+      {
+        "type": 0,
+        "value": "Coût enregistré de la conversation (estimation partielle) : "
+      },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " ; coût indisponible pour " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Le total complet est inconnu." }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "Conversion d’affichage : 1 $ = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Les montants facturés restent inchangés." }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 0, "value": "Payez " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " et recevez " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " USD de crédit API." }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "À payer : " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " ; expire le " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      { "type": 0, "value": "Coût BYOK enregistré (estimation partielle) : " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " ; coût indisponible pour " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". Le total complet est inconnu. Sans détail du cache, le tarif d’entrée normal est appliqué. La facture du fournisseur fait foi."
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " tokens enregistrés ; compteurs indisponibles pour "
+      },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Le total complet est inconnu." }
+    ],
+    "usage.tokensComplete": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " tokens enregistrés. Entrée + sortie ; cache et raisonnement sont inclus, sans double comptage."
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "Estimation de test aux tarifs " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " du modèle sélectionné ; tous les canaux simulés utilisent actuellement le même adaptateur de test géré."
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " tokens enregistrés ; total incomplet" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex s’exécute dans la zone de notification sans fenêtre ouverte. Bridge fermera "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " instance Desktop en arrière-plan" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " instances Desktop en arrière-plan" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " et ouvrira une fenêtre de débogage. Les fenêtres fermées et leur état ne seront pas restaurés ; le travail en cours et les brouillons non enregistrés peuvent être perdus."
+      }
+    ],
+    "launcher.windowRestart": [
+      {
+        "type": 0,
+        "value": "Bridge a besoin du débogage pour afficher son interface. Fenêtres détectées : "
+      },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": ". À fermer : " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": ". Fenêtres de débogage conservées : " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": ". " },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "L’instance en arrière-plan sans débogage sera également fermée. "
+              }
+            ]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Une nouvelle fenêtre de débogage s’ouvrira."
+              }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Bridge se connectera aux fenêtres de débogage existantes."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": " Les fenêtres fermées et leur état ne seront pas restaurés ; le travail en cours et les brouillons non enregistrés peuvent être perdus. Les nouvelles fenêtres ouvertes depuis une fenêtre de débogage resteront accessibles à Bridge."
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " sur " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " tokens de contexte · " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "% utilisés" }
+    ],
+    "usage.contextPartial": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " tokens de contexte utilisés ; capacité inconnue" }
+    ],
+    "models.count": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " modèle" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " modèles" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.requests": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " requête" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " requêtes" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "Test réussi" }] },
+          "other": { "value": [{ "type": 0, "value": "Test terminé" }] }
+        }
+      },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " modèles disponibles · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " s" }
+    ],
+    "models.availability": [
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " modèles disponibles" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "Utilisez un pas de " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " s" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "Saisissez une valeur supérieure ou égale à " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "Saisissez une valeur inférieure ou égale à " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core a refusé la demande (" },
+      { "type": 1, "value": "code" },
+      {
+        "type": 0,
+        "value": "). Actualisez les limites ou reconnectez-vous avant de continuer."
+      }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "Impossible de poursuivre le transfert (" },
+      { "type": 1, "value": "state" },
+      {
+        "type": 0,
+        "value": "). Retirez le fichier avant d’en choisir un autre."
+      }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 0, "value": "Les recharges en " },
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " sont indisponibles dans Core." }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "Envoi du fichier : " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": " %" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "Impossible de joindre le fichier : " },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "." }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "Pour " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "À partir de " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " tokens" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "Jusqu’à " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " tokens inclus" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "Palier " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [{ "type": 0, "value": "Aucun message du support non lu" }]
+          },
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " message du support non lu" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " messages du support non lus" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "À payer avant le " },
+      { "type": 1, "value": "time" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "Bonus +" },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " à payer, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " crédités" }
+    ],
+    "topup.presetBonus": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " à payer, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " crédités, dont " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " de bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "Dont " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " de bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "Commandes (" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": ")" }
+    ]
+  },
+  "it": {
+    "message.last.test.p0.p1p2.p3s": [
+      { "type": 0, "value": "Ultimo test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " s" }
+    ],
+    "message.p0.modelp1": [
+      { "type": 0, "value": "Modelli: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.edit.p0.endpoint": [
+      { "type": 0, "value": "Modifica endpoint di " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.api.key": [
+      { "type": 0, "value": "Chiave API di " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.test.p0.p1.p2.models.available.p3s": [
+      { "type": 0, "value": "Test " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " modelli disponibili · " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " s" }
+    ],
+    "message.edit.p0": [
+      { "type": 0, "value": "Modifica " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.top.ups.are.currently.unavailable": [
+      { "type": 0, "value": "Le ricariche in " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " non sono al momento disponibili." }
+    ],
+    "message.enter.an.exact.cent.amount.between.p0.and.p1": [
+      { "type": 0, "value": "Inserisci un importo tra $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " e $" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ", preciso al centesimo." }
+    ],
+    "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": [
+      { "type": 0, "value": "Ricevi il " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% sulle prime " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " ricariche di ogni persona invitata fino al " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", poi il " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "%. È il nostro investimento nel marketing." }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": [
+      {
+        "type": 0,
+        "value": "Per la maggior parte delle attività è consigliato "
+      },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Livelli superiori consentono più ragionamento, ma possono richiedere più tempo e token."
+      }
+    ],
+    "notifications.creditedAmount": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " accreditati sul tuo saldo Shtabium." }
+    ],
+    "message.service.status.p0": [
+      { "type": 0, "value": "Stato del servizio: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0p1.weeks.ago": [
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " settimane fa" }
+    ],
+    "message.p0.requestp1": [
+      { "type": 0, "value": "Richieste: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.p1.context.tokensp2": [
+      { "type": 0, "value": "Token di contesto: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.p0.used": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% utilizzato" }
+    ],
+    "message.p0.p1.p2.per.p3.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " per " },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": " token" }
+    ],
+    "message.temperature.p0": [
+      { "type": 0, "value": "Temperatura " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.context.p1.max.output.p2": [
+      { "type": 0, "value": "Contesto " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · output max " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p2" }
+    ],
+    "message.about.p0": [
+      { "type": 0, "value": "Informazioni su " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": [
+      {
+        "type": 0,
+        "value": "Per la maggior parte delle attività è consigliato "
+      },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": ". Livelli superiori offrono un ragionamento più approfondito, ma richiedono più tempo e token."
+      }
+    ],
+    "message.default.p0": [
+      { "type": 0, "value": "Predefinito · " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.use.letters.numbers.underscores.or.hyphens.for.p0": [
+      { "type": 0, "value": "Per " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " usa lettere, numeri, trattini bassi o trattini." }
+    ],
+    "message.choose.a.supported.p0": [
+      { "type": 0, "value": "Scegli un valore supportato per " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.enter.p0.between.p1.and.p2p3": [
+      { "type": 0, "value": "Inserisci per " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " un valore tra " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " e " },
+      { "type": 1, "value": "p2" },
+      { "type": 1, "value": "p3" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.is.required.for.the.selected.mode": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " è obbligatorio per la modalità selezionata." }
+    ],
+    "message.you.can.attach.up.to.p0.files": [
+      { "type": 0, "value": "Puoi allegare fino a " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " file." }
+    ],
+    "message.p0.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0": [
+      { "type": 0, "value": "Rimuovi " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.add.p0": [
+      { "type": 0, "value": "Aggiungi " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.messages.must.be.p0.characters.or.shorter": [
+      { "type": 0, "value": "I messaggi non possono superare " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " caratteri." }
+    ],
+    "message.you.earned.p0.from.a.referral.s.top.up": [
+      { "type": 0, "value": "Hai guadagnato $" },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " dalla ricarica di una persona invitata." }
+    ],
+    "message.p0.p1.top.ups": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " ricariche" }
+    ],
+    "message.earn.rewards.on.their.first.p0.paid.top.ups": [
+      { "type": 0, "value": "Guadagna ricompense sulle prime " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " ricariche a pagamento." }
+    ],
+    "message.top.up.amount.in.p0": [
+      { "type": 0, "value": "Importo della ricarica in " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.you.receive.p0": [
+      { "type": 0, "value": "Ricevi $" },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.on.p1.p2.required.p3.received": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " su " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ": richiesti " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": ", ricevuti " },
+      { "type": 1, "value": "p3" }
+    ],
+    "message.payment.amount.in.p0": [
+      { "type": 0, "value": "Importo del pagamento in " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.discount": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% di sconto" }
+    ],
+    "message.p0.p1.off.p2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " di sconto · " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": "%" }
+    ],
+    "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": [
+      { "type": 0, "value": "Provider: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · versione configurazione " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". Le chiavi rimangono nell’archivio sicuro del sistema."
+      }
+    ],
+    "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " provider · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " modelli · prezzi in USD per milione di token" }
+    ],
+    "message.p0.of.p1.tokens.in.the.current.model.context": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " di " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " token nel contesto attuale del modello." }
+    ],
+    "message.p0.of.p1": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "% di " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.p0.models.p1.channels": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " modelli · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " canali" }
+    ],
+    "message.p0.models": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " modelli" }
+    ],
+    "message.route.p0": [
+      { "type": 0, "value": "Rotta: " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.per.1m.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " / " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " · per milione di token" }
+    ],
+    "message.bridge.update.available": [
+      { "type": 0, "value": "Shtabium Bridge " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " è disponibile. " },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.download.p0": [
+      { "type": 0, "value": "Scarica " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.p1.kb.2": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " KB" }
+    ],
+    "message.remove.p0.2": [
+      { "type": 0, "value": "Rimuovi " },
+      { "type": 1, "value": "p0" }
+    ],
+    "message.p0.windowp1": [
+      { "type": 0, "value": "Finestre: " },
+      { "type": 1, "value": "p0" },
+      { "type": 1, "value": "p1" }
+    ],
+    "message.shtabium.access.is.p0": [
+      { "type": 0, "value": "Stato dell’accesso a Shtabium: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "." }
+    ],
+    "message.p0.requests.missing.usage": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " richieste senza dati di utilizzo" }
+    ],
+    "message.p0.recorded.tokens": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " token registrati" }
+    ],
+    "models.available": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " modello disponibile" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " modelli disponibili" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "notifications.weeksAgo": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " settimana fa" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " settimane fa" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.chatPartial": [
+      { "type": 0, "value": "Spesa registrata della chat (stima parziale): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; costi non disponibili per " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Il totale completo è sconosciuto." }
+    ],
+    "usage.displayConversion": [
+      { "type": 0, "value": "Conversione visualizzata: 1 $ = " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Gli addebiti registrati restano invariati." }
+    ],
+    "checkout.paymentCredit": [
+      { "type": 0, "value": "Paga " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": " e ricevi " },
+      { "type": 1, "value": "p2" },
+      { "type": 0, "value": " USD di credito API." }
+    ],
+    "checkout.quoteExpiry": [
+      { "type": 0, "value": "Da pagare: " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " " },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": "; scade il " },
+      { "type": 1, "value": "p2" }
+    ],
+    "usage.byokPartial": [
+      { "type": 0, "value": "Spesa BYOK registrata (stima parziale): " },
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": "; costi non disponibili per " },
+      { "type": 1, "value": "p1" },
+      {
+        "type": 0,
+        "value": ". Il totale completo è sconosciuto. Senza dettagli sulla cache si applica il prezzo di input standard. Fa fede la fattura del fornitore."
+      }
+    ],
+    "usage.tokensPartial": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " token registrati; contatori non disponibili per "
+      },
+      { "type": 1, "value": "p1" },
+      { "type": 0, "value": ". Il totale completo è sconosciuto." }
+    ],
+    "usage.tokensComplete": [
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " token registrati. Input + output; cache e ragionamento sono inclusi, senza conteggi duplicati."
+      }
+    ],
+    "usage.mockPricing": [
+      { "type": 0, "value": "Stima di prova con i prezzi " },
+      { "type": 1, "value": "p0" },
+      {
+        "type": 0,
+        "value": " del modello selezionato; tutti i canali simulati usano attualmente lo stesso adattatore di test gestito."
+      }
+    ],
+    "usage.trayPartial": [
+      { "type": 1, "value": "p0" },
+      { "type": 0, "value": " token registrati; totale incompleto" }
+    ],
+    "launcher.trayRestart": [
+      {
+        "type": 0,
+        "value": "Codex è attivo nell’area di notifica senza finestre aperte. Bridge chiuderà "
+      },
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " istanza Desktop in background" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " istanze Desktop in background" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      },
+      {
+        "type": 0,
+        "value": " e aprirà una finestra di debug. Le finestre chiuse e il loro stato non verranno ripristinati; il lavoro in corso e le bozze non salvate potrebbero andare persi."
+      }
+    ],
+    "launcher.windowRestart": [
+      {
+        "type": 0,
+        "value": "Bridge richiede l’accesso al debug per mostrare l’interfaccia. Finestre rilevate: "
+      },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": ". Da chiudere: " },
+      { "type": 1, "value": "close" },
+      { "type": 0, "value": ". Finestre di debug da mantenere: " },
+      { "type": 1, "value": "keep" },
+      { "type": 0, "value": ". " },
+      {
+        "type": 5,
+        "value": "background",
+        "options": {
+          "yes": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Verrà chiusa anche l’istanza in background senza debug. "
+              }
+            ]
+          },
+          "other": { "value": [] }
+        }
+      },
+      {
+        "type": 5,
+        "value": "open",
+        "options": {
+          "yes": {
+            "value": [
+              { "type": 0, "value": "Si aprirà una nuova finestra di debug." }
+            ]
+          },
+          "other": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Bridge si collegherà alle finestre di debug esistenti."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": 0,
+        "value": " Le finestre chiuse e il loro stato non verranno ripristinati; il lavoro in corso e le bozze non salvate potrebbero andare persi. Le nuove finestre aperte da una finestra di debug rimarranno accessibili a Bridge."
+      }
+    ],
+    "usage.contextKnown": [
+      { "type": 1, "value": "used" },
+      { "type": 0, "value": " di " },
+      { "type": 1, "value": "limit" },
+      { "type": 0, "value": " token di contesto · " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "% utilizzato" }
+    ],
+    "usage.contextPartial": [
+      { "type": 1, "value": "used" },
+      {
+        "type": 0,
+        "value": " token di contesto utilizzati; capacità sconosciuta"
+      }
+    ],
+    "models.count": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " modello" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " modelli" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "usage.requests": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "one": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " richiesta" }]
+          },
+          "other": {
+            "value": [{ "type": 7 }, { "type": 0, "value": " richieste" }]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "models.testResult": [
+      {
+        "type": 5,
+        "value": "success",
+        "options": {
+          "yes": { "value": [{ "type": 0, "value": "Test riuscito" }] },
+          "other": { "value": [{ "type": 0, "value": "Test terminato" }] }
+        }
+      },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " modelli disponibili · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " s" }
+    ],
+    "models.availability": [
+      { "type": 1, "value": "available" },
+      { "type": 0, "value": "/" },
+      { "type": 1, "value": "total" },
+      { "type": 0, "value": " modelli disponibili" }
+    ],
+    "validation.step": [
+      { "type": 0, "value": "Usa incrementi di " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "common.elapsed": [
+      { "type": 1, "value": "text" },
+      { "type": 0, "value": " · " },
+      { "type": 1, "value": "seconds" },
+      { "type": 0, "value": " s" }
+    ],
+    "validation.minimumValue": [
+      { "type": 0, "value": "Inserisci un valore maggiore o uguale a " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "validation.maximumValue": [
+      { "type": 0, "value": "Inserisci un valore minore o uguale a " },
+      { "type": 1, "value": "value" },
+      { "type": 0, "value": "." }
+    ],
+    "errors.referralRejected": [
+      { "type": 0, "value": "Core ha rifiutato la richiesta (" },
+      { "type": 1, "value": "code" },
+      {
+        "type": 0,
+        "value": "). Aggiorna i limiti o accedi di nuovo prima di continuare."
+      }
+    ],
+    "errors.uploadStopped": [
+      { "type": 0, "value": "Impossibile proseguire il caricamento (" },
+      { "type": 1, "value": "state" },
+      {
+        "type": 0,
+        "value": "). Rimuovi il file prima di selezionarne un altro."
+      }
+    ],
+    "checkout.railUnavailable": [
+      { "type": 0, "value": "Le ricariche in " },
+      { "type": 1, "value": "currency" },
+      { "type": 0, "value": " non sono disponibili in Core." }
+    ],
+    "support.uploadProgress": [
+      { "type": 0, "value": "Caricamento del file: " },
+      { "type": 1, "value": "percent" },
+      { "type": 0, "value": "%" }
+    ],
+    "support.uploadRejected": [
+      { "type": 0, "value": "Impossibile allegare il file: " },
+      { "type": 1, "value": "reason" },
+      { "type": 0, "value": "." }
+    ],
+    "pricing.unit": [
+      { "type": 0, "value": "Per " },
+      { "type": 1, "value": "unit" },
+      { "type": 0, "value": " token" }
+    ],
+    "pricing.range": [
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": "–" },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " token" }
+    ],
+    "pricing.from": [
+      { "type": 0, "value": "Da " },
+      { "type": 1, "value": "minimum" },
+      { "type": 0, "value": " token" }
+    ],
+    "pricing.through": [
+      { "type": 0, "value": "Fino a " },
+      { "type": 1, "value": "maximum" },
+      { "type": 0, "value": " token inclusi" }
+    ],
+    "pricing.tier": [
+      { "type": 0, "value": "Fascia " },
+      { "type": 1, "value": "index" }
+    ],
+    "notifications.supportReplies": [
+      {
+        "type": 6,
+        "value": "count",
+        "options": {
+          "=0": {
+            "value": [
+              {
+                "type": 0,
+                "value": "Nessun messaggio di assistenza da leggere"
+              }
+            ]
+          },
+          "one": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " messaggio di assistenza da leggere" }
+            ]
+          },
+          "other": {
+            "value": [
+              { "type": 7 },
+              { "type": 0, "value": " messaggi di assistenza da leggere" }
+            ]
+          }
+        },
+        "offset": 0,
+        "pluralType": "cardinal"
+      }
+    ],
+    "checkout.paymentDeadline": [
+      { "type": 0, "value": "Paga entro il " },
+      { "type": 1, "value": "time" }
+    ],
+    "topup.presetBadge": [
+      { "type": 0, "value": "Bonus +" },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.presetCredit": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " da pagare, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " accreditati" }
+    ],
+    "topup.presetBonus": [
+      { "type": 1, "value": "amount" },
+      { "type": 0, "value": " da pagare, " },
+      { "type": 1, "value": "credit" },
+      { "type": 0, "value": " accreditati, di cui " },
+      { "type": 1, "value": "bonus" },
+      { "type": 0, "value": " di bonus" }
+    ],
+    "topup.quoteBonus": [
+      { "type": 0, "value": "Incluso un bonus di " },
+      { "type": 1, "value": "bonus" }
+    ],
+    "topup.ordersCount": [
+      { "type": 0, "value": "Ordini (" },
+      { "type": 1, "value": "count" },
+      { "type": 0, "value": ")" }
+    ]
+  }
+}

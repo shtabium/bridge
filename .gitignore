@@ -1,0 +1,22 @@
+.idea/
+node_modules/
+target/
+dist/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!*.example
+private-traces/
+vault-exports/
+credentials/
+apps/bridge-manager/src-tauri/gen/
+apps/bridge-manager/src-tauri/resources/bridge-inject.js
+*[:]Zone.Identifier
+.bridge-dev/
+# Local implementation checkpoint and verification log. Keep it out of commits.
+docs/implementation/STATUS.md
+release-files/
+.DS_Store
+SESSION_HANDOFF.md

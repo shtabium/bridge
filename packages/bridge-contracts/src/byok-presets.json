@@ -1,0 +1,4854 @@
+[
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "protocols": ["responses"],
+    "baseUrl": "https://api.openai.com/v1",
+    "models": ["gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna"],
+    "modelDescriptors": [
+      {
+        "id": "gpt-6-astra",
+        "label": "GPT-6 Astra",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+        "catalog_revision": "2026-10-25",
+        "protocol": "responses",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1050000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "reasoning.mode",
+              "label": "Reasoning mode",
+              "description": "Pro aggregates extra model work at the same token rates; it can take longer and use more tokens.",
+              "group": "Reasoning",
+              "kind": "choice",
+              "choices": ["standard", "pro"],
+              "default": "standard",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "reasoning.context",
+              "label": "Reasoning history",
+              "description": "Which prior reasoning remains available. Opaque provider reasoning stays unchanged.",
+              "group": "Reasoning",
+              "kind": "choice",
+              "choices": ["auto", "all_turns", "current_turn"],
+              "default": "auto",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "text.verbosity",
+              "label": "Answer detail",
+              "description": "Visible answer detail, independent of reasoning.",
+              "group": "Output",
+              "kind": "choice",
+              "choices": ["low", "medium", "high"],
+              "default": "medium",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "service_tier",
+              "label": "Processing tier",
+              "description": "Provider processing tier. Each tier uses its own published tariff.",
+              "group": "Advanced",
+              "kind": "choice",
+              "choices": ["standard", "flex", "fast", "ultrafast"],
+              "default": "standard",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["30m", "12h", "explicit_30m", "explicit_12h"],
+              "default": "30m",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1050000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "10",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "50",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "1",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://developers.openai.com/api/docs/pricing?submit=Search",
+            "checked_at": "2026-10-25",
+            "note": "Above 272,000 total input tokens: 2× input/cache, 1.5× output. Cache writes replace ordinary input charges: 30m 1.25×, 12h 2.5×. Regional processing +10% requires its own region snapshot.",
+            "variants": [
+              {
+                "id": "standard-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "50",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "12.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "standard-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "50",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "6.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "12.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "37.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "12.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "100",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "50",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "40",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "150",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "50",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "100",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "ultrafast-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "ultrafast",
+                "input": {
+                  "decimal": "60",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "300",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "150",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "ultrafast-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "ultrafast",
+                "input": {
+                  "decimal": "120",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "450",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "12",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "150",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "300",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "30m",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "30m",
+          "cache_modes": ["30m", "12h", "explicit_30m", "explicit_12h"],
+          "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "reasoning_effort": "medium",
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "gpt-6.1-sol",
+        "label": "GPT-6.1 Sol",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+        "catalog_revision": "2026-10-25",
+        "protocol": "responses",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1050000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "reasoning.mode",
+              "label": "Reasoning mode",
+              "description": "Pro aggregates extra model work at the same token rates; it can take longer and use more tokens.",
+              "group": "Reasoning",
+              "kind": "choice",
+              "choices": ["standard", "pro"],
+              "default": "standard",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "reasoning.context",
+              "label": "Reasoning history",
+              "description": "Which prior reasoning remains available. Opaque provider reasoning stays unchanged.",
+              "group": "Reasoning",
+              "kind": "choice",
+              "choices": ["auto", "all_turns", "current_turn"],
+              "default": "auto",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "text.verbosity",
+              "label": "Answer detail",
+              "description": "Visible answer detail, independent of reasoning.",
+              "group": "Output",
+              "kind": "choice",
+              "choices": ["low", "medium", "high"],
+              "default": "medium",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "service_tier",
+              "label": "Processing tier",
+              "description": "Provider processing tier. Each tier uses its own published tariff.",
+              "group": "Advanced",
+              "kind": "choice",
+              "choices": ["standard", "flex", "fast", "ultrafast"],
+              "default": "standard",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["30m", "12h", "explicit_30m", "explicit_12h"],
+              "default": "30m",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1050000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "10",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.1",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://developers.openai.com/api/docs/pricing?submit=Search",
+            "checked_at": "2026-10-25",
+            "note": "Above 272,000 total input tokens: 2× input/cache, 1.5× output. Cache writes replace ordinary input charges: 30m 1.25×, 12h 2.5×. Regional processing +10% requires its own region snapshot.",
+            "variants": [
+              {
+                "id": "standard-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "2.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "standard-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "15",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.05",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "1.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "2.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "7.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "2.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "8",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "30",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "ultrafast-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "ultrafast",
+                "input": {
+                  "decimal": "12",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "60",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "15",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "30",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "ultrafast-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "ultrafast",
+                "input": {
+                  "decimal": "24",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "90",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "1.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "30",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "60",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "30m",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "30m",
+          "cache_modes": ["30m", "12h", "explicit_30m", "explicit_12h"],
+          "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "reasoning_effort": "medium",
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+        "catalog_revision": "2026-10-25",
+        "protocol": "responses",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1050000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "reasoning.mode",
+              "label": "Reasoning mode",
+              "description": "Pro aggregates extra model work at the same token rates; it can take longer and use more tokens.",
+              "group": "Reasoning",
+              "kind": "choice",
+              "choices": ["standard", "pro"],
+              "default": "standard",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "reasoning.context",
+              "label": "Reasoning history",
+              "description": "Which prior reasoning remains available. Opaque provider reasoning stays unchanged.",
+              "group": "Reasoning",
+              "kind": "choice",
+              "choices": ["auto", "all_turns", "current_turn"],
+              "default": "auto",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "text.verbosity",
+              "label": "Answer detail",
+              "description": "Visible answer detail, independent of reasoning.",
+              "group": "Output",
+              "kind": "choice",
+              "choices": ["low", "medium", "high"],
+              "default": "medium",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "service_tier",
+              "label": "Processing tier",
+              "description": "Provider processing tier. Each tier uses its own published tariff.",
+              "group": "Advanced",
+              "kind": "choice",
+              "choices": ["standard", "flex", "fast"],
+              "default": "standard",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "description": "Available only when reasoning is off.",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "2",
+              "step": "0.1",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "top_p",
+              "label": "Top P",
+              "description": "",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "1",
+              "step": "0.01",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["30m", "12h", "explicit_30m", "explicit_12h"],
+              "default": "30m",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1050000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "0.1",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "0.5",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.01",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://developers.openai.com/api/docs/pricing?submit=Search",
+            "checked_at": "2026-10-25",
+            "note": "Above 272,000 total input tokens: 2× input/cache, 1.5× output. Cache writes replace ordinary input charges: 30m 1.25×, 12h 2.5×. Regional processing +10% requires its own region snapshot.",
+            "variants": [
+              {
+                "id": "standard-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.01",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "0.125",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "standard-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "0.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.02",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "0.05",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.005",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "0.0625",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "0.125",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "0.375",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.01",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "0.125",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 272000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "0.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.02",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast-long",
+                "min_input_tokens": 272001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "0.4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.04",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_12h": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "30m",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "30m",
+          "cache_modes": ["30m", "12h", "explicit_30m", "explicit_12h"],
+          "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "reasoning_effort": "medium",
+          "thinking": null
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://developers.openai.com/api/docs/models/",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "protocols": ["anthropic_messages"],
+    "baseUrl": "https://api.anthropic.com/v1",
+    "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-fable-5-1"],
+    "modelDescriptors": [
+      {
+        "id": "claude-opus-5-5",
+        "label": "Claude Opus 5.5",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://platform.claude.com/docs/en/models/overview",
+        "catalog_revision": "2026-10-25",
+        "protocol": "anthropic_messages",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 600,
+          "max_inline_image_bytes": 10000000,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "tool_choice",
+              "label": "Tool choice",
+              "description": "Adaptive thinking models support automatic tools or no tools; forced tool choice is not advertised.",
+              "group": "Tools",
+              "kind": "choice",
+              "choices": ["auto", "none"],
+              "default": "auto",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["off", "5m", "1h"],
+              "default": "5m",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "4",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "20",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "checked_at": "2026-10-25",
+            "note": "Full 1M context at standard rates. Input usage excludes cache reads and writes. 5m writes and 1h writes have distinct total rates; mixed TTLs require the provider usage breakdown. Cache reads use the model-specific rate.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "8",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "fast",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "fast",
+                "input": {
+                  "decimal": "8",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "40",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "16",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "5m",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "5m",
+          "cache_modes": ["off", "5m", "1h"],
+          "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "reasoning_effort": "medium",
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "label": "Claude Sonnet 5.5",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://platform.claude.com/docs/en/models/overview",
+        "catalog_revision": "2026-10-25",
+        "protocol": "anthropic_messages",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 600,
+          "max_inline_image_bytes": 10000000,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "high",
+          "parameters": [
+            {
+              "key": "tool_choice",
+              "label": "Tool choice",
+              "description": "Adaptive thinking models support automatic tools or no tools; forced tool choice is not advertised.",
+              "group": "Tools",
+              "kind": "choice",
+              "choices": ["auto", "none"],
+              "default": "auto",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["off", "5m", "1h"],
+              "default": "5m",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "10",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.1",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "checked_at": "2026-10-25",
+            "note": "Full 1M context at standard rates. Input usage excludes cache reads and writes. 5m writes and 1h writes have distinct total rates; mixed TTLs require the provider usage breakdown. Cache reads use the model-specific rate.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "2.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "5m",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "5m",
+          "cache_modes": ["off", "5m", "1h"],
+          "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "reasoning_effort": "high",
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "claude-fable-5-1",
+        "label": "Claude Fable 5.1",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://platform.claude.com/docs/en/models/overview",
+        "catalog_revision": "2026-10-25",
+        "protocol": "anthropic_messages",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "high",
+          "parameters": [
+            {
+              "key": "tool_choice",
+              "label": "Tool choice",
+              "description": "Adaptive thinking models support automatic tools or no tools; forced tool choice is not advertised.",
+              "group": "Tools",
+              "kind": "choice",
+              "choices": ["auto", "none"],
+              "default": "auto",
+              "min": null,
+              "max": null,
+              "step": null
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["off", "5m", "1h"],
+              "default": "5m",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "10",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "50",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.25",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "checked_at": "2026-10-25",
+            "note": "Full 1M context at standard rates. Input usage excludes cache reads and writes. 5m writes and 1h writes have distinct total rates; mixed TTLs require the provider usage breakdown. Cache reads use the model-specific rate.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "50",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "12.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "5m",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "5m",
+          "cache_modes": ["off", "5m", "1h"],
+          "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "reasoning_effort": "high",
+          "thinking": null
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://platform.claude.com/docs/en/models/overview",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "google-gemini",
+    "name": "Google Gemini",
+    "protocols": ["gemini_generate_content"],
+    "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+    "models": ["gemini-4-argon", "gemini-3.8-flash"],
+    "modelDescriptors": [
+      {
+        "id": "gemini-4-argon",
+        "label": "Gemini 4 Argon",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-4-argon",
+        "catalog_revision": "2026-10-25",
+        "protocol": "gemini_generate_content",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 65536,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "description": "Sampling temperature for this provider.",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "2",
+              "step": "0.1"
+            },
+            {
+              "key": "top_p",
+              "label": "Top P",
+              "description": "",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "0.95",
+              "min": "0",
+              "max": "1",
+              "step": "0.01"
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "65536",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1048576,
+            "max_output_tokens": 65536,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "10",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.1",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+            "checked_at": "2026-10-25",
+            "note": "Implicit cache only. Introductory rates end November 30, 2026; standard rates double December 1. Audio and server-tool fees need their own usage.",
+            "variants": [
+              {
+                "id": "standard-intro",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": "2026-12-01T00:00:00Z",
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "standard-regular",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": "2026-12-01T00:00:00Z",
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "20",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-intro",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": "2026-12-01T00:00:00Z",
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.05",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "flex-regular",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": "2026-12-01T00:00:00Z",
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "10",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "priority-intro",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": "2026-12-01T00:00:00Z",
+                "schedule": "always",
+                "service_tier": "priority",
+                "input": {
+                  "decimal": "3.6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "18",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.18",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "priority-regular",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": "2026-12-01T00:00:00Z",
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "priority",
+                "input": {
+                  "decimal": "7.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "36",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.36",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://ai.google.dev/gemini-api/docs/caching",
+          "reasoning_effort": "medium",
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "gemini-3.8-flash",
+        "label": "Gemini 3.8 Flash",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
+        "catalog_revision": "2026-10-25",
+        "protocol": "gemini_generate_content",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 65536,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "description": "Sampling temperature for this provider.",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "2",
+              "step": "0.1"
+            },
+            {
+              "key": "top_p",
+              "label": "Top P",
+              "description": "",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "0.95",
+              "min": "0",
+              "max": "1",
+              "step": "0.01"
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "65536",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1048576,
+            "max_output_tokens": 65536,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "0.75",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "3.75",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.075",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+            "checked_at": "2026-10-25",
+            "note": "Introductory rates end December 31, 2026; standard rates double January 1, 2027. Explicit cache storage is billed separately by token-hours. Audio and server-tool fees need their own usage.",
+            "variants": [
+              {
+                "id": "standard-intro",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": "2027-01-01T00:00:00Z",
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "3.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.075",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              },
+              {
+                "id": "standard-regular",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": "2027-01-01T00:00:00Z",
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "1.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "7.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.15",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              },
+              {
+                "id": "flex-intro",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": "2027-01-01T00:00:00Z",
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "0.375",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1.875",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.0375",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              },
+              {
+                "id": "flex-regular",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": "2027-01-01T00:00:00Z",
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "flex",
+                "input": {
+                  "decimal": "0.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "3.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.075",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              },
+              {
+                "id": "priority-intro",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": "2027-01-01T00:00:00Z",
+                "schedule": "always",
+                "service_tier": "priority",
+                "input": {
+                  "decimal": "1.35",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "6.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.135",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              },
+              {
+                "id": "priority-regular",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": "2027-01-01T00:00:00Z",
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "priority",
+                "input": {
+                  "decimal": "2.7",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "13.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.27",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://ai.google.dev/gemini-api/docs/caching",
+          "reasoning_effort": "medium",
+          "thinking": null
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://ai.google.dev/gemini-api/docs/models/",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "protocols": ["responses"],
+    "baseUrl": "https://api.deepseek.com/v1",
+    "models": ["deepseek-v4-pro", "deepseek-flash"],
+    "modelDescriptors": [
+      {
+        "id": "deepseek-v4-pro",
+        "label": "DeepSeek V4 Pro",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+        "catalog_revision": "2026-10-25",
+        "protocol": "responses",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": false,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 393216,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["none", "low", "high", "max"],
+          "default": "high",
+          "parameters": [
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "description": "Available only when reasoning is off.",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "2",
+              "step": "0.1",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "top_p",
+              "label": "Top P",
+              "description": "",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "1",
+              "step": "0.01",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "393216",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1048576,
+            "max_output_tokens": 393216,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "1.32",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "3.96",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.044",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+            "checked_at": "2026-10-25",
+            "note": "Peak: weekdays 01:00–04:00 and 06:00–10:00 UTC, excluding Chinese public holidays. Other times are half price. Separate Search/Fetch fees begin November 1, 2026 (Beijing time).",
+            "variants": [
+              {
+                "id": "peak",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "deepseek_peak",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "1.32",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "3.96",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.044",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "off-peak",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "deepseek_off_peak",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.66",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1.98",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.022",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": "2026-12-31",
+            "holidays": [
+              "2026-01-01",
+              "2026-01-02",
+              "2026-01-03",
+              "2026-02-15",
+              "2026-02-16",
+              "2026-02-17",
+              "2026-02-18",
+              "2026-02-19",
+              "2026-02-20",
+              "2026-02-21",
+              "2026-02-22",
+              "2026-02-23",
+              "2026-04-04",
+              "2026-04-05",
+              "2026-04-06",
+              "2026-05-01",
+              "2026-05-02",
+              "2026-05-03",
+              "2026-05-04",
+              "2026-05-05",
+              "2026-06-19",
+              "2026-06-20",
+              "2026-06-21",
+              "2026-09-25",
+              "2026-09-26",
+              "2026-09-27",
+              "2026-10-01",
+              "2026-10-02",
+              "2026-10-03",
+              "2026-10-04",
+              "2026-10-05",
+              "2026-10-06",
+              "2026-10-07"
+            ]
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://api-docs.deepseek.com/guides/kv_cache/",
+          "reasoning_effort": "high",
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "deepseek-flash",
+        "label": "DeepSeek V4.1 Flash",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+        "catalog_revision": "2026-10-25",
+        "protocol": "responses",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 393216,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["none", "low", "high", "max"],
+          "default": "high",
+          "parameters": [
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "description": "Available only when reasoning is off.",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "2",
+              "step": "0.1",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "top_p",
+              "label": "Top P",
+              "description": "",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "1",
+              "step": "0.01",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "393216",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1048576,
+            "max_output_tokens": 393216,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "0.3",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "1.2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.006",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
+            "checked_at": "2026-10-25",
+            "note": "Peak: weekdays 01:00–04:00 and 06:00–10:00 UTC, excluding Chinese public holidays. Other times are half price. Separate Search/Fetch fees begin November 1, 2026 (Beijing time).",
+            "variants": [
+              {
+                "id": "peak",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "deepseek_peak",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.3",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.006",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "off-peak",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "deepseek_off_peak",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.15",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "0.6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.003",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": "2026-12-31",
+            "holidays": [
+              "2026-01-01",
+              "2026-01-02",
+              "2026-01-03",
+              "2026-02-15",
+              "2026-02-16",
+              "2026-02-17",
+              "2026-02-18",
+              "2026-02-19",
+              "2026-02-20",
+              "2026-02-21",
+              "2026-02-22",
+              "2026-02-23",
+              "2026-04-04",
+              "2026-04-05",
+              "2026-04-06",
+              "2026-05-01",
+              "2026-05-02",
+              "2026-05-03",
+              "2026-05-04",
+              "2026-05-05",
+              "2026-06-19",
+              "2026-06-20",
+              "2026-06-21",
+              "2026-09-25",
+              "2026-09-26",
+              "2026-09-27",
+              "2026-10-01",
+              "2026-10-02",
+              "2026-10-03",
+              "2026-10-04",
+              "2026-10-05",
+              "2026-10-06",
+              "2026-10-07"
+            ]
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://api-docs.deepseek.com/guides/kv_cache/",
+          "reasoning_effort": "high",
+          "thinking": null
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "enabled": false,
+    "verification": "unverified-user-key-required",
+    "holidayCalendarSource": "https://english.beijing.gov.cn/workinginbeijing/laborrights/publicholidays/index.html"
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi (Moonshot AI)",
+    "protocols": ["chat_completions"],
+    "baseUrl": "https://api.moonshot.ai/v1",
+    "models": [
+      "kimi-k3.1-pro",
+      "kimi-k3.1-pro-highspeed",
+      "kimi-k3",
+      "kimi-k2.7-code",
+      "kimi-k2.7-code-highspeed",
+      "kimi-k2.6"
+    ],
+    "discovery": "models_endpoint",
+    "enabled": true,
+    "verification": "official-catalog-unverified-user-key-required",
+    "modelDescriptors": [
+      {
+        "id": "kimi-k3.1-pro",
+        "label": "Kimi K3.1 Pro",
+        "enabled": true,
+        "lifecycle": "active",
+        "source_url": "https://platform.kimi.com/docs/pricing/chat",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 65536,
+          "request_body_bytes": 50331648,
+          "max_images": 8,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": null,
+        "pricing": {
+          "input": {
+            "decimal": "1.805556",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "9.444444",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.180556",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.kimi.com/docs/pricing/chat",
+            "checked_at": "2026-10-25",
+            "note": "Official Moonshot prices are published in CNY per MTok; USD values are display/config estimates converted at 7.2 CNY per USD. K3 cache writes use 5m and 1h TTL rates; cache hits replace input charges.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "1.805556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "9.444444",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.180556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "1.805556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "3.611111",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.kimi.com/docs/guide/context-caching",
+          "reasoning_effort": null,
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "kimi-k3.1-pro-highspeed",
+        "label": "Kimi K3.1 Pro Highspeed",
+        "enabled": true,
+        "lifecycle": "active",
+        "source_url": "https://platform.kimi.com/docs/pricing/chat",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 65536,
+          "request_body_bytes": 50331648,
+          "max_images": 8,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": null,
+        "pricing": {
+          "input": {
+            "decimal": "3.611111",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "18.888889",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.180556",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.kimi.com/docs/pricing/chat",
+            "checked_at": "2026-10-25",
+            "note": "Official Moonshot prices are published in CNY per MTok; USD values are display/config estimates converted at 7.2 CNY per USD. K3 cache writes use 5m and 1h TTL rates; cache hits replace input charges.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "3.611111",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "18.888889",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.180556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "3.611111",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "7.222222",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.kimi.com/docs/guide/context-caching",
+          "reasoning_effort": null,
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "kimi-k3",
+        "label": "Kimi K3",
+        "enabled": true,
+        "lifecycle": "active",
+        "source_url": "https://platform.kimi.com/docs/pricing/chat",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1048576,
+          "max_output_tokens": 65536,
+          "request_body_bytes": 50331648,
+          "max_images": 8,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": null,
+        "pricing": {
+          "input": {
+            "decimal": "2.777778",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "13.888889",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.277778",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.kimi.com/docs/pricing/chat",
+            "checked_at": "2026-10-25",
+            "note": "Official Moonshot prices are published in CNY per MTok; USD values are display/config estimates converted at 7.2 CNY per USD. K3 cache writes use 5m and 1h TTL rates; cache hits replace input charges.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "2.777778",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "13.888889",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.277778",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": {
+                  "decimal": "2.777778",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_1h": {
+                  "decimal": "5.555556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.kimi.com/docs/guide/context-caching",
+          "reasoning_effort": null,
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "kimi-k2.7-code",
+        "label": "Kimi K2.7 Code",
+        "enabled": true,
+        "lifecycle": "active",
+        "source_url": "https://platform.kimi.com/docs/pricing/chat",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": false,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 262144,
+          "max_output_tokens": 32768,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": null,
+        "pricing": {
+          "input": {
+            "decimal": "0.902778",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "3.75",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.180556",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.kimi.com/docs/pricing/chat",
+            "checked_at": "2026-10-25",
+            "note": "Official Moonshot prices are published in CNY per MTok; USD values are display/config estimates converted at 7.2 CNY per USD. K3 cache writes use 5m and 1h TTL rates; cache hits replace input charges.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.902778",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "3.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.180556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.kimi.com/docs/guide/context-caching",
+          "reasoning_effort": null,
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "kimi-k2.7-code-highspeed",
+        "label": "Kimi K2.7 Code Highspeed",
+        "enabled": true,
+        "lifecycle": "active",
+        "source_url": "https://platform.kimi.com/docs/pricing/chat",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": false,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 262144,
+          "max_output_tokens": 32768,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": null,
+        "pricing": {
+          "input": {
+            "decimal": "1.805556",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "7.5",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.361111",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.kimi.com/docs/pricing/chat",
+            "checked_at": "2026-10-25",
+            "note": "Official Moonshot prices are published in CNY per MTok; USD values are display/config estimates converted at 7.2 CNY per USD. K3 cache writes use 5m and 1h TTL rates; cache hits replace input charges.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "1.805556",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "7.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.361111",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.kimi.com/docs/guide/context-caching",
+          "reasoning_effort": null,
+          "thinking": null
+        },
+        "parameters": {}
+      },
+      {
+        "id": "kimi-k2.6",
+        "label": "Kimi K2.6",
+        "enabled": true,
+        "lifecycle": "active",
+        "source_url": "https://platform.kimi.com/docs/pricing/chat",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 262144,
+          "max_output_tokens": 32768,
+          "request_body_bytes": 50331648,
+          "max_images": 8,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["none", "low", "medium", "high"],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "temperature",
+              "label": "Temperature",
+              "description": "Available only when reasoning is off.",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "2",
+              "step": "0.1",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "top_p",
+              "label": "Top P",
+              "description": "",
+              "group": "Sampling",
+              "kind": "number",
+              "choices": [],
+              "default": "1",
+              "min": "0",
+              "max": "1",
+              "step": "0.01",
+              "enabled_when": {
+                "reasoning.effort": ["none"]
+              }
+            },
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "393216",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1048576,
+            "max_output_tokens": 393216,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "0.902778",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "3.75",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.152778",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.kimi.com/docs/pricing/chat",
+            "checked_at": "2026-10-25",
+            "note": "Official Moonshot prices are published in CNY per MTok; USD values are display/config estimates converted at 7.2 CNY per USD. K3 cache writes use 5m and 1h TTL rates; cache hits replace input charges.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.902778",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "3.75",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.152778",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.kimi.com/docs/guide/context-caching",
+          "reasoning_effort": null,
+          "thinking": null
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://platform.kimi.com/docs/models"
+  },
+  {
+    "id": "xai",
+    "name": "xAI",
+    "protocols": ["responses"],
+    "baseUrl": "https://api.x.ai/v1",
+    "models": ["grok-4.7"],
+    "modelDescriptors": [
+      {
+        "id": "grok-4.7",
+        "label": "Grok 4.7",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://docs.x.ai/developers/grok-4-7",
+        "catalog_revision": "2026-10-25",
+        "protocol": "responses",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 500000,
+          "max_output_tokens": 16384,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh"],
+          "default": "high",
+          "parameters": [
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "16384",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 500000,
+            "max_output_tokens": 16384,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "6",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.5",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://docs.x.ai/developers/pricing",
+            "checked_at": "2026-10-25",
+            "note": "At least 200,000 prompt tokens: all input, cache and output rates double. Global endpoint. US regional processing adds 10%. Public API has no Grok 4.7 Fast model ID. Server tools billed separately.",
+            "variants": [
+              {
+                "id": "short",
+                "min_input_tokens": null,
+                "max_input_tokens": 199999,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "long",
+                "min_input_tokens": 200000,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "12",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "1",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching",
+          "reasoning_effort": "high",
+          "thinking": null
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/language-models",
+    "sourceUrl": "https://docs.x.ai/developers/grok-4-7",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "qwen",
+    "name": "Alibaba / Qwen",
+    "protocols": ["chat_completions"],
+    "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+    "models": ["qwen3.8-max"],
+    "modelDescriptors": [
+      {
+        "id": "qwen3.8-max",
+        "label": "Qwen3.8 Max",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://help.aliyun.com/en/model-studio/qwen3-8-max",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 131072,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "xhigh"],
+          "default": "xhigh",
+          "parameters": [
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "131072",
+              "step": "1"
+            },
+            {
+              "key": "cache.mode",
+              "label": "Prompt cache",
+              "description": "Provider-specific cache lifetime/mode. Explicit writes have their own prices; native API parameters are chosen by the adapter.",
+              "group": "Caching",
+              "kind": "choice",
+              "choices": ["implicit", "explicit_5m"],
+              "default": "implicit",
+              "min": null,
+              "max": null,
+              "step": null
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 131072,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "6",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.25",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
+            "checked_at": "2026-10-25",
+            "note": "International Singapore endpoint. Implicit cache read $0.25; explicit 5m cache read $0.17 and write $2.50. Other regions have different USD rates. Cache modes are mutually exclusive.",
+            "variants": [
+              {
+                "id": "singapore-implicit",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.25",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "singapore-explicit-5m",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "explicit-cache",
+                "input": {
+                  "decimal": "2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.17",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": {
+                  "decimal": "2.5",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit", "explicit_5m"],
+          "source_url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+          "reasoning_effort": "xhigh",
+          "thinking": true
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/api/v1/models",
+    "sourceUrl": "https://help.aliyun.com/en/model-studio/qwen3-8-max",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "zai",
+    "name": "Z.ai",
+    "protocols": ["chat_completions"],
+    "baseUrl": "https://api.z.ai/api/paas/v4",
+    "models": ["glm-5.3"],
+    "modelDescriptors": [
+      {
+        "id": "glm-5.3",
+        "label": "GLM-5.3",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://docs.z.ai/guides/llm/glm-5.3",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": false,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 128000,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "high", "max"],
+          "default": "max",
+          "parameters": [
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "128000",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 128000,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "1.4",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "4.4",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.26",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://docs.z.ai/guides/overview/pricing",
+            "checked_at": "2026-10-25",
+            "note": "Implicit caching. Cache storage is temporarily free; future storage pricing is not assumed. GLM-5.3 always reasons and supports low/high/max effort. Built-in web search is separately billed.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "1.4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "4.4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.26",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": {
+                  "decimal": "0",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                }
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://docs.z.ai/guides/capabilities/cache",
+          "reasoning_effort": "max",
+          "thinking": true
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://docs.z.ai/guides/llm/glm-5.3",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "protocols": ["chat_completions"],
+    "baseUrl": "https://api.minimax.io/v1",
+    "models": ["MiniMax-M3.1-Flash", "MiniMax-M3"],
+    "modelDescriptors": [
+      {
+        "id": "MiniMax-M3.1-Flash",
+        "label": "MiniMax M3.1 Flash",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://platform.minimax.io/docs/guides/models-intro",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 16384,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "max",
+          "parameters": [
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "16384",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 16384,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "0.15",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "0.6",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.015",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.minimax.io/docs/pricing/overview",
+            "checked_at": "2026-10-25",
+            "note": "MiniMax M3: above 512,000 input tokens the whole request uses long-context rates. Priority tier is 1.5× standard. Cache read counters are provider-reported; no cache hits are assumed.",
+            "variants": [
+              {
+                "id": "standard",
+                "min_input_tokens": null,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.15",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "0.6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.015",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.minimax.io/docs/api-reference/text-openai-api",
+          "reasoning_effort": "max",
+          "thinking": true
+        },
+        "parameters": {}
+      },
+      {
+        "id": "MiniMax-M3",
+        "label": "MiniMax M3",
+        "enabled": true,
+        "lifecycle": "unverified",
+        "source_url": "https://platform.minimax.io/docs/guides/models-intro",
+        "catalog_revision": "2026-10-25",
+        "protocol": "chat_completions",
+        "capabilities": {
+          "streaming": true,
+          "tools": true,
+          "function_calling": true,
+          "structured_outputs": true,
+          "vision": true,
+          "previous_response_id": false
+        },
+        "limits": {
+          "context_tokens": 1000000,
+          "max_output_tokens": 16384,
+          "request_body_bytes": 50331648,
+          "max_images": 0,
+          "max_inline_image_bytes": null,
+          "max_file_bytes": null,
+          "max_total_file_bytes": null,
+          "file_inputs": false
+        },
+        "reasoning": {
+          "levels": [],
+          "default": "medium",
+          "parameters": [
+            {
+              "key": "max_output_tokens",
+              "label": "Output token limit",
+              "description": "Maximum generated tokens, including reasoning where the provider counts it.",
+              "group": "Output",
+              "kind": "integer",
+              "choices": [],
+              "default": "16384",
+              "min": "1",
+              "max": "16384",
+              "step": "1"
+            }
+          ],
+          "limits": {
+            "context_tokens": 1000000,
+            "max_output_tokens": 16384,
+            "request_body_bytes": 50331648,
+            "max_images": 0,
+            "max_inline_image_bytes": null,
+            "max_file_bytes": null,
+            "max_total_file_bytes": null,
+            "file_inputs": false
+          }
+        },
+        "pricing": {
+          "input": {
+            "decimal": "0.3",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "output": {
+            "decimal": "1.2",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "cached_input": {
+            "decimal": "0.06",
+            "currency": "USD",
+            "scale": 6,
+            "rounding": "half_even"
+          },
+          "token_unit": 1000000,
+          "version": "official-2026-10-25",
+          "effective_at": "2026-10-25T00:00:00Z",
+          "byok_policy": {
+            "source_url": "https://platform.minimax.io/docs/pricing/overview",
+            "checked_at": "2026-10-25",
+            "note": "MiniMax M3: above 512,000 input tokens the whole request uses long-context rates. Priority tier is 1.5× standard. Cache read counters are provider-reported; no cache hits are assumed.",
+            "variants": [
+              {
+                "id": "standard-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 512000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.3",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1.2",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.06",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "standard-long",
+                "min_input_tokens": 512001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "standard",
+                "input": {
+                  "decimal": "0.6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "2.4",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.12",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "priority-short",
+                "min_input_tokens": null,
+                "max_input_tokens": 512000,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "priority",
+                "input": {
+                  "decimal": "0.45",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "1.8",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.09",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              },
+              {
+                "id": "priority-long",
+                "min_input_tokens": 512001,
+                "max_input_tokens": null,
+                "starts_at": null,
+                "ends_at": null,
+                "schedule": "always",
+                "service_tier": "priority",
+                "input": {
+                  "decimal": "0.9",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "output": {
+                  "decimal": "3.6",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_read": {
+                  "decimal": "0.18",
+                  "currency": "USD",
+                  "scale": 6,
+                  "rounding": "half_even"
+                },
+                "cache_write": null,
+                "cache_write_5m": null,
+                "cache_write_1h": null,
+                "cache_write_30m": null,
+                "cache_write_12h": null,
+                "cache_storage_per_million_hour": null
+              }
+            ],
+            "admitted_at": null,
+            "service_tier": "standard",
+            "cache_mode": "implicit",
+            "complete": true,
+            "holiday_calendar_through": null,
+            "holidays": []
+          }
+        },
+        "request_options": {
+          "cache_mode": "implicit",
+          "cache_modes": ["implicit"],
+          "source_url": "https://platform.minimax.io/docs/api-reference/text-openai-api",
+          "reasoning_effort": null,
+          "thinking": true
+        },
+        "parameters": {}
+      }
+    ],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://platform.minimax.io/docs/guides/models-intro",
+    "enabled": false,
+    "verification": "unverified-user-key-required"
+  },
+  {
+    "id": "openrouter",
+    "name": "OpenRouter",
+    "protocols": ["responses", "chat_completions"],
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "models": [],
+    "discovery": "models_endpoint",
+    "enabled": false,
+    "verification": "aggregator-routing-and-live-key-required",
+    "modelDescriptors": [],
+    "discoveryPath": "/models",
+    "sourceUrl": "https://openrouter.ai/docs/api-reference/models/get-models"
+  },
+  {
+    "id": "local-openai-compatible",
+    "name": "Local OpenAI-compatible server",
+    "protocols": ["responses", "chat_completions", "local_native"],
+    "baseUrl": "http://127.0.0.1:1234/v1",
+    "models": [],
+    "discovery": "models_endpoint",
+    "enabled": false,
+    "verification": "explicit-loopback-consent-and-capability-probe-required",
+    "modelDescriptors": [],
+    "discoveryPath": "/models",
+    "sourceUrl": null
+  },
+  {
+    "id": "custom-openai-compatible",
+    "name": "Custom OpenAI-compatible provider",
+    "protocols": ["responses", "chat_completions"],
+    "baseUrl": null,
+    "models": [],
+    "enabled": false,
+    "verification": "user-configured-and-live-key-required",
+    "modelDescriptors": [],
+    "discoveryPath": "/models",
+    "sourceUrl": null
+  }
+]

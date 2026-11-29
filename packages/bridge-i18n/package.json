@@ -1,0 +1,15 @@
+{
+  "name": "@shtabium/bridge-i18n",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "intl-messageformat": "10.7.18",
+    "@formatjs/icu-messageformat-parser": "2.11.4"
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shtabium Bridge</title>
+    <link rel="stylesheet" href="/launcher.css" />
+  </head>
+  <body>
+    <div class="drag-strip" aria-hidden="true"></div>
+    <main class="shell">
+      <div class="brand-bar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div><strong>Shtabium</strong><span>Bridge</span></div>
+        </div>
+        <div class="launcher-actions">
+          <button
+            id="support"
+            class="support-button"
+            type="button"
+            aria-label="Open support" data-i18n-aria-label="message.open.support"
+          >
+            ?
+          </button>
+          <button
+            id="close-launcher"
+            class="support-button close-launcher"
+            type="button"
+            aria-label="Close launcher" data-i18n-aria-label="message.close.launcher"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="launch-preferences" aria-label="Launch preferences" data-i18n-aria-label="message.launch.preferences">
+        <label class="launch-preference"
+          ><span><span data-i18n="message.auto.restart">Auto restart</span></span
+          ><button
+            id="auto-restart"
+            class="auto-close-toggle"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Automatically restart Codex when required" data-i18n-aria-label="message.automatically.restart.codex.when.required"
+          >
+            <span class="switch-knob"></span
+            ><span class="launcher-tooltip"
+              ><span data-i18n="message.restart.non.debug.codex.windows.without.asking.when.setup.requires.it.unsaved.">Restart non-debug Codex windows without asking when setup
+              requires it. Unsaved drafts may be lost.</span></span
+            >
+          </button></label
+        >
+        <label class="launch-preference"
+          ><span><span data-i18n="message.auto.close">Auto-close</span></span
+          ><button
+            id="auto-close"
+            class="auto-close-toggle"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Automatically close launcher when ready" data-i18n-aria-label="message.automatically.close.launcher.when.ready"
+          >
+            <span class="switch-knob"></span
+            ><span class="launcher-tooltip"
+              ><span data-i18n="message.close.this.launcher.when.shtabium.is.ready">Close this launcher when Shtabium is ready</span></span
+            >
+          </button></label
+        >
+      </div>
+      <section id="app">
+        <section class="card">
+          <h1 class="title"><span data-i18n="message.starting.shtabium">Starting Shtabium…</span></h1>
+          <p class="copy" role="status"><span data-i18n="message.checking.your.account">Checking your account…</span></p>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="/manager.js"></script>
+  </body>
+</html>

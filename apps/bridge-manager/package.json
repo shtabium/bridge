@@ -1,0 +1,12 @@
+{
+  "name": "@shtabium/bridge-manager",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs",
+    "test": "tsx --test test/*.test.ts"
+  }
+}

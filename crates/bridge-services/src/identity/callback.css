@@ -1,0 +1,852 @@
+/* Shtabium-owned theme snapshot: api-core/apps/identity-theme/src/login/theme.css, 79926ac. */
+/* Bridge Injected UI palette. Keep Keycloakify's forms, validation and scripts. */
+:root {
+  color-scheme: dark;
+  --sht-bg: #292929;
+  --sht-card: #303030;
+  --sht-field: #343434;
+  --sht-ink: #eeeeee;
+  --sht-muted: #a5a5a5;
+  --sht-border: #404040;
+  --sht-hover: #464646;
+  --sht-danger: #ed9ba2;
+}
+html.login-pf {
+  background: var(--sht-bg);
+}
+.login-pf body.sht-identity-body {
+  margin: 0;
+  background: var(--sht-bg);
+  color: var(--sht-ink);
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  min-height: 100dvh;
+}
+.sht-identity-body *,
+.sht-identity-body *::before,
+.sht-identity-body *::after {
+  box-sizing: border-box;
+}
+.sht-identity-body .login-pf-page {
+  width: 100%;
+  min-height: 100dvh;
+  padding: clamp(40px, 7vh, 80px) 24px 48px;
+}
+.sht-identity-body #kc-header {
+  margin: 0 auto 28px;
+  padding: 0;
+}
+.sht-identity-body #kc-header-wrapper {
+  padding: 0;
+  color: var(--sht-ink);
+  text-align: center;
+  text-transform: none;
+}
+.sht-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.65px;
+  line-height: 1.4;
+}
+.sht-brand-mark {
+  display: inline-flex;
+  width: 25px;
+  height: 29px;
+}
+.sht-brand-mark svg {
+  width: 100%;
+  height: 100%;
+}
+.sht-identity-body .card-pf {
+  position: relative;
+  width: 100%;
+  max-width: 432px;
+  margin: 0 auto;
+  padding: 30px 32px 28px;
+  background: var(--sht-card);
+  border: 1px solid var(--sht-border);
+  border-radius: 24px;
+  box-shadow:
+    0 0 10px rgb(0 0 0 / 8%),
+    0 0 28px rgb(0 0 0 / 13%),
+    0 0 56px rgb(0 0 0 / 10%);
+  color: var(--sht-ink);
+}
+.sht-identity-body .login-pf-header {
+  margin: 0 0 28px;
+  padding: 0;
+}
+.sht-identity-body #kc-page-title {
+  margin: 8px 0 0;
+  color: var(--sht-ink);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+  text-align: left;
+}
+.sht-identity-body #kc-content,
+.sht-identity-body #kc-content-wrapper {
+  margin: 0;
+}
+.sht-identity-body .form-group {
+  margin-bottom: 18px;
+}
+.sht-identity-body label,
+.sht-identity-body .control-label {
+  margin-bottom: 8px;
+  color: var(--sht-ink);
+  font-size: 13px;
+  font-weight: 450;
+}
+.sht-identity-body .pf-c-form-control,
+.sht-identity-body .form-control {
+  height: 46px;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid var(--sht-border);
+  border-radius: 12px;
+  background: var(--sht-field);
+  color: var(--sht-ink);
+  font: inherit;
+  box-shadow: none;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.sht-identity-body input::placeholder {
+  color: var(--sht-muted);
+}
+.sht-identity-body input:focus {
+  border-color: var(--sht-muted);
+  box-shadow: none;
+}
+.sht-identity-body input:-webkit-autofill {
+  -webkit-text-fill-color: var(--sht-ink);
+  box-shadow: 0 0 0 1000px var(--sht-field) inset;
+}
+.sht-identity-body .pf-c-input-group {
+  position: relative;
+  background: transparent;
+}
+.sht-identity-body .pf-c-input-group .pf-c-form-control {
+  border-radius: 12px;
+  padding-right: 46px;
+}
+.sht-identity-body .pf-c-input-group .pf-c-button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  z-index: 2;
+  width: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--sht-muted);
+}
+.sht-identity-body .pf-c-button::after {
+  border: 0;
+}
+.sht-identity-body .pf-c-button,
+.sht-identity-body .btn {
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid var(--sht-border);
+  border-radius: 12px;
+  background: var(--sht-field);
+  color: var(--sht-ink);
+  font: inherit;
+  font-weight: 500;
+  text-shadow: none;
+  box-shadow: none;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.sht-identity-body .pf-c-button:hover,
+.sht-identity-body .btn:hover {
+  background: var(--sht-hover);
+}
+.sht-identity-body .pf-c-button.pf-m-primary,
+.sht-identity-body .btn-primary {
+  border-color: var(--sht-ink);
+  background: var(--sht-ink);
+  color: var(--sht-bg);
+}
+.sht-identity-body .pf-c-button.pf-m-primary:hover,
+.sht-identity-body .btn-primary:hover {
+  background: #d8d8d8;
+  border-color: #d8d8d8;
+}
+.sht-identity-body :where(button, input):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sht-identity-body #kc-form-buttons {
+  margin: 24px 0 0;
+}
+.sht-identity-body #kc-login {
+  width: 100%;
+}
+.sht-identity-body a,
+.sht-identity-body .pf-c-button.pf-m-link {
+  color: var(--sht-ink);
+  text-decoration: none;
+}
+.sht-identity-body a:hover {
+  color: var(--sht-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sht-identity-body #kc-form-options {
+  padding: 0;
+  color: var(--sht-muted);
+}
+.sht-identity-body #kc-form-options + .kcFormOptionsWrapperClass {
+  margin: 0;
+}
+.sht-identity-body .checkbox {
+  margin: 0;
+}
+.sht-identity-body .checkbox label {
+  color: var(--sht-muted);
+  font-size: 12px;
+}
+.sht-identity-body input[type="checkbox"] {
+  accent-color: var(--sht-ink);
+}
+.sht-identity-body .login-pf-settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.sht-identity-body .login-pf-settings a {
+  font-size: 12px;
+}
+.sht-identity-body #kc-social-providers {
+  margin-top: 26px;
+  padding: 0;
+}
+.sht-identity-body #kc-social-providers hr {
+  margin: 0 0 20px;
+  border-color: var(--sht-border);
+}
+.sht-identity-body #kc-social-providers h2 {
+  margin: 0 0 16px;
+  color: var(--sht-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.sht-identity-body #kc-social-providers ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.sht-identity-body #kc-social-providers li {
+  margin: 0;
+  padding: 0;
+}
+.sht-identity-body #kc-social-providers a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  background: transparent;
+  border: 1px solid var(--sht-border);
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 13px;
+}
+.sht-identity-body #kc-social-providers a:hover {
+  background: var(--sht-hover);
+  text-decoration: none;
+}
+.sht-identity-body #kc-social-providers .kc-social-provider-name {
+  top: 0;
+}
+.sht-identity-body #kc-info {
+  margin: 24px 0 0;
+}
+.sht-identity-body #kc-info-wrapper {
+  margin: 0;
+  padding: 22px 0 0;
+  background: transparent;
+  border-top: 1px solid var(--sht-border);
+  color: var(--sht-muted);
+  font-size: 13px;
+}
+.sht-identity-body #kc-registration a {
+  margin-left: 4px;
+}
+.sht-identity-body .alert,
+.sht-identity-body .pf-c-alert {
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--sht-border);
+  border-radius: 12px;
+  background: var(--sht-field);
+  color: var(--sht-ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sht-identity-body .pf-c-alert__title {
+  color: inherit;
+  font-size: inherit;
+}
+.sht-identity-body .pf-m-danger,
+.sht-identity-body .pf-m-error,
+.sht-identity-body .alert-error,
+.sht-identity-body [id^="input-error"] {
+  color: var(--sht-danger);
+}
+.sht-identity-body input[aria-invalid="true"] {
+  border-color: var(--sht-danger);
+}
+.sht-identity-body [id^="input-error"] {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.sht-identity-body .required {
+  color: var(--sht-muted);
+}
+.sht-identity-body .subtitle {
+  margin: 0 0 14px;
+  color: var(--sht-muted);
+  font-size: 12px;
+}
+
+.sht-form {
+  display: grid;
+  gap: 12px;
+}
+.sht-form label {
+  margin: 12px 0 0;
+}
+.sht-code {
+  letter-spacing: 0.35em;
+  font-variant-numeric: tabular-nums;
+}
+.sht-help {
+  color: var(--sht-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.sht-identity-body #kc-content p {
+  line-height: 1.6;
+}
+.sht-identity-body #kc-totp-settings {
+  padding-left: 20px;
+}
+.sht-identity-body #kc-totp-secret-qr-code {
+  border: 12px solid white;
+  border-radius: 12px;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .sht-identity-body .login-pf-page {
+    padding: 32px 16px;
+  }
+  .sht-identity-body .card-pf {
+    padding: 30px 24px 24px;
+    border-radius: 20px;
+  }
+  .sht-identity-body #kc-page-title {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sht-identity-body *,
+  .sht-identity-body *::before,
+  .sht-identity-body *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.sht-identity-body #kc-social-providers a i {
+  position: static;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  color: var(--sht-muted);
+  font-size: 17px;
+}
+
+/* Pointer focus changes the field border; no browser outline or inset shadow. */
+.sht-identity-body input:focus,
+.sht-identity-body input:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  box-shadow: none;
+  border-color: #858585;
+}
+.sht-identity-body .pf-c-input-group .pf-c-form-control {
+  z-index: 0;
+}
+.sht-identity-body .pf-c-input-group .pf-c-button {
+  z-index: 4;
+}
+.sht-identity-body #kc-social-providers .kc-social-provider-name {
+  position: static;
+}
+.sht-identity-body #kc-social-providers .kc-social-provider-logo {
+  float: none;
+  height: auto;
+  line-height: 1;
+}
+.sht-language-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -14px -9px 20px 0;
+  color: var(--sht-muted);
+  font-size: 12px;
+}
+.launcher-language {
+  position: relative;
+  min-width: 0;
+}
+.launcher-language-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 160px;
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.launcher-language-icon {
+  display: flex;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  opacity: 0.75;
+}
+.launcher-language-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.launcher-language-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.launcher-language-trigger:hover,
+.launcher-language-trigger:focus-visible,
+.launcher-language-trigger[aria-expanded="true"] {
+  background: var(--sht-hover);
+  outline: none;
+  box-shadow: none;
+}
+.launcher-language-chevron {
+  display: flex;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  transition: transform 150ms ease;
+}
+.launcher-language-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+.launcher-language-trigger[aria-expanded="true"] .launcher-language-chevron {
+  transform: rotate(180deg);
+}
+.launcher-language-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  min-width: 160px;
+  max-width: min(260px, calc(100vw - 32px));
+  max-height: min(340px, 60vh);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--sht-border);
+  border-radius: 12px;
+  background: var(--sht-field);
+  box-shadow: 0 12px 28px #0003;
+}
+.launcher-language-menu[hidden] {
+  display: none;
+}
+.launcher-language-menu > a {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.launcher-language-menu > a:hover,
+.launcher-language-menu > a:focus-visible,
+.launcher-language-menu > a[aria-selected="true"] {
+  background: var(--sht-hover);
+  outline: none;
+  box-shadow: none;
+}
+
+.launcher-language-menu > a {
+  display: block;
+  text-decoration: none;
+}
+.sht-identity-body .launcher-language-menu > a:hover {
+  text-decoration: none;
+}
+
+/* A single column replaces the legacy Bootstrap action grid. Keep the real
+ * anchors, submit controls and their Keycloak-supplied destinations untouched. */
+.sht-identity-body :is(#kc-register-form, #kc-reset-password-form) {
+  margin: 0;
+}
+.sht-identity-body :is(#kc-register-form, #kc-reset-password-form) .form-group {
+  margin-inline: 0;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  :is(.kcLabelWrapperClass, .kcInputWrapperClass) {
+  float: none;
+  width: 100%;
+  padding-inline: 0;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  .form-group:has(> #kc-form-buttons) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 0;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-buttons {
+  order: 0;
+  float: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-options {
+  order: 1;
+  float: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.sht-identity-body #kc-reset-password-form #kc-form-options {
+  text-align: left;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  .kcFormOptionsWrapperClass {
+  margin: 0;
+  padding: 0;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-buttons
+  > :is(input, button) {
+  width: 100%;
+}
+.sht-identity-body .card-pf .sht-required-note {
+  margin: 12px 0 0;
+  color: var(--sht-muted);
+  font-size: 12px;
+  text-align: left;
+}
+.sht-identity-body .sht-required-note .required {
+  margin-right: 3px;
+}
+.sht-identity-body .card-pf .sht-intro {
+  margin: -10px 0 24px;
+  color: var(--sht-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  text-wrap: pretty;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-options
+  a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sht-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-options
+  a::before {
+  content: "";
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5m6-6-6 6 6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-options
+  a::after,
+.sht-identity-body #kc-form-login .kcFormOptionsWrapperClass a::after,
+.sht-identity-body #kc-registration a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-options
+  a:is(:hover, :focus-visible) {
+  color: var(--sht-ink);
+}
+.sht-identity-body
+  :is(#kc-register-form, #kc-reset-password-form)
+  #kc-form-options
+  a:is(:hover, :focus-visible)::after,
+.sht-identity-body
+  #kc-form-login
+  .kcFormOptionsWrapperClass
+  a:is(:hover, :focus-visible)::after,
+.sht-identity-body #kc-registration a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.sht-identity-body #kc-form-login .kcFormOptionsWrapperClass a,
+.sht-identity-body #kc-registration a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  text-decoration: none;
+}
+.sht-identity-body #kc-form-login .kcFormOptionsWrapperClass a::before {
+  content: "";
+  order: 1;
+  display: block;
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  opacity: 0.55;
+  transform: translateX(-2px);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+.sht-identity-body
+  #kc-form-login
+  .kcFormOptionsWrapperClass
+  a:is(:hover, :focus-visible)::before {
+  opacity: 1;
+  transform: translateX(1px);
+}
+.sht-identity-body .pf-c-input-group .pf-c-button:is(:hover, :focus-visible) {
+  background: var(--sht-hover);
+  color: var(--sht-ink);
+}
+.sht-identity-body :is(#kc-registration, #kc-info-wrapper) {
+  text-wrap: pretty;
+}
+@media (max-width: 480px) {
+  .sht-identity-body .card-pf {
+    padding: 26px 24px 24px;
+  }
+  .sht-identity-body .login-pf-page {
+    padding-top: 28px;
+  }
+}
+
+/* No browser, Bootstrap or PatternFly focus rings anywhere in the owned
+ * login surface. Keyboard focus uses the same fill/underline states as hover. */
+.sht-identity-body
+  :is(a, button, input, select, textarea, summary, [tabindex], label):is(
+    :focus,
+    :focus-visible,
+    :active
+  ),
+.sht-identity-body
+  :is(a, button, input, select, textarea, summary, [tabindex], label):is(
+    :focus,
+    :focus-visible,
+    :active
+  )::before,
+.sht-identity-body
+  :is(a, button, input, select, textarea, summary, [tabindex], label):is(
+    :focus,
+    :focus-visible,
+    :active
+  )::after {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+.sht-identity-body .pf-c-button:focus-visible,
+.sht-identity-body #kc-social-providers a:focus-visible {
+  background: var(--sht-hover);
+}
+.sht-identity-body .pf-c-button.pf-m-primary:focus-visible {
+  background: #d8d8d8;
+  border-color: #d8d8d8;
+}
+.sht-identity-body #kc-otp-login-form .form-group {
+  margin-inline: 0;
+}
+.sht-identity-body
+  #kc-otp-login-form
+  :is(
+    .kcInputWrapperClass,
+    .kcLabelWrapperClass,
+    #kc-form-buttons,
+    #kc-form-options
+  ) {
+  float: none;
+  width: 100%;
+  padding-inline: 0;
+}
+.sht-identity-body
+  #kc-otp-login-form
+  .kcInputWrapperClass:has(.kcLoginOTPListClass) {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListInputClass {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListClass {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 38px 14px 14px;
+  border: 1px solid var(--sht-border);
+  border-radius: 12px;
+  background: var(--sht-field);
+  color: var(--sht-ink);
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListClass::before {
+  display: none;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListClass::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  left: auto;
+  right: 16px;
+  width: 6px;
+  height: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.sht-identity-body
+  #kc-otp-login-form
+  .kcLoginOTPListClass:is(:hover, :focus-visible),
+.sht-identity-body
+  #kc-otp-login-form
+  .kcLoginOTPListInputClass:focus-visible
+  + label {
+  background: var(--sht-hover);
+}
+.sht-identity-body
+  #kc-otp-login-form
+  .kcLoginOTPListInputClass:checked
+  + label {
+  border-color: #717171;
+}
+.sht-identity-body
+  #kc-otp-login-form
+  .kcLoginOTPListInputClass:checked
+  + label::after {
+  background: #7bd49b;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListItemHeaderClass {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListItemIconBodyClass {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  margin: 0;
+  color: var(--sht-muted);
+  font-size: 22px;
+}
+.sht-identity-body #kc-otp-login-form .kcLoginOTPListItemTitleClass {
+  min-width: 0;
+  color: var(--sht-ink);
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.sht-identity-body #kc-otp-login-form #otp {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}

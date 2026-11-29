@@ -1,0 +1,2448 @@
+:root {
+  color-scheme: dark;
+  --launcher-window-radius: 44px;
+  --launcher-control-height: 40px;
+  --launcher-control-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  background: transparent;
+  color: #f4f4f4;
+}
+html {
+  background: transparent !important;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 360px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 100vh;
+  min-height: 0;
+  background: transparent;
+  border-radius: var(--launcher-window-radius);
+}
+.drag-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 22px;
+  z-index: 20;
+  pointer-events: auto;
+}
+.shell {
+  width: min(100%, 620px);
+  height: auto;
+  min-height: 0;
+  margin: auto;
+  padding: 22px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  background: #292929;
+  border-radius: var(--launcher-window-radius);
+  overflow: hidden;
+}
+.brand-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.support-button {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #343434;
+  color: #ddd;
+  display: grid;
+  place-items: center;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+.support-button:hover {
+  background: #464646;
+  transform: translateY(-1px);
+}
+.close-launcher {
+  padding: 0;
+  font-size: 0;
+  font-weight: 400;
+  position: relative;
+}
+.close-launcher svg,
+.support-close svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.launcher-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.auto-close-toggle {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: #404040;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.auto-close-toggle .switch-knob {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #9a9a9a;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.85, 0.25, 1),
+    background 0.2s ease;
+}
+.auto-close-toggle[aria-checked="true"] {
+  background: #eee;
+}
+.auto-close-toggle[aria-checked="true"] .switch-knob {
+  background: #292929;
+  transform: translateX(14px);
+}
+.auto-close-toggle:hover {
+  background: #555;
+}
+.auto-close-toggle[aria-checked="true"]:hover {
+  background: #fff;
+}
+.launcher-tooltip {
+  position: absolute;
+  left: calc(100% + 8px);
+  right: auto;
+  top: calc(100% + 9px);
+  width: 220px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: #343434;
+  color: #eee;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease,
+    visibility 0.16s ease;
+  z-index: 15;
+}
+.auto-close-toggle:hover .launcher-tooltip,
+.auto-close-toggle:focus-visible .launcher-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  cursor: move;
+}
+.launcher-actions,
+.launcher-actions button {
+  cursor: pointer;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #eee;
+  color: #202020;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 17px;
+}
+.brand strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+.brand span {
+  display: block;
+  color: #999;
+  font-size: 11px;
+  margin-top: 1px;
+}
+.card {
+  background: #292929;
+  border: 1px solid #404040;
+  border-radius: 40px;
+  padding: 20px;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
+.eyebrow {
+  color: #9d9d9d;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+.title {
+  font-size: 23px;
+  line-height: 1.15;
+  margin: 8px 0;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease;
+}
+.title.status-changing,
+#phase-detail.status-changing,
+.status-label.status-changing {
+  opacity: 0;
+  transform: translateY(5px);
+}
+#phase-detail,
+.status-label {
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease;
+}
+.copy {
+  color: #aaa;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+#phase-detail {
+  min-height: 3lh;
+}
+.field {
+  display: grid;
+  gap: 8px;
+  color: var(--launcher-muted);
+  font-size: 12px;
+  line-height: 16px;
+  margin: 16px 0;
+}
+.field input {
+  display: block;
+  width: 100%;
+  height: var(--launcher-control-height);
+  margin: 0;
+  border: 1px solid var(--launcher-line);
+  background: var(--launcher-field);
+  color: var(--launcher-fg);
+  border-radius: var(--launcher-control-radius);
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.field input:focus {
+  border-color: #666;
+  box-shadow: 0 0 0 2px #343434;
+}
+.primary,
+.secondary {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  min-height: var(--launcher-control-height);
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+.primary {
+  background: #eee;
+  color: #292929;
+}
+.primary:hover {
+  background: #fff;
+}
+.secondary {
+  background: #343434;
+  color: #f2f2f2;
+}
+.notice {
+  color: #b8b8b8;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 16px;
+}
+.status-list {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #343434;
+  color: #9e9e9e;
+  font-size: 13px;
+}
+.status.active {
+  color: #f0f0f0;
+  background: #464646;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid #777;
+  transition:
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.24s ease;
+}
+.active .dot {
+  background: transparent;
+  border-color: #ddd;
+  box-shadow: 0 0 0 4px #fff1;
+  transform: scale(1.08);
+}
+.account {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 11px;
+  background: #343434;
+  border-radius: 12px;
+  color: #bbb;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+.account b {
+  color: #eee;
+}
+.small-button {
+  border: 0;
+  background: none;
+  color: #aaa;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+.support-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #aaa;
+  font-size: 0;
+  line-height: 0;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  position: relative;
+}
+.support-close:hover {
+  background: #464646;
+  color: #eee;
+}
+.go-to-shtabium {
+  margin-top: 10px;
+}
+.error {
+  color: #ffaaa4;
+  background: #432525;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 13px;
+  margin-top: 14px;
+}
+.error:not([hidden]) + #reconcile:not([hidden]) {
+  margin-top: 14px;
+}
+@media (max-width: 480px) {
+  .card {
+    padding: 18px;
+  }
+}
+button,
+input {
+  font-family: inherit;
+}
+button {
+  font-size: 13px;
+  line-height: 20px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+  transform: none;
+}
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #454545;
+}
+.support-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #0008;
+  border-radius: var(--launcher-window-radius);
+  overflow: hidden;
+  clip-path: inset(0 round var(--launcher-window-radius));
+  animation: enter 0.2s ease both;
+}
+.support-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 520px);
+  height: min(620px, calc(100vh - 36px));
+  min-height: min(360px, calc(100vh - 36px));
+  overflow: hidden;
+  background: var(--launcher-bg);
+  border: 0;
+  border-radius: 36px;
+  padding: 18px 18px 14px;
+  box-shadow: 0 14px 42px #0008;
+}
+.launcher-support-messages {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100px;
+  overflow: auto;
+  gap: 10px;
+  padding: 12px 5px 14px 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.support-modal .support-history-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: none;
+  gap: 10px;
+  width: 100%;
+  height: 26px;
+  min-height: 26px;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--launcher-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.support-modal .support-history-divider::before,
+.support-modal .support-history-divider::after {
+  content: "";
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 0;
+  border-top: 1px solid var(--launcher-line);
+}
+.support-modal .support-history-divider:hover,
+.support-modal .support-history-divider:focus-visible {
+  color: var(--launcher-fg);
+}
+.support-modal .support-history-divider:focus-visible {
+  outline: 1px solid var(--launcher-muted);
+  outline-offset: 2px;
+}
+.support-modal .support-history-divider[hidden] {
+  display: none;
+}
+.launcher-support-message {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: min(84%, 390px);
+  padding: 9px 12px 7px;
+  border: 1px solid color-mix(in srgb, var(--launcher-line) 60%, transparent);
+  border-radius: 16px 16px 16px 5px;
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 2px #0002;
+}
+.launcher-support-message-user {
+  align-self: end;
+  border-color: var(--launcher-support-user-line);
+  border-radius: 16px 16px 5px 16px;
+  background: var(--launcher-support-user);
+}
+.launcher-support-message-system {
+  align-self: center;
+  max-width: 90%;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--launcher-card) 78%, transparent);
+  color: var(--launcher-muted);
+  font-size: 10px;
+}
+.launcher-support-message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.launcher-support-message-time {
+  align-self: flex-end;
+  color: var(--launcher-muted);
+  font-size: 9px;
+  line-height: 11px;
+  white-space: nowrap;
+}
+.launcher-support-messages .support-outbox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.launcher-support-message .support-delivery-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  gap: 3px;
+  margin-top: 2px;
+  color: var(--launcher-muted);
+}
+.launcher-support-message .support-delivery-indicator {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 12px;
+  height: 12px;
+}
+.launcher-support-message .support-delivery-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.launcher-support-message .support-delivery-glyph {
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+}
+.support-modal .support-history-status:not([hidden]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 8px;
+  color: var(--launcher-support-error);
+  font-size: 11px;
+}
+.support-modal .support-delivery-glyph svg,
+.support-modal .support-delivery-action svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.launcher-support-message
+  .support-delivery-indicator[data-appearance="progress"]
+  .support-delivery-glyph {
+  border: 1px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: launcher-support-spin 0.8s linear infinite;
+}
+@keyframes launcher-support-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.launcher-support-message .support-delivery-indicator[data-appearance="sent"] {
+  color: var(--launcher-accent);
+}
+.support-delivery-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  max-width: 220px;
+  padding: 5px 9px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 9px;
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+  font:
+    500 11px/1.3 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  box-shadow: 0 5px 18px #0004;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.support-delivery-tooltip:not([hidden]) {
+  opacity: 1;
+  transform: translateY(0);
+}
+.support-delivery-tooltip[hidden] {
+  display: none !important;
+}
+.launcher-support-message-operator .support-delivery-footer {
+  align-self: flex-start;
+  justify-content: flex-start;
+}
+.launcher-support-message:has(
+  .support-delivery-indicator[data-appearance="failed"]
+) {
+  border-color: var(--launcher-support-error);
+}
+.launcher-support-message .support-delivery-indicator[data-appearance="failed"],
+.launcher-support-message .support-limit-error {
+  color: var(--launcher-support-error);
+}
+.launcher-support-message .support-limit-error {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 15px;
+}
+.support-modal .support-delivery-action {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--launcher-fg);
+  cursor: pointer;
+}
+.support-modal .support-delivery-action[hidden] {
+  display: none;
+}
+.support-modal .support-delivery-action:hover {
+  background: var(--launcher-hover);
+}
+.support-modal-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.support-modal h2 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.support-intro {
+  flex: none;
+  margin: 7px 0 0;
+  color: var(--launcher-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.support-composer {
+  display: flex;
+  flex: none;
+  align-items: end;
+  gap: 8px;
+  padding: 7px 7px 7px 12px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 18px;
+  background: var(--launcher-field);
+  box-shadow: 0 3px 12px #0002;
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
+.support-composer:focus-within {
+  border-color: color-mix(
+    in srgb,
+    var(--launcher-accent) 54%,
+    var(--launcher-line)
+  );
+  box-shadow: 0 4px 14px #0003;
+}
+.support-modal textarea {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 120px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--launcher-fg);
+  border-radius: 0;
+  padding: 4px 0;
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+  overflow: auto;
+}
+.support-modal textarea:focus {
+  border: 0;
+  box-shadow: none;
+}
+.support-composer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.support-attach,
+.support-send-button {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--launcher-muted);
+  cursor: pointer;
+  transition:
+    background 170ms ease,
+    color 170ms ease,
+    transform 180ms ease;
+}
+.support-attach {
+  background: transparent;
+}
+.support-attach:hover,
+.support-attach:focus-visible {
+  background: var(--launcher-hover);
+  color: var(--launcher-fg);
+  outline: none;
+}
+.support-attach:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.support-attach svg,
+.support-send-button svg {
+  width: 18px;
+  height: 18px;
+}
+.support-send-button {
+  background: var(--launcher-accent);
+  color: var(--launcher-bg);
+  box-shadow: 0 2px 8px #0003;
+}
+.support-send-button:hover,
+.support-send-button:focus-visible {
+  background: var(--launcher-fg);
+  color: var(--launcher-bg);
+  outline: none;
+  transform: scale(1.06);
+}
+.support-send-button:active {
+  transform: scale(0.92);
+}
+.support-send-button:disabled {
+  cursor: default;
+  opacity: 0.42;
+  transform: none;
+  box-shadow: none;
+}
+.support-file-list {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-height: 88px;
+  overflow: auto;
+  margin: 0 0 8px;
+}
+.support-file-chip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 7px 6px 10px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 12px;
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+  font-size: 11px;
+}
+.support-file-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-file-chip small {
+  color: var(--launcher-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.support-file-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(100%, 250px);
+  margin-top: 3px;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--launcher-line) 76%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--launcher-bg) 42%, transparent);
+  color: inherit;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.support-file-icon {
+  display: grid;
+  flex: 0 0 26px;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(
+    in srgb,
+    var(--launcher-accent) 15%,
+    var(--launcher-card)
+  );
+  color: var(--launcher-accent);
+  font-size: 14px;
+}
+.support-file-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.support-file-details strong,
+.support-file-details small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-file-details strong {
+  font-size: 10px;
+  font-weight: 600;
+}
+.support-file-details small {
+  color: var(--launcher-muted);
+  font-size: 9px;
+}
+.launcher-support-message-user .support-file-card {
+  background: color-mix(
+    in srgb,
+    var(--launcher-support-user) 58%,
+    var(--launcher-bg)
+  );
+}
+.support-file-remove {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--launcher-muted);
+  cursor: pointer;
+  font-size: 15px;
+}
+.support-file-remove:hover,
+.support-file-remove:focus-visible {
+  background: var(--launcher-hover);
+  color: var(--launcher-fg);
+  outline: none;
+}
+.support-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #e8f7e9;
+  background: #245c37;
+  box-shadow: 0 8px 30px #0008;
+}
+.support-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.support-modal-actions button {
+  width: auto;
+}
+.support-result {
+  flex: none;
+  margin: 0 2px 8px;
+  color: var(--launcher-support-error);
+  font-size: 11px;
+  line-height: 1.4;
+}
+/* Launcher support reuses the Support tab's message/composer primitives. */
+.support-modal {
+  padding: 20px 18px 18px;
+  gap: 0;
+}
+.support-modal-head {
+  align-items: center;
+  gap: 12px;
+}
+.support-modal h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+}
+.support-modal .support-intro {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.support-modal .support-messages {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  gap: 8px;
+  padding: 0 4px 12px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.support-modal .support-message {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-self: flex-start;
+  max-width: min(78%, 420px);
+  margin: 0 0 2px;
+  padding: 10px 13px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--launcher-card);
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 1.5;
+  animation: none;
+}
+.support-modal .support-message-user {
+  align-self: flex-end;
+  margin-left: auto;
+  background: var(--launcher-support-user);
+}
+.support-modal .support-message time {
+  order: 2;
+  align-self: flex-end;
+  color: var(--launcher-muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.support-modal .support-message-body {
+  order: 1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.support-modal .support-composer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  flex: none;
+  min-height: 40px;
+  height: auto;
+  margin: 0;
+  padding: 0 5px 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--launcher-card);
+  box-shadow: none;
+  transition: background 180ms ease;
+}
+.support-modal .support-composer:focus-within {
+  border: 0;
+  background: var(--launcher-card);
+  box-shadow: none;
+  transform: none;
+}
+.support-modal .support-composer-nav {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.support-modal .support-composer-nav::before,
+.support-modal .support-composer-nav::after {
+  display: none;
+  content: none;
+}
+.support-modal .support-nav-composer {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+.support-modal .support-composer textarea {
+  min-height: 40px;
+  max-height: 120px;
+  height: 40px;
+  padding: 11px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+}
+.support-modal .support-composer textarea[data-scrollable="true"] {
+  scrollbar-width: thin !important;
+  scrollbar-color: var(
+      --bridge-scroll-thumb-color,
+      color-mix(in srgb, var(--launcher-muted) 40%, transparent)
+    )
+    transparent !important;
+}
+.support-modal
+  .support-composer
+  textarea[data-scrollable="true"]::-webkit-scrollbar {
+  display: block !important;
+  width: 8px !important;
+  height: 8px !important;
+}
+.support-modal
+  .support-composer
+  textarea[data-scrollable="true"]::-webkit-scrollbar-thumb {
+  border: var(--bridge-scroll-thumb-inset, 3.5px) solid transparent !important;
+  border-radius: 12px !important;
+  background: var(
+    --bridge-scroll-thumb-color,
+    color-mix(in srgb, var(--launcher-muted) 40%, transparent)
+  ) !important;
+  background-clip: padding-box !important;
+  transition:
+    background 0.22s ease,
+    border-width 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.support-modal .support-composer textarea::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.support-modal .support-composer textarea:focus {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.support-modal .support-composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 0 !important;
+  border-inline-start: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.support-modal .support-composer-actions::before,
+.support-modal .support-composer-actions::after {
+  display: none !important;
+  content: none !important;
+}
+.support-modal .support-composer textarea {
+  align-self: end !important;
+  border: 0 !important;
+  border-inline-end: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.support-modal .support-icon-button,
+.support-modal .support-send-button {
+  width: 33px;
+  height: 33px;
+  padding: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--launcher-muted);
+  box-shadow: none;
+}
+.support-modal .support-icon-button:hover,
+.support-modal .support-icon-button:focus-visible {
+  background: var(--launcher-hover);
+  color: var(--launcher-fg);
+}
+.support-modal .support-send-button {
+  width: 30px;
+  height: 30px;
+  background: #2f70d8;
+  color: #fff;
+}
+.support-modal .support-send-button:hover,
+.support-modal .support-send-button:focus-visible {
+  background: #4284e8;
+  color: #fff;
+  transform: scale(1.06);
+}
+.support-modal .support-send-button:hover {
+  background: #4284e8;
+  color: #fff;
+  transform: scale(1.06);
+}
+.support-modal .support-send-button:disabled {
+  opacity: 0.4;
+  transform: none;
+}
+.support-modal .attachment-names {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.support-modal .attachment-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 180px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--launcher-hover);
+  color: var(--launcher-muted);
+  font-size: 9px;
+}
+.support-modal .attachment-chip img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.support-modal .attachment-chip strong,
+.support-modal .attachment-chip small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.support-modal .attachment-chip small {
+  color: var(--launcher-muted);
+  font-size: 9px;
+}
+.support-modal .attachment-remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--launcher-muted);
+}
+.support-modal .attachment-remove:hover,
+.support-modal .attachment-remove:focus-visible {
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+}
+.support-emoji-panel-portal {
+  position: fixed !important;
+  display: none !important;
+  left: 8px;
+  top: 8px;
+  right: auto !important;
+  bottom: auto !important;
+  grid-template-columns: repeat(var(--support-emoji-columns, 8), 28px);
+  gap: 4px;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--launcher-card);
+  box-shadow: 0 10px 28px #0006;
+  z-index: 1001;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  transform: none !important;
+}
+.support-emoji-panel-portal.is-visible {
+  display: grid !important;
+}
+.support-emoji-panel-portal button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 18px;
+}
+.support-emoji-panel-portal button:hover,
+.support-emoji-panel-portal button:focus-visible {
+  background: var(--launcher-hover);
+}
+.support-modal .support-result {
+  margin: 8px 2px 0;
+}
+.support-modal-head .support-close {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  color: var(--launcher-muted);
+  font-size: initial;
+}
+.support-modal-head .support-close svg {
+  width: 18px;
+  height: 18px;
+}
+.support-modal .support-composer,
+.support-modal .support-composer *,
+.support-modal .support-composer::before,
+.support-modal .support-composer::after,
+.support-modal .support-composer *::before,
+.support-modal .support-composer *::after {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-inline: 0 !important;
+  box-shadow: none !important;
+}
+.support-modal .support-composer-actions,
+.support-modal .support-composer-actions * {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.support-modal .support-composer-actions {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.support-modal .support-composer-actions::before,
+.support-modal .support-composer-actions::after,
+.support-modal .support-composer-actions *::before,
+.support-modal .support-composer-actions *::after {
+  display: none !important;
+  content: none !important;
+}
+.support-modal .support-composer-nav {
+  height: auto;
+  min-height: 40px;
+}
+.support-modal .support-nav-composer {
+  border-radius: 20px;
+}
+:root[data-theme="light"] .support-modal {
+  background: var(--launcher-bg);
+}
+:root[data-theme="light"] {
+  --launcher-support-user: #e2ddd5;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #191919;
+  border-radius: 14px;
+  margin-bottom: 24px;
+}
+.tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #999;
+  border-radius: 10px;
+  height: var(--launcher-control-height);
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    background 0.24s,
+    color 0.24s;
+}
+.tabs button[aria-pressed="true"] {
+  background: #343434;
+  color: #eee;
+}
+.title {
+  min-height: 64px;
+}
+.status {
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.dot {
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.status.active .dot {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+.status.done .dot {
+  background: #a7c4b0;
+}
+.status.done {
+  color: #b5b5b5;
+}
+.error {
+  overflow-wrap: anywhere;
+}
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #666;
+  border-top-color: #ddd;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.footer {
+  color: #777;
+  font-size: 11px;
+  line-height: 1.55;
+  margin: 22px 10px 0;
+  text-align: center;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 6px #fff0;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes travel {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The launcher is a separate document, so it consumes the same persisted
+   theme preference as the injected UI instead of being permanently dark. */
+:root {
+  --launcher-fg: #f4f4f4;
+  --launcher-muted: #aaa;
+  --launcher-bg: #292929;
+  --launcher-card: #343434;
+  --launcher-field: #181818;
+  --launcher-line: #404040;
+  --launcher-hover: #464646;
+  --launcher-accent: #ddd;
+  --launcher-support-user: #354438;
+  --launcher-support-user-line: #4d654f;
+  --launcher-support-error: #ffaaa4;
+  color-scheme: dark;
+  background: transparent;
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] {
+  --launcher-fg: #24221f;
+  --launcher-muted: #64615c;
+  --launcher-bg: #f7f6f3;
+  --launcher-card: #eceae6;
+  --launcher-field: #fffefb;
+  --launcher-line: #c9c5be;
+  --launcher-hover: #dfdcd6;
+  --launcher-accent: #127642;
+  --launcher-support-user: #e2efe5;
+  --launcher-support-user-line: #b5d0bd;
+  --launcher-support-error: #a42532;
+  color-scheme: light;
+}
+:root[data-theme="light"] .shell {
+  background: var(--launcher-bg);
+  color: var(--launcher-fg);
+}
+
+/* Keep the launcher chat on the same visual primitives as Bridge Support. */
+.support-modal .support-date-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: sticky;
+  top: 4px;
+  z-index: 3;
+  align-self: center;
+  flex: 0 0 24px;
+  width: max-content;
+  min-width: 82px;
+  height: 24px;
+  margin: 10px auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 100px;
+  background: #3d3d3d;
+  color: #f1f1f1;
+  font-size: 12px;
+  line-height: 14px;
+  white-space: nowrap;
+  opacity: 1;
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease,
+    background 180ms ease;
+}
+.support-modal .support-date-pill.is-idle {
+  opacity: 0;
+  pointer-events: none;
+}
+.support-modal .support-date-pill.is-scrolling {
+  opacity: 1;
+  background: var(--launcher-hover);
+  transform: translateY(1px);
+}
+.support-modal .support-message {
+  border-radius: 14px;
+  background: #3d3d3d;
+  color: var(--launcher-fg);
+}
+.support-modal .support-message-user {
+  border-radius: 14px 14px 5px 14px;
+  background: #515151;
+}
+.support-modal .support-message-operator {
+  border-radius: 14px 14px 14px 5px;
+  background: #3d3d3d;
+}
+.support-modal .support-composer-nav {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.support-modal .support-nav-composer {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end !important;
+  overflow: visible;
+}
+.support-modal .support-composer-actions {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: max-content;
+  align-self: end !important;
+  height: 34px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-inline: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  border-style: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.support-modal .support-nav-composer::before,
+.support-modal .support-nav-composer::after,
+.support-modal .support-composer-actions::before,
+.support-modal .support-composer-actions::after {
+  display: none !important;
+  content: none !important;
+}
+.support-modal .support-icon-button,
+.support-modal .support-send-button {
+  display: grid !important;
+  place-items: center !important;
+  align-self: center !important;
+  box-sizing: border-box !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 6px !important;
+  overflow: visible !important;
+  vertical-align: middle;
+}
+.support-modal .support-icon-button svg,
+.support-modal .support-send-button svg {
+  display: block !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  max-height: 18px !important;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+}
+.support-modal .support-emoji-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+}
+.support-modal .support-send-button {
+  flex: 0 0 30px;
+}
+:root[data-theme="light"] .brand-mark {
+  background: transparent;
+  color: #000;
+}
+:root[data-theme="light"] .brand span,
+:root[data-theme="light"] .copy,
+:root[data-theme="light"] .field,
+:root[data-theme="light"] .notice,
+:root[data-theme="light"] .footer,
+:root[data-theme="light"] .launcher-tooltip,
+:root[data-theme="light"] .connection-choice p {
+  color: var(--launcher-muted);
+}
+:root[data-theme="light"] .support-button,
+:root[data-theme="light"] .secondary,
+:root[data-theme="light"] .status,
+:root[data-theme="light"] .account,
+:root[data-theme="light"] .tabs,
+:root[data-theme="light"] .auto-close-toggle {
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] .support-button:hover,
+:root[data-theme="light"] .secondary:hover,
+:root[data-theme="light"] .status.active,
+:root[data-theme="light"] .tabs button[aria-pressed="true"],
+:root[data-theme="light"] .auto-close-toggle:hover {
+  background: var(--launcher-hover);
+}
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .support-modal {
+  background: var(--launcher-field);
+  border-color: var(--launcher-line);
+}
+:root[data-theme="light"] .field input,
+:root[data-theme="light"] .support-modal textarea {
+  background: var(--launcher-field);
+  color: var(--launcher-fg);
+  border-color: var(--launcher-line);
+}
+:root[data-theme="light"] .field input:focus,
+:root[data-theme="light"] .support-modal textarea:focus {
+  border-color: var(--launcher-accent);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--launcher-accent) 22%, transparent);
+}
+:root[data-theme="light"] .primary {
+  background: var(--launcher-fg);
+  color: var(--launcher-bg);
+}
+:root[data-theme="light"] .primary:hover {
+  background: var(--launcher-hover);
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] .status,
+:root[data-theme="light"] .account,
+:root[data-theme="light"] .tabs,
+:root[data-theme="light"] #connection-choice,
+:root[data-theme="light"] .support-dropzone {
+  border-color: var(--launcher-line);
+}
+:root[data-theme="light"] .dot {
+  border-color: var(--launcher-muted);
+}
+:root[data-theme="light"] .active .dot {
+  border-color: var(--launcher-accent);
+  box-shadow: 0 0 0 4px
+    color-mix(in srgb, var(--launcher-accent) 18%, transparent);
+}
+:root[data-theme="light"] .support-dropzone {
+  background: var(--launcher-field);
+}
+:root[data-theme="light"] .support-dropzone:hover {
+  background: var(--launcher-hover);
+  border-color: var(--launcher-accent);
+}
+:root[data-theme="light"] .support-close:hover {
+  background: var(--launcher-hover);
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] {
+  scrollbar-color: var(--launcher-muted) transparent;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: var(--launcher-muted);
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--launcher-fg);
+}
+
+.brand-mark {
+  background: #343434;
+  color: #f5f5f5;
+  box-shadow: none;
+}
+.brand-mark svg {
+  display: block;
+  width: 20px;
+  height: auto;
+  aspect-ratio: 944 / 1062;
+  overflow: visible;
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #555;
+  border: 2.5px solid transparent;
+  background-clip: padding-box;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #888;
+  border-width: 1.5px;
+  background-clip: padding-box;
+}
+@media (max-width: 400px) {
+  .shell {
+    padding: 20px 16px;
+  }
+  .brand {
+    margin-bottom: 22px;
+  }
+  .card {
+    padding: 20px;
+  }
+  #phase {
+    min-height: 56px;
+    font-size: 22px;
+  }
+  .status-list {
+    margin: 18px 0;
+  }
+  .status {
+    padding: 10px 12px;
+  }
+  .footer {
+    margin-top: 16px;
+  }
+  .progress-track {
+    margin-top: 18px;
+  }
+}
+
+.launch-preferences {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 0 2px 16px;
+  margin-top: -6px;
+}
+.launch-preference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #bcbcbc;
+  cursor: pointer;
+}
+#auto-close .launcher-tooltip {
+  left: auto;
+  right: 0;
+}
+#connection-choice {
+  background: #303030;
+  border: 1px solid #424242;
+  border-radius: 18px;
+  padding: 15px;
+  margin: 12px 0;
+  animation: choice-enter 0.24s ease;
+}
+#connection-choice[hidden] {
+  display: none;
+}
+#connection-choice h2 {
+  font-size: 15px;
+  margin: 0 0 7px;
+  font-weight: 600;
+}
+#connection-choice p {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #bdbdbd;
+  margin: 0 0 12px;
+}
+.connection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.connection-actions .secondary {
+  width: auto;
+  flex: 1 1 120px;
+  margin: 0;
+}
+.connection-actions .small-button {
+  flex: 0 0 auto;
+}
+@keyframes choice-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #connection-choice {
+    animation: none;
+  }
+}
+
+/* Decisions replace progress with a compact choice, without remounting the card. */
+.card:has(#connection-choice:not([hidden])) .status-list,
+.card:has(#connection-choice:not([hidden])) #go-to-shtabium {
+  display: none;
+}
+.card:has(#connection-choice:not([hidden])) .title {
+  min-height: 0;
+}
+.card:has(#connection-choice:not([hidden])) #phase-detail {
+  margin-bottom: 14px;
+}
+
+/* Keep the final icon and scrollbar declarations tokenized too; these rules
+   intentionally come after the legacy sizing refinements above. */
+:root[data-theme="light"] {
+  scrollbar-color: var(--launcher-muted) transparent;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: var(--launcher-muted);
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--launcher-fg);
+}
+
+/* Light appearance preserves the dark controls' surfaces and state hierarchy. */
+:root[data-theme="light"] .launch-preference,
+:root[data-theme="light"] .small-button,
+:root[data-theme="light"] .support-copy,
+:root[data-theme="light"] .support-dropzone small {
+  color: var(--launcher-muted);
+}
+:root[data-theme="light"] .launch-preference {
+  background: transparent;
+}
+:root[data-theme="light"] .account b {
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] .launcher-tooltip,
+:root[data-theme="light"] .dropzone-icon,
+:root[data-theme="light"] .support-file-chip,
+:root[data-theme="light"] #connection-choice {
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] .tabs button {
+  color: var(--launcher-muted);
+}
+:root[data-theme="light"] .tabs button[aria-pressed="true"] {
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] .status,
+:root[data-theme="light"] .status.done {
+  color: var(--launcher-muted);
+}
+:root[data-theme="light"] .status.active {
+  color: var(--launcher-fg);
+}
+:root[data-theme="light"] .status.done .dot {
+  background: var(--launcher-accent);
+  border-color: var(--launcher-accent);
+}
+:root[data-theme="light"] .auto-close-toggle {
+  background: #8c867d;
+}
+:root[data-theme="light"] .auto-close-toggle .switch-knob {
+  background: #fff;
+  box-shadow: 0 1px 2px #0003;
+}
+:root[data-theme="light"] .auto-close-toggle:hover {
+  background: #ada79e;
+}
+:root[data-theme="light"] .auto-close-toggle[aria-checked="true"] {
+  background: var(--launcher-fg);
+}
+:root[data-theme="light"] .auto-close-toggle[aria-checked="true"]:hover {
+  background: #403b35;
+}
+:root[data-theme="light"] .auto-close-toggle[aria-checked="true"] .switch-knob {
+  background: #fff;
+}
+:root[data-theme="light"] button:focus-visible {
+  outline: 2px solid var(--launcher-muted);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+:root[data-theme="light"] .error {
+  background: #fce8e9;
+  color: #a21d2b;
+}
+:root[data-theme="light"] .support-result {
+  color: var(--launcher-accent);
+}
+:root[data-theme="light"] .spinner {
+  border-color: var(--launcher-line);
+  border-top-color: var(--launcher-fg);
+}
+
+/* Connection selection and authentication are separate steps in one fitted window. */
+[hidden] {
+  display: none !important;
+}
+.card.connection-card,
+:root[data-theme="light"] .card.connection-card {
+  --launcher-control-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.connection-card .title {
+  min-height: 0;
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+.connection-card .copy {
+  font-size: 14px;
+  margin: 0;
+  line-height: 20px;
+  width: 100%;
+  max-width: none;
+}
+.connection-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.connection-option {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 18px;
+  background: var(--launcher-card);
+  color: var(--launcher-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+.connection-option:hover {
+  background: var(--launcher-hover);
+}
+.connection-option:focus-visible,
+.connection-back:focus-visible {
+  outline: 2px solid var(--launcher-muted);
+  outline-offset: 3px;
+}
+.connection-option-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.connection-option-heading strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.connection-badge {
+  margin-left: auto;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+  color: #9ab8a4;
+}
+:root[data-theme="light"] .connection-badge {
+  color: #427052;
+}
+.connection-pitch {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+.connection-detail {
+  color: var(--launcher-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.connection-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+.connection-byok {
+  background: transparent;
+  gap: 4px;
+  padding: 14px 16px;
+}
+.connection-arrow {
+  margin-left: auto;
+  color: var(--launcher-muted);
+}
+.navigation-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.connection-back {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  width: max-content;
+  height: 28px;
+  margin: 0;
+  padding: 0 16px 0 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--launcher-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.connection-back::after {
+  content: "";
+  position: absolute;
+  inset: auto 16px 2px 4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.connection-back:hover,
+.connection-back:focus-visible {
+  background: transparent;
+  color: var(--launcher-fg);
+  box-shadow: none;
+}
+.connection-back:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.connection-card h1:focus {
+  outline: none;
+}
+#profile-content {
+  padding-top: 8px;
+  display: grid;
+  gap: 24px;
+}
+.connection-heading {
+  display: grid;
+  gap: 4px;
+}
+.connection-heading .title {
+  margin: 0;
+}
+.connection-card .account-tabs {
+  height: var(--launcher-control-height);
+  margin: 0;
+  padding: 3px;
+  gap: 6px;
+  border-radius: 12px;
+}
+.account-tabs button {
+  height: calc(var(--launcher-control-height) - 6px);
+  border-radius: 9px;
+}
+#account-form {
+  display: grid;
+  gap: 20px;
+}
+#account-form .field {
+  margin: 0;
+}
+#account-form .primary {
+  margin-top: 12px;
+  height: var(--launcher-control-height);
+  padding-block: 0;
+}
+#account-form .error {
+  margin: 0;
+}
+
+.connection-card .notice {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--launcher-muted);
+  margin: 0;
+  text-align: center;
+}
+.connection-card button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.byok-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+.byok-steps p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.byok-steps p > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--launcher-card);
+  color: var(--launcher-muted);
+  font-size: 11px;
+}
+.byok-steps p > [data-i18n] {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#profile-content > .connection-detail {
+  margin: 0;
+}
+#continue-byok {
+  min-height: var(--launcher-control-height);
+  padding-block: 8px;
+  margin: 0;
+}
+.connection-card + .footer {
+  margin: 20px 0 0;
+  line-height: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .connection-option,
+  .connection-back,
+  .connection-back::after {
+    transition: none;
+  }
+}
+
+/* Match the injected Support chat's native scrollbar and hover animation. */
+.bridge-scroll-surface {
+  --bridge-scroll-thumb-inset: 3.5px;
+  --bridge-scroll-thumb-color: color-mix(
+    in srgb,
+    var(--launcher-muted) 40%,
+    transparent
+  );
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  transition:
+    --bridge-scroll-thumb-inset 380ms cubic-bezier(0.4, 0, 0.2, 1),
+    --bridge-scroll-thumb-color 220ms ease;
+}
+.bridge-scroll-surface.scrollbar-engaged {
+  --bridge-scroll-thumb-inset: 2.5px;
+  --bridge-scroll-thumb-color: var(--launcher-muted);
+}
+.bridge-scroll-surface::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+.bridge-scroll-surface::-webkit-scrollbar-thumb {
+  border: var(--bridge-scroll-thumb-inset, 3.5px) solid transparent !important;
+  background: var(
+    --bridge-scroll-thumb-color,
+    color-mix(in srgb, var(--launcher-muted) 40%, transparent)
+  ) !important;
+  background-clip: padding-box !important;
+  border-radius: 12px !important;
+  transition:
+    background 0.22s ease,
+    border-width 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bridge-scroll-surface {
+    transition: none;
+  }
+}
+
+.launcher-settings {
+  margin-right: -6px;
+  position: relative;
+  flex: 0 0 28px;
+}
+.launcher-settings-toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--launcher-card);
+  color: color-mix(in srgb, var(--launcher-muted) 70%, var(--launcher-fg));
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+.launcher-settings-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.launcher-settings-toggle:is(:hover, [aria-expanded="true"]) {
+  background: var(--launcher-hover);
+  color: var(--launcher-fg);
+}
+.launcher-settings-toggle[aria-expanded="true"] svg {
+  transform: rotate(30deg);
+}
+.launcher-settings-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: min(232px, calc(100vw - 64px));
+  padding: 6px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 14px;
+  background: var(--launcher-bg);
+  box-shadow: 0 8px 24px #0002;
+  overflow: auto;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top left;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.launcher-settings-menu[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.launcher-settings-context {
+  padding: 6px 10px 8px;
+  color: var(--launcher-muted);
+  font-size: 11px;
+  line-height: 16px;
+}
+.launcher-settings-menu > button {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: left;
+  background: transparent;
+  color: var(--launcher-fg);
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.launcher-settings-menu > button:is(:hover, :focus-visible) {
+  background: var(--launcher-card);
+}
+.launcher-settings-menu > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.card:has(> #phase) {
+  --launcher-status-gap: 28px;
+  padding-top: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher-settings-toggle,
+  .launcher-settings-toggle svg,
+  .launcher-settings-menu {
+    transition: none;
+  }
+}
+
+/* Progress headings should occupy their content height, not an empty two-line slot. */
+#phase {
+  min-height: 28px;
+  line-height: 28px;
+  margin: 0 0 var(--launcher-status-gap);
+}
+#phase-detail {
+  margin: 0;
+}
+.card:has(> #phase) .status-list {
+  margin: var(--launcher-status-gap) 0;
+}
+.card:has(> #phase) .go-to-shtabium {
+  display: block;
+  margin-top: 0;
+}
+
+/* Shared preference stays available before sign-in. */
+.launch-preferences {
+  flex-wrap: wrap;
+}
+.launcher-language {
+  position: relative;
+  min-width: 0;
+}
+.launcher-language-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 160px;
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.launcher-language-icon {
+  display: flex;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  opacity: 0.75;
+}
+.launcher-language-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.launcher-language-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.launcher-language-trigger:hover,
+.launcher-language-trigger:focus-visible,
+.launcher-language-trigger[aria-expanded="true"] {
+  background: var(--launcher-hover);
+  outline: none;
+  box-shadow: none;
+}
+.launcher-language-chevron {
+  display: flex;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  transition: transform 150ms ease;
+}
+.launcher-language-chevron svg {
+  width: 14px;
+  height: 14px;
+}
+.launcher-language-trigger[aria-expanded="true"] .launcher-language-chevron {
+  transform: rotate(180deg);
+}
+.launcher-language-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  min-width: 160px;
+  max-width: min(260px, calc(100vw - 32px));
+  max-height: min(340px, 60vh);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--launcher-line);
+  border-radius: 12px;
+  background: var(--launcher-card);
+  box-shadow: 0 12px 28px #0003;
+}
+.launcher-language-menu[hidden] {
+  display: none;
+}
+.launcher-language-menu > button {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.launcher-language-menu > button:hover,
+.launcher-language-menu > button:focus-visible,
+.launcher-language-menu > button[aria-selected="true"] {
+  background: var(--launcher-hover);
+  outline: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher-language-chevron {
+    transition: none;
+  }
+}
+
+.launcher-navigation {
+  width: min(400px, calc(100% - 36px));
+  max-width: none;
+  padding: 24px;
+  color: inherit;
+}
+
+.launcher-navigation::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.launcher-navigation-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -1,0 +1,3764 @@
+{
+  "message.this.field.is.required": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 98
+  },
+  "message.enter.a.valid.number": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 103
+  },
+  "message.enter.a.valid.http.s.url": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 109
+  },
+  "message.use": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 119
+  },
+  "message.or.higher": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 119
+  },
+  "message.or.lower": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 121
+  },
+  "message.use.increments.of": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 129
+  },
+  "message.use.a.supported.value": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 136
+  },
+  "message.back.to.models": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 149
+  },
+  "message.provider.settings": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 157
+  },
+  "message.not.configured": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 386
+  },
+  "message.connection": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 392
+  },
+  "message.changing.the.endpoint.or.authentication.requires.a.new.connection.test": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 393
+  },
+  "message.provider.name": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 397
+  },
+  "message.authentication": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 405
+  },
+  "message.api.base.url": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 412
+  },
+  "message.api.protocol": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 421
+  },
+  "message.response.headers.timeout.seconds": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 449
+  },
+  "message.preferences": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 460
+  },
+  "message.provider.enabled": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 463
+  },
+  "message.available.for.selection.after.a.successful.connection.test": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 466
+  },
+  "message.allow.local.http": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 470
+  },
+  "message.for.local.servers.on.localhost.127.0.0.1.or.1.only": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 473
+  },
+  "message.model": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 476
+  },
+  "message.display.name": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 479
+  },
+  "message.api.model.id": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 487
+  },
+  "message.model.enabled": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 494
+  },
+  "message.prices": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 496
+  },
+  "message.all.prices.are.usd.per.1m.tokens.display.currency.never.changes.these.values.l": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 497
+  },
+  "message.input.1m": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 547
+  },
+  "message.output.1m": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 557
+  },
+  "message.cache.read.1m": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 567
+  },
+  "message.price.coefficient.official": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 587
+  },
+  "message.custom": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 596
+  },
+  "message.no.official.rate": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 596
+  },
+  "message.enter.a.coefficient.to.scale.official.rates": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 631
+  },
+  "message.no.matching.official.rate.for.this.model": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 632
+  },
+  "message.base.price.edits.scale.all.matching.components.across.cache.context.and.servic": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 691
+  },
+  "message.unknown.prices.are.shown.as.a.dash": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 692
+  },
+  "message.set.both.input.and.output.prices.or.leave.both.blank": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 697
+  },
+  "message.edit.rules.below": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 719
+  },
+  "message.add.advanced.pricing.rules": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 720
+  },
+  "message.set.input.and.output.prices.before.adding.rules": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 729
+  },
+  "message.user.configured.tariffs": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 733
+  },
+  "message.set.model.prices.first": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 766
+  },
+  "message.pricing.rules": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 773
+  },
+  "message.advanced.rules.match.context.size.date.schedule.and.service.tier.cache.write.p": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 774
+  },
+  "message.add.pricing.rule": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 777
+  },
+  "message.rule.name": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 801
+  },
+  "message.service.tier": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 809
+  },
+  "message.minimum.input.tokens.inclusive": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 817
+  },
+  "message.maximum.input.tokens.inclusive": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 823
+  },
+  "message.starts.at.iso.date.time": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 829
+  },
+  "message.ends.at.iso.date.time": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 835
+  },
+  "message.schedule": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 841
+  },
+  "message.input": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 847
+  },
+  "message.output": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 848
+  },
+  "message.cache.read": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 849
+  },
+  "message.cache.write": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 850
+  },
+  "message.cache.write.5.minutes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 851
+  },
+  "message.cache.write.1.hour": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 852
+  },
+  "message.cache.write.30.minutes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 853
+  },
+  "message.cache.write.12.hours": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 854
+  },
+  "message.cache.storage.1m.tokens.hour": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 856
+  },
+  "message.remove.rule": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 876
+  },
+  "message.limits.and.capabilities": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 891
+  },
+  "message.advanced.match.the.actual.api.enabling.a.capability.does.not.add.it.to.the.ups": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 892
+  },
+  "message.context.tokens": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 896
+  },
+  "message.maximum.output.tokens": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 897
+  },
+  "message.request.size.bytes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 898
+  },
+  "message.maximum.images": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 899
+  },
+  "message.inline.image.size.bytes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 900
+  },
+  "message.file.size.bytes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 901
+  },
+  "message.total.file.size.bytes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 902
+  },
+  "message.file.inputs": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 912
+  },
+  "message.cache.behavior": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 928
+  },
+  "message.provider.specific.cache.modes.are.applied.by.the.request.adapter": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 929
+  },
+  "message.cache.mode": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 934
+  },
+  "message.supported.model.settings": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 946
+  },
+  "message.default.thinking.level": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 953
+  },
+  "message.label": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 967
+  },
+  "message.description": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 975
+  },
+  "message.group": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 979
+  },
+  "message.default.value": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 982
+  },
+  "message.choices.comma.separated": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 989
+  },
+  "message.cancel": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 1014
+  },
+  "message.save.changes": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 1017
+  },
+  "message.could.not.save.configuration": {
+    "file": "packages/bridge-ui/src/byok-editor.ts",
+    "line": 1043
+  },
+  "message.models.available": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 69
+  },
+  "message.last.test.p0.p1p2.p3s": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 70
+  },
+  "message.search.providers.or.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 110
+  },
+  "message.providers": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 121
+  },
+  "message.provider.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 123
+  },
+  "message.no.providers.found": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 174
+  },
+  "message.try.another.provider.name": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 174
+  },
+  "message.p0.modelp1": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 196
+  },
+  "message.connected": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 200
+  },
+  "message.no.models.found": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 209
+  },
+  "message.try.another.model.name.or.id": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 209
+  },
+  "message.edit.p0.endpoint": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 234
+  },
+  "message.is.connected": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 249
+  },
+  "message.invalid.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 253
+  },
+  "message.checking": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 255
+  },
+  "message.test.required": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 257
+  },
+  "message.test.failed": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 259
+  },
+  "message.not.connected": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 260
+  },
+  "message.edit.provider": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 269
+  },
+  "message.local.server": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 290
+  },
+  "message.api.key.is.set": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 290
+  },
+  "message.set.api.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 295
+  },
+  "message.api.key.saved.successfully": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 296
+  },
+  "message.all.keys.stay.in.your.local.secure.os.vault": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 375
+  },
+  "message.replace.api.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 385
+  },
+  "message.enter.your.api.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 385
+  },
+  "message.p0.api.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 386
+  },
+  "message.reconnect": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 394
+  },
+  "message.connect.local.server": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 395
+  },
+  "message.replace.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 397
+  },
+  "message.connect": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 398
+  },
+  "message.this.key.was.rejected.replace.it.to.unlock.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 412
+  },
+  "message.connection.verified": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 414
+  },
+  "message.key.saved.test.the.connection.to.unlock.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 416
+  },
+  "message.test.failed.no.valid.response.check.model.access.and.your.connection": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 419
+  },
+  "message.test": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 425
+  },
+  "message.test.connection": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 429
+  },
+  "message.enter.an.api.key.to.test.this.connection": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 441
+  },
+  "message.test.every.model.in.this.list.each.model.must.return.the.exact.reply.test.succ": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 442
+  },
+  "message.removing.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 465
+  },
+  "message.remove.saved.api.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 468
+  },
+  "message.remove.key": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 469
+  },
+  "message.remove.saved.api.key.2": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 473
+  },
+  "message.testing.connection": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 492
+  },
+  "message.testing.model": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 547
+  },
+  "message.test.p0.p1.p2.models.available.p3s": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 569
+  },
+  "message.fetching.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 570
+  },
+  "message.models.updated": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 570
+  },
+  "message.done": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 570
+  },
+  "message.test.request.unavailable": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 578
+  },
+  "message.connection.unavailable": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 583
+  },
+  "message.test.request.failed": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 623
+  },
+  "message.enter.an.api.key.first": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 644
+  },
+  "message.secure.credential.channel.unavailable": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 665
+  },
+  "message.auto.test": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 706
+  },
+  "message.autofetch": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 765
+  },
+  "message.add.an.api.key.to.fetch.models.from.this.provider": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 773
+  },
+  "message.fetch.the.models.available.to.your.api.key.this.does.not.run.a.connection.test": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 774
+  },
+  "message.add.model": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 828
+  },
+  "message.add.a.model.to.this.provider": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 829
+  },
+  "message.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 833
+  },
+  "message.input.output.cache.read.per.1m.tokens": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 854
+  },
+  "message.test.2": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 880
+  },
+  "message.test.this.model.only.the.short.request.may.incur.provider.charges": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 885
+  },
+  "message.input.output.cache.read.per.1m.tokens.a.dash.means.the.price.is.unknown": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 895
+  },
+  "message.price.unavailable": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 897
+  },
+  "message.edit.p0": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 909
+  },
+  "message.edit.model.prices.limits.and.supported.settings": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 914
+  },
+  "message.use.this.model": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 918
+  },
+  "message.available.on.this.endpoint": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 932
+  },
+  "message.last.test.failed": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 933
+  },
+  "message.http.401.key.rejected": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 935
+  },
+  "message.not.tested": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 937
+  },
+  "message.byok.status.dot.byok.model.health.dot": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 939
+  },
+  "message.test.successful": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 948
+  },
+  "message.use.model": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 971
+  },
+  "message.no.matching.models": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 1040
+  },
+  "message.no.models.in.this.configuration.add.a.custom.model.or.edit.your.catalog": {
+    "file": "packages/bridge-ui/src/byok-view.ts",
+    "line": 1041
+  },
+  "message.add.an.api.key.in.models": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 53
+  },
+  "message.api.key.rejected.replace.it.and.test.the.connection.in.models": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 54
+  },
+  "message.api.key.revoked.replace.it.in.models": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 55
+  },
+  "message.provider.not.enabled": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 63
+  },
+  "message.configuration.required": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 66
+  },
+  "message.model.not.enabled": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 67
+  },
+  "message.model.unavailable": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 75
+  },
+  "message.connection.verified.2": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 284
+  },
+  "message.provider.disabled": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 284
+  },
+  "message.not.connected.add.api.key": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 286
+  },
+  "message.key.saved.not.tested": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 288
+  },
+  "message.testing.connection.2": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 290
+  },
+  "message.key.rejected.reconnect": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 293
+  },
+  "message.test.failed.check.connection": {
+    "file": "packages/bridge-ui/src/byok.ts",
+    "line": 295
+  },
+  "message.enter.a.decimal.usd.amount.with.at.most.18.decimal.places": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 28
+  },
+  "message.invalid.crypto.amount": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 39
+  },
+  "message.untrusted.payment.destination": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 57
+  },
+  "message.saved.checkout.needs.recovery.through.support": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 96
+  },
+  "message.checkout.context.changed": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 109
+  },
+  "message.checkout.reply.identity.mismatch": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 118
+  },
+  "message.invalid.top.up.policy": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 124
+  },
+  "message.p0.top.ups.are.currently.unavailable": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 133
+  },
+  "message.enter.an.exact.cent.amount.between.p0.and.p1": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 149
+  },
+  "message.quote.amount.mismatch": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 177
+  },
+  "message.get.a.quote.first": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 185
+  },
+  "message.accept.the.published.terms.before.continuing": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 189
+  },
+  "message.this.quote.has.expired": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 191
+  },
+  "message.order.remains.unresolved": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 206
+  },
+  "message.payment.attempt.remains.unresolved": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 225
+  },
+  "message.resume.the.original.checkout.to.recover.its.order": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 231
+  },
+  "message.invalid.payment.status": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 240
+  },
+  "message.no.payment.order.is.ready": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 245
+  },
+  "message.invalid.payment.page.response": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 254
+  },
+  "message.resolve.the.current.payment.before.starting.another": {
+    "file": "packages/bridge-ui/src/checkout.ts",
+    "line": 260
+  },
+  "message.invalid.notification.service.scope": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 40
+  },
+  "message.invalid.notification.read.recovery.record": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 65
+  },
+  "message.notification.account.or.view.changed": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 77
+  },
+  "message.notification.session.identity.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 93
+  },
+  "message.notification.response.identity.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 122
+  },
+  "message.invalid.unread.summary": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 127
+  },
+  "message.notification.identity.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 133
+  },
+  "message.news.identity.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 139
+  },
+  "message.invalid.notification.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 144
+  },
+  "message.invalid.news.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 149
+  },
+  "message.invalid.notification.read.states": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 155
+  },
+  "message.choose.valid.notification.items": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 161
+  },
+  "message.resume.the.original.read.acknowledgement.first": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 168
+  },
+  "message.no.available.read.acknowledgement.to.resume": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 187
+  },
+  "message.core.has.not.confirmed.the.original.read.acknowledgement": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 201
+  },
+  "message.unread.service.notifications": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 227
+  },
+  "message.news": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 229
+  },
+  "message.news.source.may.be.out.of.date": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 231
+  },
+  "message.loading.notification.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 263
+  },
+  "message.notification.service.unavailable": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 298
+  },
+  "message.original.read.acknowledgement.retained": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 299
+  },
+  "message.news.source.may.be.out.of.date.2": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 314
+  },
+  "message.service.notification.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 343
+  },
+  "message.published.news": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 352
+  },
+  "message.unconfirmed.read.acknowledgement": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 367
+  },
+  "message.item.s": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 371
+  },
+  "message.resume.read.acknowledgement": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 373
+  },
+  "message.core.confirmed.the.original.read.acknowledgement": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 378
+  },
+  "message.refresh.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 382
+  },
+  "message.service.history.starts.with.the.oldest.recorded.notification.more.pages.move.f": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 390
+  },
+  "message.read": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 403
+  },
+  "message.unread": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 403
+  },
+  "message.open.related.screen": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 405
+  },
+  "message.mark.notification.read": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 409
+  },
+  "message.notification.read.state.confirmed.by.core.support.conversation.read.state.is.u": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 417
+  },
+  "message.open.announcement.link": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 436
+  },
+  "message.noopener.noreferrer": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 439
+  },
+  "message.mark.news.read": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 444
+  },
+  "message.news.read.state.confirmed.by.core": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 451
+  },
+  "message.more.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 460
+  },
+  "message.read.acknowledgements.require.an.explicit.action": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 474
+  },
+  "message.retry.loading.history": {
+    "file": "packages/bridge-ui/src/hosted-feed.ts",
+    "line": 476
+  },
+  "message.use.an.amount.within.core.s.limits.and.exact.transfer.increment": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 40
+  },
+  "message.invalid.referral.recovery.revision": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 50
+  },
+  "message.invalid.referral.recovery.identity": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 57
+  },
+  "message.invalid.referral.resource": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 60
+  },
+  "message.enter.a.positive.usd.amount": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 63
+  },
+  "message.confirm.a.valid.address.network.and.asset": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 73
+  },
+  "message.invalid.referral.service.scope": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 93
+  },
+  "message.invalid.referral.recovery.record": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 114
+  },
+  "message.referral.account.or.view.changed": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 124
+  },
+  "message.referral.response.identity.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 138
+  },
+  "message.invalid.referral.overview": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 143
+  },
+  "message.invalid.transfer.limits": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 148
+  },
+  "message.invalid.transfer.history": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 153
+  },
+  "message.invalid.withdrawal.history": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 158
+  },
+  "message.invalid.invitee.history": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 163
+  },
+  "message.fresh.sign.in.was.not.confirmed": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 170
+  },
+  "message.recover.the.original.referral.request.first": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 176
+  },
+  "message.confirm.fresh.shtabium.sign.in.first": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 206
+  },
+  "message.confirm.the.asset.network.and.use.an.amount.within.the.withdrawal.limits": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 217
+  },
+  "message.no.available.referral.request.to.resume": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 245
+  },
+  "message.core.refused.the.request": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 260
+  },
+  "message.core.has.not.confirmed.the.referral.request": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 266
+  },
+  "message.referral.recovery.identity.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 290
+  },
+  "message.recovered.transfer.amount.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 298
+  },
+  "message.recovered.withdrawal.target.mismatch": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 308
+  },
+  "message.referral.request.changed.during.recovery": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 325
+  },
+  "message.sign.in.to.load.referrals": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 341
+  },
+  "message.referral.account.changed": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 357
+  },
+  "message.referral.link.is.unavailable": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 361
+  },
+  "message.referral.amount.exceeds.display.range": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 367
+  },
+  "message.referral.list.is.unavailable": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 379
+  },
+  "message.referral.pagination.did.not.advance": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 390
+  },
+  "message.earn.p0.on.each.invited.person.s.first.p1.top.ups.until.p2.then.p3.that.s.our.": {
+    "file": "packages/bridge-ui/src/hosted-referrals.ts",
+    "line": 411
+  },
+  "message.minimal": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 876
+  },
+  "message.off": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 877
+  },
+  "message.low": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 878
+  },
+  "message.medium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 879
+  },
+  "message.high": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 880
+  },
+  "message.extra.high": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 881
+  },
+  "message.max": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 882
+  },
+  "message.p0.is.recommended.for.most.tasks.higher.levels.allow.more.reasoning.and.can.ta": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 989
+  },
+  "message.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 999
+  },
+  "message.model.thinking.level": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1021
+  },
+  "message.connecting.to.bridge": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1147
+  },
+  "message.yes.it.turns.green": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1227
+  },
+  "message.what.else.did.you.expect": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1227
+  },
+  "message.yea.still.green": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1228
+  },
+  "message.click.it.again": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1228
+  },
+  "message.hmmm.nothing.changes": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1229
+  },
+  "message.try.harder.click.it": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1230
+  },
+  "message.click.it.more": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1231
+  },
+  "message.notification.history": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1267
+  },
+  "message.notification.history.is.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1270
+  },
+  "message.loading.the.original.item": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1297
+  },
+  "message.notification.detail.transport.is.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1314
+  },
+  "message.notification.detail.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1346
+  },
+  "message.waiting.for.core.to.confirm.the.read.acknowledgement": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1361
+  },
+  "message.read.state.confirmed.by.core.support.conversation.read.state.is.unchanged": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1387
+  },
+  "message.read.acknowledgement.unresolved": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1393
+  },
+  "message.original.read.request.retained": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1395
+  },
+  "message.refresh.to.observe.server.read.state": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1396
+  },
+  "message.you.got.5": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1420
+  },
+  "message.a.welcome.credit.was.added.to.your.shtabium.balance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1421
+  },
+  "message.just.now": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1422
+  },
+  "message.support.replied": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1428
+  },
+  "message.your.conversation.with.the.shtabium.team.has.a.new.reply": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1429
+  },
+  "message.2.hours.ago": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1430
+  },
+  "message.meet.gpt.6.astra": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1436
+  },
+  "message.a.new.reasoning.model.is.available.in.the.model.picker": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1437
+  },
+  "message.yesterday": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1438
+  },
+  "message.your.account.is.protected": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1444
+  },
+  "message.no.action.is.needed.we.refreshed.your.secure.session": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1445
+  },
+  "message.3.days.ago": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1446
+  },
+  "message.choose.your.price.view": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1451
+  },
+  "message.preview.prices.per.thousand.or.million.tokens.from.the.model.picker": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1452
+  },
+  "message.4.days.ago": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1453
+  },
+  "message.your.channel.your.choice": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1458
+  },
+  "message.compare.cheaper.and.reliable.before.your.next.request": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1459
+  },
+  "message.5.days.ago": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1460
+  },
+  "message.6.days.ago": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1467
+  },
+  "message.a.safer.route.switch": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1472
+  },
+  "message.switches.are.confirmed.at.a.safe.boundary.and.never.replay.a.turn": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1473
+  },
+  "message.last.week": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1474
+  },
+  "message.shtabium.router.is.connected": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1479
+  },
+  "message.your.developer.credential.stays.in.the.windows.secure.vault": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1480
+  },
+  "message.needs.attention": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1501
+  },
+  "message.service": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1504
+  },
+  "message.your.shtabium.access.was.updated": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1508
+  },
+  "message.your.shtabium.balance.was.updated": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1509
+  },
+  "message.your.referral.rewards.were.updated": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1510
+  },
+  "message.your.withdrawal.request.has.a.new.status": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1512
+  },
+  "message.your.support.request.has.a.new.status": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1513
+  },
+  "message.service.status.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1515
+  },
+  "message.a.shtabium.service.update.is.available": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1516
+  },
+  "message.preview": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1577
+  },
+  "message.model.availability": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1584
+  },
+  "message.a.new.price.view": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1585
+  },
+  "message.your.next.conversation": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1586
+  },
+  "message.compare.input.output.and.cache.rates.before.switching": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1589
+  },
+  "message.your.chosen.route.applies.to.this.chat.only": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1590
+  },
+  "message.notifications.and.chat.controls.scroll.independently": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1591
+  },
+  "message.p0p1.weeks.ago": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1593
+  },
+  "message.continue.with.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1597
+  },
+  "message.hide.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1759
+  },
+  "message.quit.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1763
+  },
+  "message.channel": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 1999
+  },
+  "message.unknown": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2238
+  },
+  "message.p0.requestp1": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2265
+  },
+  "message.shtabium.mode.is.on": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2292
+  },
+  "message.preparing.shtabium.mode": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2294
+  },
+  "message.pending": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2347
+  },
+  "message.current.context.unavailable.until.codex.reports.it": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2390
+  },
+  "message.p0.p1.context.tokensp2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2391
+  },
+  "message.estimated.chat.spend": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2398
+  },
+  "message.chat.spend": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2398
+  },
+  "message.reversed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2398
+  },
+  "message.chat.spend.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2399
+  },
+  "message.this.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2409
+  },
+  "message.connecting": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2410
+  },
+  "message.context.window": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2418
+  },
+  "message.p0.used": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2421
+  },
+  "message.partial.estimate": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2447
+  },
+  "message.estimate": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2450
+  },
+  "message.recorded": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2451
+  },
+  "message.includes.inherited.fork.history": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2468
+  },
+  "message.synthetic.preview": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2481
+  },
+  "message.current.chat.context.and.spend": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2483
+  },
+  "message.p0.p1.p2.per.p3.tokens": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2490
+  },
+  "message.85.off.official.pricing": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2495
+  },
+  "message.50.off.official.pricing": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2497
+  },
+  "message.official.pricing": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2498
+  },
+  "message.lowest.cost.availability.varies": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2503
+  },
+  "message.cost.and.reliability.in.balance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2505
+  },
+  "message.reliability.first": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2506
+  },
+  "message.official": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2509
+  },
+  "message.back.to.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2904
+  },
+  "message.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2909
+  },
+  "message.top.up": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2910
+  },
+  "message.support": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2911
+  },
+  "message.how.can.we.help": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2912
+  },
+  "message.invite.earn": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2913
+  },
+  "message.development.preview": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 2926
+  },
+  "message.sign.out.confirmation.timed.out": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3121
+  },
+  "message.sign.out.is.still.being.confirmed.check.its.status.before.trying.another.actio": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3147
+  },
+  "message.could.not.reach.bridge.you.can.still.quit.from.the.system.tray": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3157
+  },
+  "message.checking.your.switch.your.draft.is.preserved": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3285
+  },
+  "message.operation.identity.changed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3292
+  },
+  "message.preparing.your.switch": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3349
+  },
+  "message.stopping.the.current.response": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3350
+  },
+  "message.switching": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3351
+  },
+  "message.checking.switch": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3352
+  },
+  "message.the.operation.failed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3354
+  },
+  "message.switch.cancelled": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3356
+  },
+  "message.native.model": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3439
+  },
+  "message.selected.model": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3445
+  },
+  "message.continue.in.a.fork": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3452
+  },
+  "message.continue.in.a.new.chat.with.this.conversation.s.history.nothing.is.sent.until.": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3457
+  },
+  "message.original.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3466
+  },
+  "message.keep": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3475
+  },
+  "message.leave.the.original.in.your.chat.list": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3476
+  },
+  "message.archive.after.creation": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3480
+  },
+  "message.hide.the.original.after.the.fork.is.created": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3481
+  },
+  "message.delete.after.creation": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3485
+  },
+  "message.permanently.remove.the.original.after.creation": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3486
+  },
+  "message.permanently.deletes.the.original.chat.and.its.subagents.this.cannot.be.undone": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3514
+  },
+  "message.native.quota.may.still.be.limited": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3522
+  },
+  "message.why.a.fork": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3525
+  },
+  "message.create.fork": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3530
+  },
+  "message.restore.original.codex": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3582
+  },
+  "message.restore.bridge.owned.integration.settings.native.login.and.unrelated.settings.": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3586
+  },
+  "message.restore": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3593
+  },
+  "message.fork.ready": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3625
+  },
+  "message.fork.ready.original.kept": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3627
+  },
+  "message.couldn.t.complete.the.switch": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3627
+  },
+  "message.the.outcome.could.not.be.confirmed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3631
+  },
+  "message.close": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3633
+  },
+  "message.model.temperature": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3742
+  },
+  "message.temperature.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3748
+  },
+  "message.advanced.model.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3805
+  },
+  "message.advanced.model.settings.for.experienced.users.fine.tune.this.model.s.behavior": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3808
+  },
+  "message.reasoning.mode": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3850
+  },
+  "message.standard.is.recommended.for.most.tasks.pro.spends.more.time.and.tokens.on.diff": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3853
+  },
+  "message.model.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3942
+  },
+  "message.collapse.model.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3953
+  },
+  "message.expand.model.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3954
+  },
+  "message.fine.tune.how.this.model.thinks.and.responds.only.supported.parameters.are.sho": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3979
+  },
+  "message.p0.context.p1.max.output.p2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 3986
+  },
+  "message.off.none": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4011
+  },
+  "message.plain.text": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4012
+  },
+  "message.json.object": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4013
+  },
+  "message.required": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4015
+  },
+  "message.named.function": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4016
+  },
+  "message.original": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4017
+  },
+  "message.auto": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4018
+  },
+  "message.current.turn": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4019
+  },
+  "message.all.turns": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4020
+  },
+  "message.concise": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4021
+  },
+  "message.detailed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4022
+  },
+  "message.about.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4044
+  },
+  "message.default": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4084
+  },
+  "message.thinking.level": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4100
+  },
+  "message.recommended.for.most.tasks": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4106
+  },
+  "message.reasoning": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4114
+  },
+  "message.p0.is.recommended.for.most.tasks.higher.levels.trade.time.and.token.usage.for.": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4117
+  },
+  "message.default.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4143
+  },
+  "message.provider.default": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4144
+  },
+  "message.unavailable.for.this.model.in.the.current.catalog": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4160
+  },
+  "message.model.settings.are.not.configured.by.the.service.for.this.model.and.route.choo": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4249
+  },
+  "message.the.service.has.not.published.adjustable.parameters.for.this.model.and.route": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4250
+  },
+  "message.reset.defaults": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4257
+  },
+  "message.defaults.restored.in.this.draft.apply.to.save": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4266
+  },
+  "message.apply.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4269
+  },
+  "message.the.conversation.changed.or.is.busy.reopen.settings.when.it.is.ready": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4299
+  },
+  "message.enter.a.valid.json.schema.object": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4320
+  },
+  "message.use.letters.numbers.underscores.or.hyphens.for.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4322
+  },
+  "message.choose.a.supported.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4324
+  },
+  "message.enter.p0.between.p1.and.p2p3": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4325
+  },
+  "message.p0.is.required.for.the.selected.mode": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4340
+  },
+  "message.applying": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4345
+  },
+  "message.settings.are.being.reconciled.check.the.connection.before.applying.again": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4354
+  },
+  "message.shtabium.views": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4383
+  },
+  "message.back": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4387
+  },
+  "message.collapse.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4439
+  },
+  "message.expand.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4439
+  },
+  "message.operation.is.still.being.reconciled.wait.before.retrying": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4462
+  },
+  "message.collapse": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4498
+  },
+  "message.expand": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4498
+  },
+  "message.add.provider": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4521
+  },
+  "message.back.to.models.2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4524
+  },
+  "message.connect.an.openai.compatible.endpoint.your.key.is.saved.in.the.os.vault": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.name": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.endpoint": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.protocol": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.model.id": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.input.price.1m.tokens.optional": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.output.price.1m.tokens.optional": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.api.key": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.connect.provider": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4534
+  },
+  "message.validating.configuration": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4646
+  },
+  "message.provider.save.is.still.being.reconciled": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4667
+  },
+  "message.secure.credential.channel.unavailable.2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4670
+  },
+  "message.credential.status.is.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4682
+  },
+  "message.verification.is.still.being.reconciled": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4691
+  },
+  "message.provider.connected.desktop.compatibility.remains.unverified": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4694
+  },
+  "message.view.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4695
+  },
+  "message.shtabium.support": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4823
+  },
+  "message.collapse.support.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4830
+  },
+  "message.expand.support.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4830
+  },
+  "message.expand.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4842
+  },
+  "message.support.messages": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4852
+  },
+  "message.october.18": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4853
+  },
+  "message.new.messages": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4856
+  },
+  "message.show.history": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4858
+  },
+  "message.previous.messages": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4862
+  },
+  "message.now": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4894
+  },
+  "message.text.log.24.kb": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 4964
+  },
+  "message.please.write.down.your.problem.or.feature.suggestion": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5006
+  },
+  "message.message": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5007
+  },
+  "message.you.can.attach.up.to.p0.files": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5044
+  },
+  "message.p0.kb": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5056
+  },
+  "message.remove.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5073
+  },
+  "message.attach.files.or.images": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5086
+  },
+  "message.add.emoji": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5174
+  },
+  "message.p0.p1.kb": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5200
+  },
+  "message.send.message": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5221
+  },
+  "message.add.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5237
+  },
+  "message.messages.must.be.p0.characters.or.shorter": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5297
+  },
+  "message.support.recovery.storage.is.unavailable.reopen.support.to.retry": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5391
+  },
+  "message.support.is.temporarily.unavailable.try.again.shortly": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5396
+  },
+  "message.connect.a.model": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5513
+  },
+  "message.add.a.key.and.verify.a.model": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5515
+  },
+  "message.at.least.this.much.below.official.input.output.and.configured.cache.rates.roun": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5654
+  },
+  "message.display.currency": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5692
+  },
+  "message.show.prices.in.dollars": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5745
+  },
+  "message.show.prices.in.your.display.currency": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5746
+  },
+  "message.cache": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5776
+  },
+  "message.range.across.configured.context.or.request.tiers.additional.tool.charges.may.a": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5797
+  },
+  "message.lower.price": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5847
+  },
+  "message.hosted.referrals.use.core": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5854
+  },
+  "message.referral.reward": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5905
+  },
+  "message.you.earned.p0.from.a.referral.s.top.up": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5906
+  },
+  "message.collapse.invite.earn": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5931
+  },
+  "message.expand.invite.earn": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5932
+  },
+  "message.earn.25.on.each.invited.person.s.first.7.top.ups.until.february.1.2027.then.15": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5944
+  },
+  "message.sign.in.to.view.your.referral.link.and.rewards": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5971
+  },
+  "message.sign.in": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5972
+  },
+  "message.loading.your.referrals": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 5983
+  },
+  "message.couldn.t.load.your.referrals.please.try.again": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6024
+  },
+  "message.retry": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6025
+  },
+  "message.your.invite.link": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6042
+  },
+  "message.your.invite.link.is.not.available.yet": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6049
+  },
+  "message.your.referral.link": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6050
+  },
+  "message.copy.link": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6054
+  },
+  "message.copied": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6062
+  },
+  "message.link.copied": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6063
+  },
+  "message.couldn.t.copy.select.and.copy.the.link.above": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6072
+  },
+  "message.invite.link.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6085
+  },
+  "message.referral.link.qr.code": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6090
+  },
+  "message.download.qr": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6091
+  },
+  "message.couldn.t.download.the.qr.code.please.try.again": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6101
+  },
+  "message.scan.to.join": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6104
+  },
+  "message.qr.code.unavailable.use.your.invite.link.instead": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6107
+  },
+  "message.referral.balance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6122
+  },
+  "message.available.rewards": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6124
+  },
+  "message.total.earned": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6130
+  },
+  "message.invited.users": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6132
+  },
+  "message.your.referrals": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6139
+  },
+  "message.p0.p1.top.ups": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6149
+  },
+  "message.completed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6158
+  },
+  "message.no.referrals.yet.share.your.link.to.invite.someone": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6165
+  },
+  "message.how.it.works": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6169
+  },
+  "message.share.your.invite.link": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6172
+  },
+  "message.your.friend.signs.up.using.your.link": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6173
+  },
+  "message.earn.rewards.on.their.first.p0.paid.top.ups": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6174
+  },
+  "message.rewards.are.available.as.soon.as.payment.is.confirmed.and.their.balance.is.cre": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6181
+  },
+  "message.checkout": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6192
+  },
+  "message.top.ups.are.currently.unavailable.try.again.later": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6198
+  },
+  "message.top.up.amount.in.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6214
+  },
+  "message.shtabium.top.up.terms": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6222
+  },
+  "message.i.accept.the": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6225
+  },
+  "message.checkout.recovery.storage.is.unavailable.contact.support.before.starting.anoth": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6241
+  },
+  "message.checkout.is.unresolved": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6265
+  },
+  "message.resume.checkout": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6273
+  },
+  "message.get.server.quote": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6273
+  },
+  "message.terms.revision": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6290
+  },
+  "message.you.receive.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6292
+  },
+  "message.review.the.quote.and.published.terms.before.continuing": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6302
+  },
+  "message.this.quote.has.expired.an.unsubmitted.quote.can.be.replaced": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6303
+  },
+  "message.continue.to.payment": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6307
+  },
+  "message.refresh.payment.status": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6314
+  },
+  "message.start.another.top.up": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6321
+  },
+  "message.enter.a.new.amount": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6328
+  },
+  "message.awaiting.payment": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6336
+  },
+  "message.preparing.payment": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6337
+  },
+  "message.wallet.credit.confirmed.by.core": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6339
+  },
+  "message.payment.requires.support.review": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6340
+  },
+  "message.p0.on.p1.p2.required.p3.received": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6356
+  },
+  "message.open.payment.page": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6369
+  },
+  "message.core.locks.the.payment.amount.and.credit.in.its.quote.credit.appears.only.afte": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6406
+  },
+  "message.payment.amount.in.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6411
+  },
+  "message.top.up.currency": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6437
+  },
+  "message.rubles": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6439
+  },
+  "message.dollars": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6439
+  },
+  "message.partnership": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6460
+  },
+  "message.earn.25.of.their.first.7.top.ups": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6464
+  },
+  "message.they.pay.20.you.get.5": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6467
+  },
+  "message.checkout.is.unavailable.until.the.payment.service.is.connected": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6487
+  },
+  "message.continue.with.an.exact.server.quote.for.the.selected.currency": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6488
+  },
+  "message.core.confirms.the.exact.credit": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6529
+  },
+  "message.p0.discount": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6531
+  },
+  "message.standard.rate": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6533
+  },
+  "message.custom.credit.amount": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6560
+  },
+  "message.top.up.estimate": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6601
+  },
+  "message.you.get": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6611
+  },
+  "message.api.credit": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6618
+  },
+  "message.you.pay": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6623
+  },
+  "message.p0.p1.off.p2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6640
+  },
+  "message.enter.an.amount.from.0.01.to.1.000.000": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6648
+  },
+  "message.credit.and.payment.are.confirmed.in.your.checkout.quote": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6651
+  },
+  "message.collapse.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6674
+  },
+  "message.expand.settings": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6674
+  },
+  "message.choose.how.to.connect.the.current.chat.keeps.its.route.until.you.switch.it": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6695
+  },
+  "message.switching.connection": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6709
+  },
+  "message.sign.in.in.the.launcher.to.use.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6715
+  },
+  "message.checking.the.connection.change": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6720
+  },
+  "message.byok.profile": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6768
+  },
+  "message.p0.provider.s.configuration.revision.p1.keys.remain.in.the.os.vault": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6771
+  },
+  "message.open.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6777
+  },
+  "message.reload.configuration": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6779
+  },
+  "message.conversation.continuity": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6841
+  },
+  "message.choose.what.happens.to.the.original.chat.after.a.successful.fork": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6844
+  },
+  "message.archive.original.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6850
+  },
+  "message.move.the.original.conversation.to.archived.chats.after.the.fork.is.confirmed": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6857
+  },
+  "message.archive.original.chat.after.fork": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6864
+  },
+  "message.delete.original.permanently": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6878
+  },
+  "message.remove.the.original.after.the.new.chat.is.confirmed.this.cannot.be.undone": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6881
+  },
+  "message.permanently.delete.the.original.conversation.after.the.fork.is.confirmed.this.": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6888
+  },
+  "message.delete.original.chat.permanently.after.fork": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6896
+  },
+  "message.the.original.stays.untouched.if.the.fork.fails.archiving.is.reversible": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6912
+  },
+  "message.account": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6918
+  },
+  "message.login.local.development.account": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6923
+  },
+  "message.signed.in.preparing.shtabium.access": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6924
+  },
+  "message.signed.in.to.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6926
+  },
+  "message.sign.in.to.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6935
+  },
+  "message.log.out": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6935
+  },
+  "message.opening.sign.in": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6938
+  },
+  "message.signing.out": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6939
+  },
+  "message.check.sign.out": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6948
+  },
+  "message.signed.out": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6958
+  },
+  "message.manage.sessions": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6970
+  },
+  "message.theme": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6983
+  },
+  "message.match.codex": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6988
+  },
+  "message.use.native.appearance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6989
+  },
+  "message.dark": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6991
+  },
+  "message.charcoal.surfaces": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6991
+  },
+  "message.light": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6992
+  },
+  "message.light.surfaces": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 6992
+  },
+  "message.language": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7002
+  },
+  "message.english": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7007
+  },
+  "message.injected.interface.codex.locale.unchanged": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7008
+  },
+  "message.appearance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7020
+  },
+  "message.make.bridge.feel.at.home.in.codex": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7021
+  },
+  "message.currency.display": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7027
+  },
+  "message.your.display.preference.is.shared.by.shtabium.and.byok.provider.prices.and.rec": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7030
+  },
+  "message.currency.symbol": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7035
+  },
+  "message.units.per.1": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7041
+  },
+  "message.display.currency.multiplier": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7046
+  },
+  "message.enter.a.positive.conversion.multiplier": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7057
+  },
+  "message.save.display": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7061
+  },
+  "message.enter.a.valid.currency.symbol": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7075
+  },
+  "message.saved.display.conversion.only": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7097
+  },
+  "message.advanced.configuration": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7117
+  },
+  "message.for.advanced.users.the.saved.byok.config.jsonc.file.defines.provider.endpoints": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7120
+  },
+  "message.p0.providers.p1.models.prices.in.usd.per.1m.tokens": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7125
+  },
+  "message.reload.from.file": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7133
+  },
+  "message.reading.configuration": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7135
+  },
+  "message.configuration.reloaded.test.connections.to.unlock.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7141
+  },
+  "message.waiting.for.operation.confirmation": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7142
+  },
+  "message.read.changes.saved.externally.in.byok.config.jsonc.this.does.not.fetch.models.": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7149
+  },
+  "message.restore.defaults": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7152
+  },
+  "message.confirm.restore": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7155
+  },
+  "message.replace.providers.models.prices.and.limits.with.the.bundled.preset.a.backup.is": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7157
+  },
+  "message.restoring.bundled.preset": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7161
+  },
+  "message.restore.the.separate.built.in.provider.model.preset.back.up.the.current.file.a": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7177
+  },
+  "message.total.spent": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7210
+  },
+  "message.estimated.all.byok.chats": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7217
+  },
+  "message.recorded.byok.usage.estimates.on.this.device.missing.cache.details.use.regular": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7224
+  },
+  "message.total.spend.is.unavailable.until.at.least.one.byok.request.has.known.usage.and": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7225
+  },
+  "message.balance.top.up": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7230
+  },
+  "message.developer.estimate": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7233
+  },
+  "message.balance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7236
+  },
+  "message.last.known.stale": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7246
+  },
+  "message.synthetic.preview.2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7248
+  },
+  "message.last.reported": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7251
+  },
+  "message.all.time.tokens": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7272
+  },
+  "message.some.request.counters.are.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7278
+  },
+  "message.includes.fork.history": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7289
+  },
+  "message.recorded.shtabium.usage": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7290
+  },
+  "message.context": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7310
+  },
+  "message.p0.of.p1.tokens.in.the.current.model.context": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7315
+  },
+  "message.current.context.reported.by.codex.capacity.is.unavailable.until.the.engine.rep": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7316
+  },
+  "message.context.used": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7322
+  },
+  "message.p0.of.p1": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7327
+  },
+  "message.tokens": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7334
+  },
+  "message.cumulative.shtabium.input.output.across.this.chat.s.requests.including.tool.fo": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7344
+  },
+  "message.spend": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7347
+  },
+  "message.shtabium.logo.surprise": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7532
+  },
+  "message.close.notifications": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7573
+  },
+  "message.open.notifications": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7573
+  },
+  "message.new.notifications": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7590
+  },
+  "message.notifications": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7595
+  },
+  "message.native.routing.is.unavailable.for.this.codex.build.your.codex.chat.remains.unc": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7620
+  },
+  "message.switching.stops.the.current.response.completed.work.is.kept": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7627
+  },
+  "message.composer.unavailable": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7635
+  },
+  "message.switch.to.byok": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7641
+  },
+  "message.switch.to.shtabium": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7642
+  },
+  "message.switch.to.codex": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7643
+  },
+  "message.provider": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7721
+  },
+  "message.p0.models.p1.channels": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7726
+  },
+  "message.p0.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7769
+  },
+  "message.prices.per.1.000.or.1.000.000.tokens": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7808
+  },
+  "message.price.unit": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7813
+  },
+  "message.route": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7915
+  },
+  "message.selected.provider.route": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 7921
+  },
+  "message.route.p0": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8020
+  },
+  "message.conditional.pricing": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8023
+  },
+  "message.p0.p1.per.1m.tokens": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8157
+  },
+  "message.manage.models": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8191
+  },
+  "message.single.shtabium.router.development.endpoint.hosted.channels.are.unavailable.in.this.m": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8207
+  },
+  "message.payment.received.updating.your.balance": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8212
+  },
+  "message.check.existing.payment": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8214
+  },
+  "message.credit": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8254
+  },
+  "message.product.update": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8256
+  },
+  "message.referral": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8260
+  },
+  "message.service.update": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8261
+  },
+  "message.open.support.chat": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8301
+  },
+  "message.close.notification": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8327
+  },
+  "message.is.unread": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8347
+  },
+  "message.open.a.codex.chat.to.continue": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8411
+  },
+  "message.p0px.p1px": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8503
+  },
+  "message.p0px.p1px.2": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8508
+  },
+  "message.your.shtabium.session.expired.sign.in.again": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8909
+  },
+  "message.shtabium.access.was.revoked": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8911
+  },
+  "message.signed.in.preparing.your.access": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8913
+  },
+  "message.bridge.disconnected.local.manager.recovery.remains.available": {
+    "file": "packages/bridge-ui/src/index.ts",
+    "line": 8955
+  },
+  "message.member.8f2a": {
+    "file": "packages/bridge-ui/src/referrals.ts",
+    "line": 23
+  },
+  "message.member.4c7d": {
+    "file": "packages/bridge-ui/src/referrals.ts",
+    "line": 24
+  },
+  "message.member.9b1e": {
+    "file": "packages/bridge-ui/src/referrals.ts",
+    "line": 25
+  },
+  "message.referral.service.unavailable": {
+    "file": "packages/bridge-ui/src/referrals.ts",
+    "line": 32
+  },
+  "message.invalid.referral.link": {
+    "file": "packages/bridge-ui/src/referrals.ts",
+    "line": 105
+  },
+  "message.png.export.unavailable": {
+    "file": "packages/bridge-ui/src/referrals.ts",
+    "line": 123
+  },
+  "message.file.recovery.metadata.is.invalid": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 70
+  },
+  "message.support.account.or.view.changed": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 91
+  },
+  "message.file.reply.identity.mismatch": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 104
+  },
+  "message.invalid.file.response": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 105
+  },
+  "message.invalid.support.policy": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 121
+  },
+  "message.upload.receipt.does.not.match.the.original.file": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 134
+  },
+  "message.status.unknown": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 148
+  },
+  "message.reselect.original.file.to.resume": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 149
+  },
+  "message.file.size.is.outside.current.support.policy": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 162
+  },
+  "message.selected.file.size.changed": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 165
+  },
+  "message.invalid.support.filename": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 175
+  },
+  "message.selected.files.exceed.current.support.policy": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 189
+  },
+  "message.upload.is": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 217
+  },
+  "message.file.chunk.was.not.confirmed.reselect.the.original.file.to.resume": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 235
+  },
+  "message.files.exceed.current.support.policy": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 253
+  },
+  "message.finish.or.remove.pending.uploads.before.sending": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 256
+  },
+  "message.invalid.attachment.identity": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 275
+  },
+  "message.invalid.file.transfer": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 284
+  },
+  "message.attachment.size.does.not.match.its.metadata": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 290
+  },
+  "message.invalid.attachment.chunk": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 306
+  },
+  "message.support.recovery.metadata.is.invalid": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 63
+  },
+  "message.support.reply.identity.mismatch": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 87
+  },
+  "message.invalid.ticket.page": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 92
+  },
+  "message.invalid.support.conversation": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 105
+  },
+  "message.invalid.support.history": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 115
+  },
+  "message.support.has.not.confirmed.this.message": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 120
+  },
+  "message.support.ticket.identity.mismatch": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 122
+  },
+  "message.enter.a.message.of.at.most.8.000.characters": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 144
+  },
+  "message.recover.the.pending.send.first.or.restore.its.original.message.and.ticket.befo": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 158
+  },
+  "message.invalid.support.recovery.response": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 187
+  },
+  "message.read.acknowledgement.is.not.confirmed": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 197
+  },
+  "message.ticket.state.is.not.confirmed": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 217
+  },
+  "message.support.is.unavailable.try.again": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 334
+  },
+  "message.download.p0": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 420
+  },
+  "message.support.history.could.not.be.loaded": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 478
+  },
+  "message.support.conversations.could.not.be.loaded": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 498
+  },
+  "message.your.previous.message.is.still.being.confirmed": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 559
+  },
+  "message.previous.message.confirmed.review.your.draft.before.sending": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 594
+  },
+  "message.message.exceeds.the.support.limit": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 614
+  },
+  "message.managed.launch.requires.real.local.control": {
+    "file": "apps/bridge-manager/src/client.ts",
+    "line": 48
+  },
+  "message.real.credentials.cannot.be.stored.through.the.commerce.preview": {
+    "file": "apps/bridge-manager/src/client.ts",
+    "line": 72
+  },
+  "message.starting.local.bridge": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 32
+  },
+  "message.preparing.shtabium.access": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 33
+  },
+  "message.scanning.for.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 34
+  },
+  "message.codex.found": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 35
+  },
+  "message.using.codex.debug.session": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 36
+  },
+  "message.restarting.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 37
+  },
+  "message.relaunching.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 38
+  },
+  "message.launching.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 39
+  },
+  "message.waiting.for.codex.window": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 40
+  },
+  "message.attaching.bridge.ui": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 41
+  },
+  "message.shtabium.ready": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 42
+  },
+  "message.codex.is.closed": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 43
+  },
+  "message.choose.how.to.connect": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 44
+  },
+  "message.connection.needs.attention": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 45
+  },
+  "message.prepare.bridge": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 48
+  },
+  "message.preparing.bridge": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 48
+  },
+  "message.bridge.ready": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 48
+  },
+  "message.detect.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 49
+  },
+  "message.detecting.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 49
+  },
+  "message.codex.connected": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 49
+  },
+  "message.connect.desktop": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 50
+  },
+  "message.connecting.desktop": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 50
+  },
+  "message.desktop.connected": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 50
+  },
+  "message.set.up.shtabium": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 51
+  },
+  "message.setting.up.shtabium": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 51
+  },
+  "message.shtabium.connected": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 51
+  },
+  "message.close.support": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.email.or.telegram.username": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.tell.us.what.happened": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.describe.what.went.wrong.and.attach.screenshots.or.logs.if.they.help": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.contact": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.where.support.should.reply.even.if.you.are.signed.in": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.attach.files": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.images.and.text.logs.up.to.15.mb.each": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.send.to.support": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 223
+  },
+  "message.p0.p1.kb.2": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 251
+  },
+  "message.remove.p0.2": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 255
+  },
+  "message.use.up.to.8.image.or.log.files.15.mb.each.and.25.mb.total": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 291
+  },
+  "message.enter.a.message.of.up.to.8.000.characters": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 341
+  },
+  "message.sending": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 356
+  },
+  "message.demo.request.prepared.nothing.was.sent": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 388
+  },
+  "message.feedback.sent.support.will.reply.using.your.contact": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 391
+  },
+  "message.button.input.a": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 446
+  },
+  "message.connection.mode": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.any.model.any.provider.still.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.halfway.through.a.task.and.codex.hits.you.with.the.5h.limit.again": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.yeah.that.sucks.that.s.why.we.fixed.it": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.just.press.switch.and.keep.using.the.same.sol.or.astra.through.shtabium.in.the": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.or.just.wanna.try.opus.5.5.right.inside.codex.go.for.it.got.your.own.keys.brin": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.recommended": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.start.with.free.test.credits": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.same.models.lower.prices.one.balance.no.api.setup": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.bring.your.own.api.keys": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.your.keys.your.providers.pay.them.directly.no.login.for.free": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.your.codex.account.and.existing.chats.stay.available": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 474
+  },
+  "message.back.to.connection.choices": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 498
+  },
+  "message.bring.your.own.keys": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 501
+  },
+  "message.use.the.providers.you.already.trust": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 501
+  },
+  "message.launch.codex.with.bridge": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 501
+  },
+  "message.open.models.to.add.your.providers.and.keys": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 501
+  },
+  "message.no.shtabium.account.needed.your.providers.handle.billing": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 501
+  },
+  "message.launch.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 501
+  },
+  "message.account.mode": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.get.started.with.shtabium": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.your.task.doesn.t.care.about.a.quota.timer.start.with.free.test.credits.get.di": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.create.account": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.log.in": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.login": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.password": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 502
+  },
+  "message.continue.in.your.browser.to.sign.in.or.create.an.account.your.codex.account.st": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 504
+  },
+  "message.continue.in.browser": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 504
+  },
+  "message.log.in.launch": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 533
+  },
+  "message.use.test.account.launch": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 533
+  },
+  "message.try.again": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 570
+  },
+  "message.your.account.is.remembered.on.this.device": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 570
+  },
+  "message.changing.mode.never.reroutes.an.existing.conversation": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 570
+  },
+  "message.go.to.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 570
+  },
+  "message.go.to.shtabium": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 570
+  },
+  "message.your.shtabium.access.is.being.prepared.bridge.will.check.it.automatically": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 621
+  },
+  "message.shtabium.is.ready.in.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 623
+  },
+  "message.show.shtabium.to.open.codex.in.debug.mode": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 625
+  },
+  "message.your.existing.windows.stay.open.until.you.choose": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 627
+  },
+  "message.open.a.local.chat.in.codex.so.its.message.input.is.visible": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 629
+  },
+  "message.review.the.connection.message.below.then.check.again": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 631
+  },
+  "message.starting.the.local.helper.and.loading.saved.bridge.state": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 633
+  },
+  "message.checking.the.installed.codex.build.and.debug.endpoints": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 635
+  },
+  "message.checking.available.codex.windows.and.choosing.a.safe.target": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 637
+  },
+  "message.closing.only.the.reviewed.non.debug.codex.process": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 641
+  },
+  "message.starting.codex.with.a.local.debug.endpoint": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 643
+  },
+  "message.waiting.for.the.composer.then.installing.bridge.controls": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 645
+  },
+  "message.working.in.the.background": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 646
+  },
+  "message.open.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 670
+  },
+  "message.restart.codex": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 691
+  },
+  "message.choose.a.codex.window": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 692
+  },
+  "message.p0.windowp1": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 704
+  },
+  "message.and.the.non.debug.background.desktop.instance": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 709
+  },
+  "message.open.one.new.debug.window": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 709
+  },
+  "message.connect.to.the.existing.debug.windows.without.opening.another": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 709
+  },
+  "message.shtabium.connects.to.the.window.you.choose.other.windows.stay.untouched": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 710
+  },
+  "message.close.non.debug.windows": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 726
+  },
+  "message.restart.all": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 726
+  },
+  "message.not.now": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 734
+  },
+  "message.open.the.windows.shtabium.bridge.app.to.connect.this.browser.preview.cannot.la": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 751
+  },
+  "message.signing.in": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 760
+  },
+  "message.sign.in.could.not.be.confirmed.try.again": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 771
+  },
+  "message.open.the.windows.shtabium.bridge.app.to.connect": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 862
+  },
+  "message.shtabium.access.is.p0": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 878
+  },
+  "message.shtabium.access.is.still.pending.in.core.wait.a.moment.then.try.again": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 883
+  },
+  "message.launcher.settings": {
+    "file": "apps/bridge-manager/src/settings-menu.ts",
+    "line": 27
+  },
+  "message.change.connection": {
+    "file": "apps/bridge-manager/src/settings-menu.ts",
+    "line": 27
+  },
+  "message.shtabium.account": {
+    "file": "apps/bridge-manager/src/settings-menu.ts",
+    "line": 57
+  },
+  "message.your.own.providers": {
+    "file": "apps/bridge-manager/src/settings-menu.ts",
+    "line": 59
+  },
+  "message.enter.an.email.address.or.telegram.username.for.our.reply": {
+    "file": "apps/bridge-manager/src/support-contact.ts",
+    "line": 5
+  },
+  "message.enter.a.valid.email.name.example.com.or.telegram.username.or.t.me.username.5.3": {
+    "file": "apps/bridge-manager/src/support-contact.ts",
+    "line": 40
+  },
+  "message.show.shtabium.in.codex": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 149
+  },
+  "message.sign.in.to.show.shtabium": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 152
+  },
+  "message.local.runtime.will.start.when.you.connect": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 154
+  },
+  "message.finishing.ui.cleanup": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 158
+  },
+  "message.shown.in.codex": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 160
+  },
+  "message.hidden.in.codex": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 161
+  },
+  "message.hide.shtabium.in.codex": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 165
+  },
+  "message.last.known.estimate": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 188
+  },
+  "message.local.estimate": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 189
+  },
+  "message.p0.requests.missing.usage": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 199
+  },
+  "message.token.usage.unavailable": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 206
+  },
+  "message.p0.recorded.tokens": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 207
+  },
+  "message.local.runtime.unavailable": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 219
+  },
+  "message.runtime.unavailable": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 222
+  },
+  "message.closing.shtabium.bridge": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 238
+  },
+  "message.could.not.close.the.launcher.try.quit.again": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 243
+  },
+  "message.showing": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 256
+  },
+  "message.hiding": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 256
+  },
+  "message.continue.in.bridge": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 271
+  },
+  "message.action.could.not.finish.check.connection.status.before.retrying": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 289
+  },
+  "message.check.connection.status": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 292
+  },
+  "message.ui.preview.runtime.disconnected": {
+    "file": "apps/bridge-manager/src/tray.ts",
+    "line": 325
+  },
+  "message.open.support": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.close.launcher": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.launch.preferences": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.automatically.restart.codex.when.required": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.automatically.close.launcher.when.ready": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.auto.restart": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.restart.non.debug.codex.windows.without.asking.when.setup.requires.it.unsaved.": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.auto.close": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.close.this.launcher.when.shtabium.is.ready": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.starting.shtabium": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.checking.your.account": {
+    "file": "apps/bridge-manager/src/index.html",
+    "line": 1
+  },
+  "message.shtabium.quick.actions": {
+    "file": "apps/bridge-manager/src/tray.html",
+    "line": 1
+  },
+  "message.connecting.to.local.bridge": {
+    "file": "apps/bridge-manager/src/tray.html",
+    "line": 1
+  },
+  "message.total.usage": {
+    "file": "apps/bridge-manager/src/tray.html",
+    "line": 1
+  },
+  "message.quit.bridge": {
+    "file": "apps/bridge-manager/src/tray.html",
+    "line": 1
+  },
+  "message.keep.codex.open": {
+    "file": "apps/bridge-manager/src/tray.html",
+    "line": 1
+  },
+  "support.pendingMessage": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 1
+  },
+  "support.messageLimit": {
+    "file": "packages/bridge-ui/src/support-client.ts",
+    "line": 1
+  },
+  "support.fileInvalid": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 1
+  },
+  "support.fileExpired": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 1
+  },
+  "support.fileFormatMismatch": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 1
+  },
+  "support.fileUploadTimeout": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 1
+  },
+  "support.fileUploadUnavailable": {
+    "file": "packages/bridge-ui/src/support-files.ts",
+    "line": 1
+  },
+  "support.messageRejected": {
+    "file": "packages/bridge-ui/src/support-outbox.ts",
+    "line": 1
+  },
+  "support.fileLimit": {
+    "file": "apps/bridge-manager/src/launcher.ts",
+    "line": 1
+  },
+  "support.notSent": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 1
+  },
+  "support.delete": {
+    "file": "packages/bridge-ui/src/support.ts",
+    "line": 1
+  },
+  "support.fileProcessing": {
+    "file": "packages/bridge-ui/src/support-preview.ts",
+    "line": 1
+  },
+  "support.fileUnavailable": {
+    "file": "packages/bridge-ui/src/support-preview.ts",
+    "line": 1
+  },
+  "support.downloadPreparing": "Support attachment download status shown below the file card.",
+  "support.downloadFailed": "Support attachment download status shown below the file card.",
+  "support.downloadStarted": "Support attachment download status shown below the file card.",
+  "support.downloadBusy": "Support attachment download status shown below the file card.",
+  "support.downloadReady": "Support attachment download status shown below the file card.",
+  "notifications.supportReplies": "Grouped support reply notification; count is unread public support replies."
+}

@@ -1,0 +1,707 @@
+{
+  "$defs": {
+    "ByokPricePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "admitted_at": {
+          "description": "Frozen at request admission, never at stream completion.",
+          "type": ["string", "null"]
+        },
+        "cache_mode": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string"
+        },
+        "complete": {
+          "description": "Unknown billable tools/modalities/storage cannot produce a complete token estimate.",
+          "type": "boolean"
+        },
+        "holiday_calendar_through": {
+          "type": ["string", "null"]
+        },
+        "holidays": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "service_tier": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/ByokPriceVariant"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_url",
+        "checked_at",
+        "note",
+        "variants",
+        "service_tier",
+        "cache_mode",
+        "complete",
+        "holidays"
+      ],
+      "type": "object"
+    },
+    "ByokPriceVariant": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_read": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_storage_per_million_hour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Informational: persistent cache storage is billed outside inference."
+        },
+        "cache_write": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_write_12h": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_write_1h": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_write_30m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_write_5m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ends_at": {
+          "type": ["string", "null"]
+        },
+        "id": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Money"
+        },
+        "max_input_tokens": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "min_input_tokens": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "output": {
+          "$ref": "#/$defs/Money"
+        },
+        "schedule": {
+          "type": "string"
+        },
+        "service_tier": {
+          "type": "string"
+        },
+        "starts_at": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["id", "schedule", "service_tier", "input", "output"],
+      "type": "object"
+    },
+    "ByokRequestOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_mode": {
+          "type": "string"
+        },
+        "cache_modes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reasoning_effort": {
+          "type": ["string", "null"]
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "thinking": {
+          "type": ["boolean", "null"]
+        }
+      },
+      "required": ["cache_mode", "cache_modes", "source_url"],
+      "type": "object"
+    },
+    "ModelLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "context_tokens": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "file_inputs": {
+          "type": "boolean"
+        },
+        "max_file_bytes": {
+          "format": "uint",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "max_images": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_inline_image_bytes": {
+          "format": "uint",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "max_output_tokens": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_total_file_bytes": {
+          "format": "uint",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "request_body_bytes": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "context_tokens",
+        "max_output_tokens",
+        "request_body_bytes",
+        "max_images",
+        "file_inputs"
+      ],
+      "type": "object"
+    },
+    "ModelParameter": {
+      "additionalProperties": false,
+      "properties": {
+        "choices": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "default": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "enabled_when": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": ["object", "null"]
+        },
+        "group": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "max": {
+          "default": null,
+          "type": ["string", "null"]
+        },
+        "max_length": {
+          "format": "uint",
+          "minimum": 0,
+          "type": ["integer", "null"]
+        },
+        "min": {
+          "default": null,
+          "type": ["string", "null"]
+        },
+        "step": {
+          "default": null,
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["key", "label", "description", "group", "kind", "default"],
+      "type": "object"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "decimal": {
+          "type": "string"
+        },
+        "rounding": {
+          "$ref": "#/$defs/Rounding"
+        },
+        "scale": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["decimal", "currency", "scale", "rounding"],
+      "type": "object"
+    },
+    "ReasoningConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/ReasoningEffort"
+        },
+        "levels": {
+          "items": {
+            "$ref": "#/$defs/ReasoningEffort"
+          },
+          "type": "array"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelLimits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/ModelParameter"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["levels", "default"],
+      "type": "object"
+    },
+    "ReasoningEffort": {
+      "enum": ["none", "low", "medium", "high", "xhigh", "max"],
+      "type": "string"
+    },
+    "Rounding": {
+      "enum": ["half_even", "ceiling"],
+      "type": "string"
+    },
+    "model": {
+      "additionalProperties": false,
+      "description": "Controls shown in Model settings come from reasoning.parameters, not hard-coded UI fields. A model with reasoning.levels=[] and a temperature descriptor uses the temperature slider. Native API compatibility remains provider-specific.",
+      "properties": {
+        "capabilities": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "type": "object"
+        },
+        "catalogRevision": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": ["text_generation", "reasoning", "multimodal_text_generation"]
+        },
+        "label": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "lifecycle": {
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "contextTokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "fileInputs": {
+              "type": "boolean"
+            },
+            "maxFileBytes": {
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "maxImages": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxInlineImageBytes": {
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "maxOutputTokens": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxTotalFileBytes": {
+              "minimum": 0,
+              "type": ["integer", "null"]
+            },
+            "requestBodyBytes": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": ["contextTokens", "maxOutputTokens"],
+          "type": "object"
+        },
+        "modelParameters": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Saved values keyed by reasoning.parameters[].key. Numeric/boolean values are strings here; the adapter validates and serializes them to native API types. Unknown keys and unsupported combinations are rejected.",
+          "type": "object"
+        },
+        "pricing": {
+          "additionalProperties": false,
+          "description": "USD per one million tokens. Null means unknown, not free. policy freezes context tiers, cache-write TTL prices, service tier, effective dates and time windows for each admitted request.",
+          "properties": {
+            "cacheWritePer1M": {
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            "cachedInputPer1M": {
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            "currency": {
+              "const": "USD",
+              "description": "Canonical tariffs are always USD."
+            },
+            "effectiveAt": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "inputPer1M": {
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            "outputPer1M": {
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            "policy": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ByokPricePolicy"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional complete tariff snapshot. Overlapping or unmatched rules and missing cache/usage breakdowns produce unknown cost. Cache writes replace ordinary input for those tokens; they are never added twice."
+            },
+            "source": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "currency",
+            "inputPer1M",
+            "outputPer1M",
+            "effectiveAt",
+            "source"
+          ],
+          "type": ["object", "null"]
+        },
+        "protocol": {
+          "enum": [
+            "responses",
+            "chat_completions",
+            "anthropic_messages",
+            "gemini_generate_content",
+            "local_native"
+          ]
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReasoningConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Model-specific reasoning levels and UI parameter descriptors. Each parameter declares key, label, description, group, kind, choices/default and optional min/max/step/enabled_when. Only fields supported by this provider are accepted by Rust."
+        },
+        "requestOptions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ByokRequestOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Adapter settings. cache_mode must be in cache_modes. OpenAI: 30m/12h/explicit_30m/explicit_12h; Anthropic: off/5m/1h; Qwen: implicit/explicit_5m; Gemini/DeepSeek/xAI/Z.ai/MiniMax: implicit. source_url points to the provider cache documentation."
+        },
+        "sourceUrl": {
+          "format": "uri",
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["id", "label", "enabled", "pricing"],
+      "type": "object"
+    },
+    "provider": {
+      "additionalProperties": false,
+      "properties": {
+        "authStyle": {
+          "enum": ["bearer", "x_api_key", "google_api_key"]
+        },
+        "baseUrl": {
+          "format": "uri",
+          "pattern": "^https://|^http://localhost|^http://127\\.0\\.0\\.1",
+          "type": "string"
+        },
+        "credentialRef": {
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+          "type": "string"
+        },
+        "dataPolicy": {
+          "additionalProperties": false,
+          "properties": {
+            "privacyUrl": {
+              "format": "uri",
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "retention": {
+              "type": "string"
+            },
+            "termsUrl": {
+              "format": "uri",
+              "type": "string"
+            },
+            "training": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+          "type": "string"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/model"
+          },
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "protocol": {
+          "enum": [
+            "responses",
+            "chat_completions",
+            "anthropic_messages",
+            "gemini_generate_content",
+            "local_native"
+          ]
+        },
+        "testOnStartup": {
+          "default": false,
+          "description": "Opt-in: send one short model connection test when Bridge starts. Exact completed Test successful output is required to unlock models. Successful tests may incur provider charges; failures are excluded from local usage.",
+          "type": "boolean"
+        },
+        "transport": {
+          "additionalProperties": false,
+          "properties": {
+            "allowInsecureLoopback": {
+              "type": "boolean"
+            },
+            "connectTimeoutMs": {
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "responseHeadersTimeoutMs": {
+              "maximum": 900000,
+              "minimum": 15000,
+              "type": "integer"
+            },
+            "streamIdleTimeoutMs": {
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "totalTimeoutMs": {
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "verifyTls": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "baseUrl",
+        "protocol",
+        "credentialRef",
+        "enabled",
+        "models"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BYOK provider/model settings. All prices are USD per 1,000,000 tokens. Display currency never changes tariffs. Copy a bundled model descriptor, retain its official source URLs, and customize only documented API fields. No API keys belong in this file.",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "budget": {
+      "additionalProperties": true,
+      "type": "object"
+    },
+    "defaultModel": {
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        }
+      },
+      "type": ["object", "null"]
+    },
+    "display": {
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "type": "string"
+        },
+        "manualFx": {
+          "additionalProperties": {
+            "pattern": "^[0-9]+(\\.[0-9]+)?$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "tokenUnit": {
+          "enum": [1000, 1000000]
+        }
+      },
+      "required": ["currency", "tokenUnit"],
+      "type": "object"
+    },
+    "profile": {
+      "enum": ["shtabium", "byok"]
+    },
+    "providers": {
+      "items": {
+        "$ref": "#/$defs/provider"
+      },
+      "type": "array"
+    },
+    "revision": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "version": {
+      "const": 1
+    }
+  },
+  "required": ["version", "profile", "display", "providers"],
+  "title": "Shtabium Bridge BYOK configuration",
+  "type": "object"
+}

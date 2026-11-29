@@ -1,0 +1,18 @@
+{
+  "api_version": 1,
+  "operation_id": "fixture-read",
+  "context": {
+    "installation_id": "fixture-install",
+    "host_id": "fixture-host",
+    "thread_id": "fixture-thread",
+    "session_id": null,
+    "process_generation": 1,
+    "target_id": null,
+    "renderer_generation": null
+  },
+  "expected_visible_thread": "fixture-thread",
+  "expected_revision": 0,
+  "command": {
+    "command": "route_get"
+  }
+}

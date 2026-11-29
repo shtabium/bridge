@@ -1,0 +1,45 @@
+{
+  "name": "shtabium-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "packageManager": "npm@11.19.0",
+  "workspaces": [
+    "packages/*",
+    "apps/bridge-manager"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev/server.mjs",
+    "dev:stop": "node scripts/dev/stop.mjs",
+    "test:dev": "node --test scripts/dev/server.test.mjs scripts/dev/sidebar.test.mjs scripts/dev/live.test.mjs",
+    "contracts:generate": "cargo run --locked -q -p bridge-core --bin generate-contracts",
+    "contracts:check": "node scripts/check-generated.mjs",
+    "version:check": "node scripts/check-version.mjs",
+    "fmt": "cargo fmt --all && cargo fmt --manifest-path apps/bridge-manager/src-tauri/Cargo.toml && prettier --write packages scripts package.json .github AGENTS.md docs/implementation/BUILD.md",
+    "fmt:check": "cargo fmt --all -- --check && cargo fmt --manifest-path apps/bridge-manager/src-tauri/Cargo.toml -- --check && prettier --check packages scripts package.json .github AGENTS.md docs/implementation/BUILD.md",
+    "lint": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+    "check:manager": "cargo check --locked --manifest-path apps/bridge-manager/src-tauri/Cargo.toml",
+    "typecheck": "tsc -p scripts/dev/tsconfig.json && npm run typecheck --workspaces --if-present",
+    "test": "cargo test --locked --workspace && npm run test:dev && npm run test --workspaces --if-present",
+    "build": "cargo build --locked --workspace && npm run build --workspaces --if-present",
+    "build:windows": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/windows/build-development.ps1",
+    "helper:run": "cargo run -p bridge-helper --",
+    "check": "node scripts/check-workspace.mjs",
+    "check:serial": "npm run fmt:check && npm run contracts:check && npm run lint && npm run check:manager && npm run typecheck && npm test && npm run build",
+    "locales:check": "node scripts/check-locales.mjs",
+    "locales:generate": "node scripts/check-locales.mjs --generate"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.3",
+    "@types/node": "24.10.0",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "prettier": "3.6.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

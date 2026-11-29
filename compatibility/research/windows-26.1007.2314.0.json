@@ -1,0 +1,137 @@
+{
+  "format_revision": 1,
+  "recorded_at": "2026-10-10",
+  "evidence_level": "installed-source-and-schema-only",
+  "certified": false,
+  "platform": {
+    "os": "Windows 11",
+    "os_version": "10.0.26200",
+    "architecture": "x64",
+    "inspection_host": "WSL2 Linux x86_64"
+  },
+  "package": {
+    "name": "OpenAI.Codex",
+    "version": "26.1007.2314.0",
+    "family": "OpenAI.Codex_2p2nqsd0c76g0",
+    "application_id": "App",
+    "executable_relative_path": "app/ChatGPT.exe",
+    "electron_package_version": "26.1007.21434"
+  },
+  "engine": {
+    "relative_path": "app/resources/codex.exe",
+    "version": "0.162.0-alpha.17.2",
+    "schema_generator": "app-server generate-json-schema",
+    "schema_variant": "default stable output",
+    "v2_bundle_sha256": "6f622f94329e648ffcee48be34b78a35da19e55598fd71241dbb08508195c46d"
+  },
+  "source_hashes": {
+    "webview/assets/app-shared-737655e1fb23.js": "a1daa891e89a395b8db399ff6eaa365f12a86880c3d8cf891caf4ccbcb9eebf5",
+    "webview/assets/app-primary-19fe57fd8c00.js": "15ded0579fb738e12f0e39076d78e8d137848d3ffa78aac1019b0290ae78262e",
+    ".vite/build/preload.js": "a3e622f8d80a83e58fb3cfcc640fa7e14e6461cccdae9ef7d7b0c821dde256b7"
+  },
+  "schema_observations": {
+    "thread/start": [
+      "modelProvider",
+      "config",
+      "cwd",
+      "approvalPolicy",
+      "sandbox"
+    ],
+    "thread/resume": [
+      "threadId",
+      "modelProvider",
+      "config",
+      "cwd",
+      "approvalPolicy",
+      "sandbox"
+    ],
+    "thread/fork": [
+      "threadId",
+      "lastTurnId",
+      "modelProvider",
+      "config",
+      "cwd",
+      "approvalPolicy",
+      "sandbox"
+    ],
+    "thread/read": [
+      "threadId",
+      "includeTurns"
+    ],
+    "turn/start_has_model_provider": false
+  },
+  "source_anchor_candidates": [
+    "aside.app-shell-left-panel",
+    ".composer-surface-chrome",
+    "[data-codex-composer-request-navigation]",
+    "[contenteditable]"
+  ],
+  "capabilities": {
+    "attach": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "managed_launch": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "main_renderer": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "same_thread_rebind": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "fork": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "scoped_history": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "new_chat": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "editable_initial_draft": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "quota_gate": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "trusted_gateway_correlation": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "config_auth": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    },
+    "restore": {
+      "enabled": false,
+      "status": "unverified",
+      "reason": "Live Desktop hand-test evidence pending"
+    }
+  },
+  "limitations": [
+    "Not a runtime adapter allowlist",
+    "Schema fields do not prove active Desktop session access",
+    "No live Desktop or paid inference test executed",
+    "No native config/auth/history mutation performed"
+  ]
+}
