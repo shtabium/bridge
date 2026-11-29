@@ -10,4 +10,4 @@ serde.workspace = true
 serde_json.workspace = true
 schemars.workspace = true
 ts-rs.workspace = true
-uuid = { version = "=1.28.0" }
+uuid = { version = "=1.29.3" }

@@ -20,7 +20,7 @@ sha2 = "=0.10.9"
 base64 = "=0.22.1"
 rust_decimal = "=1.43.0"
 url = "=2.5.9"
-uuid = { version = "=1.28.0", features = ["v4", "serde"] }
+uuid = { version = "=1.29.3", features = ["v4", "serde"] }
 chrono = { version = "=0.4.45", default-features = false, features = ["std", "clock"] }
 
 [target.'cfg(windows)'.dependencies]
