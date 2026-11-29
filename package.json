@@ -33,7 +33,7 @@
     "locales:generate": "node scripts/check-locales.mjs --generate"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.3",
+    "@tauri-apps/cli": "^2.12.6",
     "@types/node": "24.10.0",
     "ajv": "8.20.0",
     "esbuild": "0.28.2",
