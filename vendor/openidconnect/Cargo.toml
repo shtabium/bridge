@@ -53,7 +53,7 @@ http = "1.0"
 itertools = "0.10"
 log = "0.4"
 oauth2 = { version = "5.0.0", default-features = false }
-rand = "0.8.5"
+rand = "0.10.3"
 hmac = "0.12.1"
 sha2 = "0.10.6"
 pkcs1 = { version = "0.7.5", features = ["pem"] }

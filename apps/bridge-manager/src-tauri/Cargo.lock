@@ -2780,7 +2780,7 @@ dependencies = [
  "log",
  "oauth2",
  "pkcs1",
- "rand 0.8.8",
+ "rand 0.10.3",
  "ring",
  "serde",
  "serde-value",
