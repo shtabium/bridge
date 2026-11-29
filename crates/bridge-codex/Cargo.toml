@@ -13,7 +13,7 @@ serde_json.workspace = true
 tungstenite = { version = "=0.28.0", default-features = false, features = ["handshake"] }
 url = "=2.5.9"
 bridge-storage = { path = "../bridge-storage" }
-toml_edit = "=0.23.7"
+toml_edit = "=0.25.17"
 sha2 = "=0.10.9"
 fs2 = "=0.4.3"
 ring = "=0.17.14"
