@@ -9,7 +9,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "intl-messageformat": "10.7.18",
+    "intl-messageformat": "12.2.1",
     "@formatjs/icu-messageformat-parser": "2.11.4"
   }
 }
