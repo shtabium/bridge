@@ -12,7 +12,7 @@ bridge-storage = { path = "../bridge-storage" }
 bridge-services = { path = "../bridge-services" }
 axum = "=0.8.8"
 tokio = { version = "=1.48.0", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }
-futures-util = "=0.3.31"
+futures-util = "=0.3.34"
 bytes = "=1.11.1"
 serde_json.workspace = true
 async-stream = "=0.3.6"
