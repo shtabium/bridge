@@ -352,11 +352,16 @@ mod tests {
     #[test]
     #[cfg(not(target_os = "macos"))]
     fn rejects_unowned_listener() {
+        let install_location = if cfg!(windows) {
+            PathBuf::from(r"C:\WindowsApps\Codex")
+        } else {
+            PathBuf::from("/official")
+        };
         let i = DesktopInstallation {
             package_name: "OpenAI.Codex".into(),
             package_version: "v".into(),
             package_family: "OpenAI.Codex_2p2nqsd0c76g0".into(),
-            install_location: PathBuf::from("/official"),
+            install_location,
             application_id: "App".into(),
             executable_relative_path: PathBuf::from("app/ChatGPT.exe"),
         };
@@ -366,7 +371,15 @@ mod tests {
             executable: PathBuf::from("/other"),
             package_version: "v".into(),
         };
-        assert!(a.validate(&i).is_err());
+        let owned = EndpointAuthority {
+            executable: i.executable().unwrap(),
+            ..a.clone()
+        };
+        assert!(owned.validate(&i).is_ok());
+        assert_eq!(
+            a.validate(&i).unwrap_err(),
+            "CDP listener identity mismatch"
+        );
         assert_eq!(i.aumid().unwrap(), "OpenAI.Codex_2p2nqsd0c76g0!App");
     }
     #[test]

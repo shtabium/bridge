@@ -19,11 +19,11 @@ Package: shtabium-bridge
 Architecture: amd64
 Description: Shtabium Bridge command line helper
 CONTROL
-depends="$(cd "$scratch" && dpkg-shlibdeps -O "$binary")"
+package="$scratch/debian/shtabium-bridge"
+install -Dm755 "$binary" "$package/usr/bin/bridge-helper"
+depends="$(cd "$scratch" && dpkg-shlibdeps -O "$package/usr/bin/bridge-helper")"
 depends="${depends#shlibs:Depends=}"
 
-package="$scratch/package"
-install -Dm755 "$binary" "$package/usr/bin/bridge-helper"
 install -Dm644 scripts/ci/README-linux.txt "$package/usr/share/doc/shtabium-bridge/README"
 install -Dm644 LICENSE "$package/usr/share/doc/shtabium-bridge/copyright"
 mkdir -p "$package/DEBIAN" release-files
