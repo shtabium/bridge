@@ -22,6 +22,7 @@ if [[ "$public_release" == 1 ]]; then
   : "${BRIDGE_UPDATE_PUBLIC_KEY:?Public macOS release requires BRIDGE_UPDATE_PUBLIC_KEY}"
   : "${TAURI_SIGNING_PRIVATE_KEY:?Public macOS release requires TAURI_SIGNING_PRIVATE_KEY}"
   mac_config="src-tauri/tauri.public-macos.conf.json"
+  export BRIDGE_UPDATER_CONFIG="$(node -p 'JSON.stringify({plugins:{updater:{pubkey:process.env.BRIDGE_UPDATE_PUBLIC_KEY}}})')"
   if [[ -n "${APPLE_SIGNING_IDENTITY:-}${APPLE_CERTIFICATE:-}${APPLE_CERTIFICATE_PASSWORD:-}${APPLE_ID:-}${APPLE_PASSWORD:-}${APPLE_TEAM_ID:-}" ]]; then
     : "${APPLE_SIGNING_IDENTITY:?Apple signing requires all Apple variables, or none}"
     : "${APPLE_CERTIFICATE:?Apple signing requires all Apple variables, or none}"
@@ -58,6 +59,9 @@ lockf -n "$lock" bash -c '
   cp packages/bridge-inject/dist/bridge-inject.js apps/bridge-manager/src-tauri/resources/bridge-inject.js
   cd apps/bridge-manager
   bundle_args=(--bundles app,dmg --config "$mac_config")
+  if [[ "$public_release" == 1 ]]; then
+    bundle_args+=(--config "$BRIDGE_UPDATER_CONFIG")
+  fi
   if [[ "$apple_platform_signed" == 1 ]]; then
     bundle_args+=(--config "$BRIDGE_MAC_SIGNING_CONFIG")
   fi

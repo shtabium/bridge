@@ -39,13 +39,23 @@ if (-not (Test-Path -LiteralPath 'dist/ci-windows.zip')) { throw 'Windows Releas
 $resource = 'apps/bridge-manager/src-tauri/resources'
 New-Item -ItemType Directory -Force -Path $resource | Out-Null
 Copy-Item -LiteralPath 'packages/bridge-inject/dist/bridge-inject.js' -Destination $resource -Force
+$bridgeUpdaterConfig = $null
 Push-Location apps/bridge-manager
 try {
   # Bundle the already compiled binary. The resource map places the injection next to it.
   $bridgeBundleConfig = if ($bridgePublicRelease) { 'src-tauri/tauri.public-windows.conf.json' } else { 'src-tauri/tauri.ci-windows.conf.json' }
-  & ../../node_modules/.bin/tauri.cmd bundle --ci --target x86_64-pc-windows-msvc --bundles nsis --config $bridgeBundleConfig
+  $bridgeBundleArgs = @('bundle', '--ci', '--target', 'x86_64-pc-windows-msvc', '--bundles', 'nsis', '--config', $bridgeBundleConfig)
+  if ($bridgePublicRelease) {
+    $bridgeUpdaterConfig = Join-Path $env:TEMP "bridge-updater-$PID.json"
+    @{ plugins = @{ updater = @{ pubkey = $env:BRIDGE_UPDATE_PUBLIC_KEY } } } |
+      ConvertTo-Json -Depth 4 -Compress |
+      Set-Content -LiteralPath $bridgeUpdaterConfig -Encoding utf8NoBOM
+    $bridgeBundleArgs += @('--config', $bridgeUpdaterConfig)
+  }
+  & ../../node_modules/.bin/tauri.cmd @bridgeBundleArgs
   if ($LASTEXITCODE -ne 0) { throw 'Windows NSIS packaging failed.' }
 } finally {
+  if ($bridgeUpdaterConfig) { Remove-Item -LiteralPath $bridgeUpdaterConfig -ErrorAction SilentlyContinue }
   Pop-Location
 }
 

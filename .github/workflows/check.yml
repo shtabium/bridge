@@ -36,6 +36,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/release-version.mjs plan
 
+  updater-key:
+    needs: release-version
+    if: needs.release-version.outputs.version != ''
+    runs-on: ubuntu-24.04
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.21.0"
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y minisign
+      - name: Check that the updater keys sign and verify the same version
+        env:
+          BRIDGE_RELEASE_VERSION: ${{ needs.release-version.outputs.version }}
+          BRIDGE_UPDATE_PUBLIC_KEY: ${{ secrets.BRIDGE_UPDATE_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          : "${BRIDGE_UPDATE_PUBLIC_KEY:?Missing Tauri public key}"
+          : "${TAURI_SIGNING_PRIVATE_KEY:?Missing Tauri private key}"
+          probe="$(mktemp)"
+          printf 'Shtabium Bridge CI signing check\n' > "$probe"
+          node_modules/.bin/tauri signer sign --app-version "$BRIDGE_RELEASE_VERSION" "$probe" >/dev/null 2>&1 ||
+            { echo 'Tauri could not sign with the configured private key/password.' >&2; exit 1; }
+          bash scripts/ci/verify-updater-signature.sh "$probe"
+
   vulnerability:
     runs-on: ubuntu-24.04
     container: node:24.21.0-bookworm
@@ -154,7 +187,7 @@ jobs:
           '
 
   build-macos:
-    needs: release-version
+    needs: [release-version, updater-key]
     if: needs.release-version.outputs.version != ''
     environment:
       name: release
@@ -215,7 +248,7 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    needs: release-version
+    needs: [release-version, updater-key]
     if: needs.release-version.outputs.version != ''
     environment:
       name: release

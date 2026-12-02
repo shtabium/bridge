@@ -42,15 +42,9 @@ cd release-files
 for asset in "${assets[@]}"; do test -s "$asset"; done
 [[ "$(dpkg-deb -f Shtabium-Bridge-linux-x64.deb Version)" == "$version" ]]
 
-# Tauri wraps minisign's text key and signatures in base64. Verify the actual
-# bytes users will download with the same public key compiled into the manager.
-printf '%s' "$BRIDGE_UPDATE_PUBLIC_KEY" | base64 --decode > "$scratch/updater.pub"
-for asset in Shtabium-Bridge-windows-x64-setup.exe Shtabium-Bridge-macos-arm64.app.tar.gz; do
-  base64 --decode "$asset.sig" > "$scratch/updater.sig"
-  minisign -Vq -p "$scratch/updater.pub" -x "$scratch/updater.sig" -m "$asset"
-  signed_version="$(awk -F '\t' '/^trusted comment:/ { for (i = 2; i <= NF; i++) if ($i ~ /^version:/) print substr($i, 9) }' "$scratch/updater.sig")"
-  [[ "$signed_version" == "$version" ]]
-done
+# Verify the bytes that will be downloaded with the key embedded in the app.
+bash ../scripts/ci/verify-updater-signature.sh \
+  Shtabium-Bridge-windows-x64-setup.exe Shtabium-Bridge-macos-arm64.app.tar.gz
 
 BRIDGE_RELEASE_NOTES_PATH="$scratch/notes.md" node --input-type=module - "${assets[@]}" <<'JS'
 import { readFileSync, writeFileSync } from "node:fs";
