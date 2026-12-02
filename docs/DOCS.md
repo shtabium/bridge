@@ -2,7 +2,7 @@
 
 Document revision: 98 · Updated: 2026-11-27
 
-**Implementation is in progress.** An unsigned Windows internal candidate and bounded source/browser/Desktop evidence exist. Technical MVP, public release, installer and live hosted commerce are not accepted. Use the local implementation status file for the current artifact and exact limits.
+**Bridge is under active development.** See [Releases](https://github.com/shtabium/bridge/releases) for public packages and their limits. Packaging and updater checks do not qualify every Codex Desktop build or hosted feature.
 
 ## What it does
 
@@ -173,9 +173,16 @@ Hosted request costs reconcile NewAPI-owned final receipts through Core. Pending
 
 ## Installation, updates and restore
 
-Hosted backend images and deployment are maintained in a separate project. This guide describes the Bridge desktop installer and updater, whose signed public release remains a separate qualification gate.
+Get Bridge from [GitHub Releases](https://github.com/shtabium/bridge/releases).
+Run the Windows setup EXE or drag Bridge from the macOS DMG into Applications. The
+Ubuntu x64 package provides the CLI and local helper. Windows SmartScreen and macOS
+Gatekeeper may show a warning where OS code signing is unavailable. If you installed
+a preview without an updater, install the current release once to join the update channel.
 
-The current downloadable candidate is still an unsigned internal ZIP. The source now contains separate public NSIS and macOS bundle profiles, but they require the release signing identities, updater endpoint, public verification key and CI secrets before publication. Internal Windows use remains extraction of Shtabium Bridge.exe with its adjacent injection bundle. Use [manual validation](../scripts/windows/manual-validation.md) and [BUILD.md](implementation/BUILD.md); source changes do not update an already packaged ZIP. If another launcher version is running, the new copy shows an explicit startup error instead of silently opening the old interface. Quit the old Bridge through its tray menu and then launch the new copy; Codex can remain open. An invalid or oversized injection bundle blocks setup before Desktop windows are changed.
+For local builds, see [BUILD.md](implementation/BUILD.md) and
+[manual validation](../scripts/windows/manual-validation.md). Quit an older Bridge
+copy from the tray before launching another version; Codex can remain open. An invalid
+or oversized injection bundle blocks setup before Desktop windows are changed.
 
 When a release build has a configured HTTPS updater endpoint and matching Tauri verification key, Bridge checks for a newer signed artifact in the background. A compact update item appears in the existing notification list with the version and release notes. Installation creates a protected request and waits for an idle Bridge boundary, with no active turn, tool, approval or recovery operation. Windows exits into the signed installer during installation. macOS requires a later app restart after the bundle swap. A build without updater configuration reports no update availability and does not fabricate a release state.
 

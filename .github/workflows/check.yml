@@ -3,8 +3,6 @@ name: Bridge CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
-    paths-ignore: ["**/*.md", LICENSE, NOTICE]
   pull_request:
     branches: [main]
     paths-ignore: ["**/*.md", LICENSE, NOTICE]
@@ -14,27 +12,29 @@ permissions:
   contents: read
 
 concurrency:
-  group: bridge-ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: bridge-ci-${{ github.ref }}
+  queue: max
 
 defaults:
   run:
     shell: bash
 
 jobs:
-  release-tag:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+  release-version:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: |
-          node scripts/check-version.mjs
-          version="$(node -p "require('./package.json').version")"
-          [[ "$GITHUB_REF_NAME" == "v$version" && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+      - name: Resolve a version for this main commit
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/release-version.mjs plan
 
   vulnerability:
     runs-on: ubuntu-24.04
@@ -84,6 +84,7 @@ jobs:
           cargo fmt --manifest-path apps/bridge-manager/src-tauri/Cargo.toml -- --check
           npm run contracts:check
           npm run version:check
+          node --test scripts/ci/release-version.test.mjs
           npm run locales:check
       - run: npm run typecheck
       - run: npm run lint
@@ -104,7 +105,10 @@ jobs:
       - run: node --test scripts/windows/build-frontends.test.mjs
 
   build-linux:
-    if: github.event_name != 'pull_request'
+    needs: release-version
+    if: needs.release-version.outputs.version != ''
+    env:
+      BRIDGE_RELEASE_VERSION: ${{ needs.release-version.outputs.version }}
     runs-on: ubuntu-24.04
     container: node:24.21.0-bookworm
     steps:
@@ -115,6 +119,7 @@ jobs:
       - name: Build Linux x64 helper
         run: |
           test "$(uname -m)" = x86_64
+          node scripts/check-version.mjs --set "$BRIDGE_RELEASE_VERSION"
           npm ci --no-audit --no-fund
           npm run build --workspaces --if-present
           cargo build --locked --release --workspace
@@ -149,31 +154,27 @@ jobs:
           '
 
   build-macos:
-    needs: release-tag
-    if: >-
-      ${{ !cancelled() && (
-        (startsWith(github.ref, 'refs/tags/v') && needs.release-tag.result == 'success') ||
-        (!startsWith(github.ref, 'refs/tags/v') &&
-          github.event_name != 'pull_request')
-      ) }}
+    needs: release-version
+    if: needs.release-version.outputs.version != ''
     environment:
-      name: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'ci' }}
+      name: release
       deployment: false
     runs-on: macos-15
     timeout-minutes: 60
     env:
       BRIDGE_BUILD_ID: ${{ github.sha }}
-      BRIDGE_PUBLIC_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '0' }}
-      BRIDGE_UPDATE_ENDPOINT: ${{ startsWith(github.ref, 'refs/tags/v') && format('{0}/{1}/releases/latest/download/latest.json', github.server_url, github.repository) || '' }}
-      BRIDGE_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.BRIDGE_UPDATE_PUBLIC_KEY || '' }}
-      TAURI_SIGNING_PRIVATE_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
-      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
-      APPLE_SIGNING_IDENTITY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_SIGNING_IDENTITY || '' }}
-      APPLE_CERTIFICATE: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_CERTIFICATE || '' }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
-      APPLE_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_ID || '' }}
-      APPLE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_PASSWORD || '' }}
-      APPLE_TEAM_ID: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.APPLE_TEAM_ID || '' }}
+      BRIDGE_RELEASE_VERSION: ${{ needs.release-version.outputs.version }}
+      BRIDGE_PUBLIC_RELEASE: '1'
+      BRIDGE_UPDATE_ENDPOINT: ${{ format('{0}/{1}/releases/latest/download/latest.json', github.server_url, github.repository) }}
+      BRIDGE_UPDATE_PUBLIC_KEY: ${{ secrets.BRIDGE_UPDATE_PUBLIC_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -186,11 +187,13 @@ jobs:
       - run: npm install --global npm@11.19.0
       - run: |
           test "$(uname -m)" = arm64
+          node scripts/check-version.mjs --set "$BRIDGE_RELEASE_VERSION"
           cargo test --locked -p bridge-platform
       - run: bash scripts/macos/build-development.sh
       - name: Verify and stage the Apple Silicon DMG
         run: |
           codesign --verify --deep --strict 'target/release/bundle/macos/Shtabium Bridge.app'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' 'target/release/bundle/macos/Shtabium Bridge.app/Contents/Info.plist')" = "$BRIDGE_RELEASE_VERSION"
           cmp packages/bridge-inject/dist/bridge-inject.js 'target/release/bundle/macos/Shtabium Bridge.app/Contents/Resources/resources/bridge-inject.js'
           set -- target/release/bundle/dmg/*.dmg
           test "$#" -eq 1
@@ -212,15 +215,10 @@ jobs:
           if-no-files-found: error
 
   build-windows:
-    needs: release-tag
-    if: >-
-      ${{ !cancelled() && (
-        (startsWith(github.ref, 'refs/tags/v') && needs.release-tag.result == 'success') ||
-        (!startsWith(github.ref, 'refs/tags/v') &&
-          github.event_name != 'pull_request')
-      ) }}
+    needs: release-version
+    if: needs.release-version.outputs.version != ''
     environment:
-      name: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'ci' }}
+      name: release
       deployment: false
     runs-on: windows-2025
     timeout-minutes: 60
@@ -239,16 +237,20 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
       - run: npm install --global npm@11.19.0
+      - name: Set the version for this release
+        env:
+          BRIDGE_RELEASE_VERSION: ${{ needs.release-version.outputs.version }}
+        run: node scripts/check-version.mjs --set $env:BRIDGE_RELEASE_VERSION
       - name: Build and verify the Windows x64 NSIS installer
         env:
-          BRIDGE_PUBLIC_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '0' }}
-          BRIDGE_UPDATE_ENDPOINT: ${{ startsWith(github.ref, 'refs/tags/v') && format('{0}/{1}/releases/latest/download/latest.json', github.server_url, github.repository) || '' }}
-          BRIDGE_UPDATE_PUBLIC_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.BRIDGE_UPDATE_PUBLIC_KEY || '' }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
-          WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}
-          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD || '' }}
-          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.WINDOWS_SIGNING_TIMESTAMP_URL || '' }}
+          BRIDGE_PUBLIC_RELEASE: '1'
+          BRIDGE_UPDATE_ENDPOINT: ${{ format('{0}/{1}/releases/latest/download/latest.json', github.server_url, github.repository) }}
+          BRIDGE_UPDATE_PUBLIC_KEY: ${{ secrets.BRIDGE_UPDATE_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ secrets.WINDOWS_SIGNING_TIMESTAMP_URL }}
         run: ./scripts/ci/build-windows.ps1
       - name: Verify install, system registration and uninstall
         run: ./scripts/ci/smoke-windows-installer.ps1
@@ -259,20 +261,10 @@ jobs:
           if-no-files-found: error
 
   publish:
-    # The stable tag check is skipped for main. Require the actual release
-    # prerequisites explicitly so that the skip does not propagate here.
-    if: >-
-      ${{ !cancelled() &&
-        (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-        (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) &&
-        needs.vulnerability.result == 'success' &&
-        needs.general.result == 'success' &&
-        needs.npm-tests.result == 'success' &&
-        needs.install-linux.result == 'success' &&
-        needs.build-macos.result == 'success' &&
-        needs.build-windows.result == 'success' }}
+    if: needs.release-version.outputs.version != ''
     needs:
       [
+        release-version,
         vulnerability,
         general,
         npm-tests,
@@ -283,16 +275,26 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    environment:
+      name: release
+      deployment: false
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: bridge-*
           path: release-files
           merge-multiple: true
-      - name: Publish the candidate or signed release
+      - name: Install updater signature verifier
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y minisign
+      - name: Verify signatures and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          BRIDGE_RELEASE_VERSION: ${{ needs.release-version.outputs.version }}
+          BRIDGE_UPDATE_PUBLIC_KEY: ${{ secrets.BRIDGE_UPDATE_PUBLIC_KEY }}
         run: bash scripts/ci/publish-github-release.sh

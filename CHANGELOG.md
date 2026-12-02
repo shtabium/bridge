@@ -1,9 +1,15 @@
 # Changelog
 
-Release notes follow the user-visible changes shipped in each tagged version. The unreleased
-section is edited as work lands and is used to prepare the final release notes.
+Release notes follow the changes shipped in each public version.
 
-## Unreleased
+## 0.1.0
 
-- Continue preparing the Windows and macOS installers, signed updater artifacts and public
-  release workflow.
+**Keep using Codex Desktop after your quota dies.**
+
+This is the first public release of Shtabium Bridge. We built it to make the Codex workflow we use every day a little better, and we’re sharing it so anyone can use it and help shape what comes next.
+
+- Bring your own API keys or connect a local model. You don’t need a Shtabium account to use BYOK. Shtabium API is optional.
+- Switch providers from the Codex composer or sidebar. Keep the current chat where supported, fork it, or start a new one with an editable summary. Bridge never sends a turn for you when you switch.
+- See context and estimated BYOK spend in the composer when usage data is available. Keep using Codex tools, sandbox and approvals.
+
+Windows 11 x64 and macOS Apple Silicon have installers and signed Bridge updates. Updates appear in Bridge notifications for you to install when ready. The Ubuntu x64 package contains the command line helper. Desktop compatibility depends on the installed Codex version, and macOS integration is still being verified.

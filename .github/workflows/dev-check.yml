@@ -64,6 +64,7 @@ jobs:
           cargo fmt --manifest-path apps/bridge-manager/src-tauri/Cargo.toml -- --check
           npm run contracts:check
           npm run version:check
+          node --test scripts/ci/release-version.test.mjs
           npm run locales:check
       - run: npm run typecheck
       - run: npm run lint

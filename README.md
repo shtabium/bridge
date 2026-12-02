@@ -60,7 +60,7 @@ Use one Shtabium account for metered access to multiple models. If you'd rather 
 | macOS Apple Silicon | `Shtabium-Bridge-macos-arm64.dmg`       | Open the DMG and drag Bridge to Applications. Integration with Codex Desktop is still being verified. |
 | Ubuntu x64          | `Shtabium-Bridge-linux-x64.deb`         | Run `sudo apt install ./Shtabium-Bridge-linux-x64.deb`. Includes the CLI and local helper only.       |
 
-Preview builds do not check for updates. Stable Windows and macOS builds are configured to check in the background and show release notes in Bridge notifications. Choose **Install update** when you're ready.
+Windows and macOS releases check for signed updates in the background and show release notes in Bridge notifications. Choose **Install update** when you're ready. If you installed a build from before `0.1.0`, install the current release once to join the update channel.
 
 For a native desktop build, follow the [platform build instructions](docs/implementation/BUILD.md). Launch the installed Bridge, then use its panel in the Codex composer or sidebar.
 

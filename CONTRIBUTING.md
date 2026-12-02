@@ -1,8 +1,6 @@
 # Contributing to Shtabium Bridge
 
-Bridge is prepared on the internal `dev` branch before its final migration to a public GitHub
-repository. The public migration boundary currently covers Bridge only. Landing remains a
-separate preparation scope.
+This repository contains Shtabium Bridge. The landing page and hosted backend are maintained separately.
 
 ## Before starting
 
@@ -13,15 +11,11 @@ source checks, mocked checks and live Desktop acceptance are separate claims.
 
 ## Branches and pull requests
 
-The current internal workflow commits completed work directly on `dev` and keeps `main` for
-release preparation. Do not create a feature branch or rewrite a published branch unless the
-maintainer explicitly changes that policy.
-
-After the GitHub migration, use short-lived branches and pull requests targeting `dev`. Keep
-each pull request focused on one independently reviewable change. The pull request description
-should explain the change, why it is needed, checks that ran, and any Desktop, platform, live
-service, signing or rollout limits. Squash-merge is the default public-history policy for a
-coherent pull request.
+Target `dev` for focused pull requests. Maintainers may commit directly to `dev`.
+Explain what changed, the checks that ran and any platform or live Desktop limits.
+Squash merging is the default for individual pull requests. Promote verified work to
+`main` when it is ready for public distribution; every new successful main push
+can publish a release.
 
 ## Commit messages
 
@@ -57,7 +51,7 @@ Good examples:
 fix(gateway): rebind hosted bearer after helper restart
 feat(updater): show signed release notes in the notification inbox
 build(installer): register the current-user Windows start menu entry
-ci(release): publish semver-tagged signed artifacts
+ci(release): publish signed updates from main
 docs(repo): document the public release boundary
 ```
 
@@ -66,8 +60,8 @@ per commit. Include generated contracts, locale output and lockfiles with the so
 that requires them. Do not commit credentials, prompts, responses, local databases, crash dumps,
 release artifacts or user-specific paths.
 
-`feat` normally maps to a SemVer minor release, `fix` to a patch release, and a breaking change
-to a major release. The release pipeline owns the actual application version and tag.
+Commit types describe intent. The pipeline increments the patch version by default; maintainers
+can deliberately advance the minor or major version.
 
 ## Verification and commit procedure
 
@@ -84,14 +78,15 @@ Documentation-only changes need Markdown/link checks. A native Windows installer
 the relevant native Windows build. A live Desktop, signed update, payment or hosted inference
 claim needs its corresponding real evidence.
 
-## Release commits and tags
+## Releases
 
-Release preparation uses an explicit commit such as:
+Build and verify the relevant Desktop behavior before promoting `dev` to `main`.
+CI assigns the next patch number, signs the updater packages and publishes a release
+with a numeric tag such as `0.1.1`. Do not create the tag manually.
 
-```text
-chore(release): prepare 0.1.0
-```
-
-Create the matching `v0.1.0` tag on `main` after verifying the candidate on the supported
-platforms. The tag starts signing and publication. Release notes should include known
-platform or feature limits.
+Add a version section to [CHANGELOG.md](CHANGELOG.md) for user-facing changes and
+platform limits. Without a matching section, CI summarizes the commits since the
+last release. To start a new minor or major version, set the release version floor
+with `node scripts/check-version.mjs --set 0.2.0` and commit the resulting version files.
+See the [build guide](docs/implementation/BUILD.md#continuous-integration)
+for the checks and signing setup.

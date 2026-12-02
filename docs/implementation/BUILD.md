@@ -195,11 +195,9 @@ Only one agent/process owns a build for the shared Cargo target. Start once, kee
 ## Continuous Integration
 
 The [GitHub Actions workflow](../../.github/workflows/check.yml) runs dependency audits,
-Rust checks and npm tests on source changes in `main` and pull requests targeting
-`main`. The separate [Dev Checks workflow](../../.github/workflows/dev-check.yml) runs
-the same three base checks on every push to `dev`, with an audit report and no release. Use
-**Actions → Bridge CI → Run workflow** to verify a branch on demand. Main builds, manual
-workflows, and version tags produce these packages:
+Rust checks and npm tests on `main` and source pull requests targeting it. Every push to
+`dev` runs the same three base checks through [Dev Checks](../../.github/workflows/dev-check.yml)
+without a release. Build and check candidate behavior locally before promoting work.
 
 | Platform            | Package                               | CI verification                                                                                                 |
 | ------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -207,21 +205,19 @@ workflows, and version tags produce these packages:
 | macOS Apple Silicon | DMG with drag-to-Applications install | Read-only mount, app signature, Applications link and injection asset                                           |
 | Ubuntu x64          | `.deb` for the CLI and local helper   | Install and removal on Ubuntu 24.04, plus helper IPC tests                                                      |
 
-Only a successful source push to `main` publishes an unsigned candidate as a GitHub
-prerelease. It has checksums and the source commit in its build manifest. Install the
-Linux package with `sudo apt install ./Shtabium-Bridge-linux-x64.deb`. The graphical
-manager and Codex Desktop integration are available with the Windows and macOS packages.
+A successful push to `main` builds and publishes the next release. CI starts at
+`0.1.0`, increments the patch number and creates a matching numeric Git tag only
+after checks, builds and updater signature verification pass. Rerunning the same
+published commit does not create another release. Version changes are applied to
+the runner's copy of the manifests and lockfiles. To begin a new minor or major
+version, commit a higher version floor with `node scripts/check-version.mjs --set 0.2.0`.
+Add a matching section to [CHANGELOG.md](../../CHANGELOG.md) for curated notes;
+otherwise the release uses commit summaries. **Actions → Bridge CI → Run workflow**
+can retry release preparation on `main`.
 
-For a stable release:
-
-1. Set up the GitHub `release` environment with deployment restricted to tags matching
-   `v*`. Store the variables below as environment secrets.
-2. Bump the synchronized version and add a matching version section to
-   [CHANGELOG.md](../../CHANGELOG.md). Land both on `main` and verify the candidate
-   from that commit on real Codex Desktop.
-3. Push the matching stable SemVer tag `v<version>` from that commit. The workflow checks
-   that the tag points into `main`, builds the installers and Tauri-signed updater
-   artifacts, and publishes the artifacts and `latest.json` after the platform jobs pass.
+Install the Linux package with `sudo apt install ./Shtabium-Bridge-linux-x64.deb`.
+The graphical manager and Codex Desktop integration are available in the Windows
+and macOS packages. The GitHub `release` environment permits only the `main` branch.
 
 The release environment uses `BRIDGE_UPDATE_PUBLIC_KEY` and
 `TAURI_SIGNING_PRIVATE_KEY`, plus `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` for an encrypted
@@ -250,7 +246,7 @@ Use macOS on Apple Silicon with Xcode Command Line Tools, Node `24.21.0`, npm `1
 bash scripts/macos/build-development.sh
 ```
 
-The script holds the same Cargo-target-scoped `lockf` build lock as `npm run check`, installs the lockfile dependencies, builds the shared UI and injection bundle once, packages the injection asset as a Tauri resource, and builds ad hoc signed `.app` and `.dmg` files under `target/release/bundle/`. It does not stop or restart Codex. Do not run it concurrently with a source check or another Cargo build. The `.app` and `.dmg` are internal artifacts; public distribution requires a Developer ID signature and notarization.
+The script holds the same Cargo-target-scoped `lockf` build lock as `npm run check`, installs the lockfile dependencies, builds the shared UI and injection bundle once, packages the injection asset as a Tauri resource, and builds ad hoc signed `.app` and `.dmg` files under `target/release/bundle/`. It does not stop or restart Codex. Do not run it concurrently with a source check or another Cargo build. These local artifacts are for testing. The public profile below supports optional Developer ID signing and notarization.
 
 For the public profile, set `BRIDGE_PUBLIC_RELEASE=1`, `BRIDGE_UPDATE_ENDPOINT`,
 `BRIDGE_UPDATE_PUBLIC_KEY`, `TAURI_SIGNING_PRIVATE_KEY`, and the Apple signing/notarization

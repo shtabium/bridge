@@ -813,7 +813,7 @@ Unknown build behavior is capability-specific: safe discovery/UI-only diagnostic
 
 Maintain sanitized evidence per build: test IDs, timestamps, thread identity/provenance, route observations, request/charge correlation, outcomes and known limits. Never certify macOS from Windows results or Desktop from CLI tests.
 
-Distribution: Windows signed installer and macOS signed/notarized app/installer for public release, Bridge-owned entrypoints, no official bundle patches. Update metadata/artifacts must be authenticated, hash-checked, and rollback-capable. Do not download and execute unsigned remote adapter code as an emergency fix. Persist data migrations safely and avoid updates/restarts during active work. Code signing identities, release CI and exact packagers are implementation/release gates.
+Distribution: Bridge ships its own Windows installer and macOS app without patching the official bundle. Public updater artifacts require Tauri signatures bound to the released version. OS code signing and Apple notarization are separate and may be unavailable in early releases. Publish checksums and use a higher version to roll back a broken release. Do not download and execute unsigned remote adapter code as an emergency fix. Persist data migrations safely and avoid updates/restarts during active work. Code signing identities, release CI and exact packagers are implementation/release gates.
 
 Public installer must expose uninstall/restore and an understandable first CDP launch/restart. Existing plain Codex launch may run without injection; do not claim all original launch paths are intercepted. Improve attach/entrypoint integration when proven, without making it an MVP blocker.
 
