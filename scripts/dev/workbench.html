@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bridge · Development Studio</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          13px/1.45 "Segoe UI",
+          system-ui,
+          sans-serif;
+        color: #efeeeb;
+        background: #141413;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #c2d9a7;
+        outline-offset: 3px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 264px minmax(0, 1fr);
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .layout.collapsed {
+        grid-template-columns: 64px minmax(0, 1fr);
+      }
+      aside {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: #1b1b19;
+        border-right: 1px solid #30302d;
+      }
+      .brand {
+        height: 64px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        flex: none;
+        background: #c6dbb0;
+        color: #1e2919;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: 650;
+      }
+      .brand-copy {
+        flex: 1;
+        min-width: 0;
+      }
+      .brand strong {
+        font-size: 13px;
+        display: block;
+      }
+      .brand small {
+        font-size: 10px;
+        color: #99998f;
+      }
+      .icon-button {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        border: 1px solid #3a3a34;
+        border-radius: 8px;
+        color: #b3b3a8;
+        font-size: 16px;
+        padding: 0;
+      }
+      .icon-button:hover {
+        background: #30302a;
+        color: #eee;
+      }
+      .sidebar-scroll {
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0 12px 12px;
+        scrollbar-width: thin;
+        scrollbar-color: #41413b transparent;
+      }
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #929288;
+        font-size: 9px;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+      }
+      nav {
+        display: grid;
+        gap: 4px;
+      }
+      nav button {
+        height: 36px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: #aaa99f;
+        padding: 7px 10px;
+        text-align: left;
+        width: 100%;
+      }
+      nav button:hover {
+        background: #252522;
+        color: #eee;
+      }
+      nav button[aria-pressed="true"] {
+        background: #2b3325;
+        border-color: #414e36;
+        color: #e5f0d9;
+      }
+      .nav-icon {
+        font: 17px monospace;
+        width: 20px;
+        flex: none;
+        text-align: center;
+      }
+      nav small {
+        margin-left: auto;
+        font-size: 10px;
+        opacity: 0.5;
+      }
+      #preview-settings-label {
+        cursor: pointer;
+        color: #d6d5cb;
+        padding: 4px 0;
+        font-weight: 550;
+      }
+      #preview-settings-label:focus-visible {
+        outline: 2px solid #c2d9a7;
+        outline-offset: 2px;
+      }
+      #preview-settings-label:not([hidden]) + .controls {
+        margin-block: 8px;
+      }
+      #preview-settings + .actions {
+        margin-top: 8px;
+      }
+      .checkout-scenarios {
+        display: grid;
+        gap: 5px;
+        margin-top: 14px;
+      }
+      .checkout-scenarios[hidden] {
+        display: none;
+      }
+      .checkout-scenarios details {
+        border: 1px solid #30302d;
+        border-radius: 8px;
+      }
+      .checkout-scenarios summary {
+        cursor: pointer;
+        padding: 7px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #d6d5cb;
+      }
+      .checkout-scenarios summary:focus-visible {
+        outline: 2px solid #c2d9a7;
+        outline-offset: 2px;
+      }
+      .checkout-scenarios details div {
+        display: grid;
+        gap: 2px;
+        padding: 0 4px 4px;
+      }
+      .checkout-scenarios button {
+        text-align: left;
+        padding: 6px 8px;
+        min-height: 28px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: #bab9af;
+        font-size: 11px;
+      }
+      .checkout-scenarios button:hover {
+        background: #292924;
+        color: #efeeeb;
+      }
+      .checkout-scenarios button[aria-current="true"] {
+        color: #e5f0d9;
+        background: #2b3325;
+        border-color: #414e36;
+      }
+      .panel {
+        border-top: 1px solid #30302d;
+        margin-top: 15px;
+        padding-top: 14px;
+      }
+      h1 {
+        margin: 0 0 3px;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      #description {
+        font-size: 11px;
+        color: #98988e;
+        margin: 0 0 14px;
+      }
+      .controls {
+        display: grid;
+        gap: 8px;
+      }
+      label {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 8px;
+        align-items: center;
+        font-size: 11px;
+        color: #aaa99f;
+      }
+      select,
+      .tool {
+        min-width: 0;
+        background: #262623;
+        border: 1px solid #41413b;
+        color: #e4e3dc;
+        border-radius: 7px;
+        padding: 5px 8px;
+        height: 30px;
+      }
+      select:disabled {
+        opacity: 0.55;
+      }
+      .tool:hover {
+        background: #32322c;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .actions .tool {
+        font-size: 11px;
+      }
+      a {
+        color: #c3d7ac;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .actions a {
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        border: 1px solid #41413b;
+        border-radius: 7px;
+        min-height: 30px;
+      }
+      #size-note {
+        font-size: 10px;
+        color: #a5a59b;
+        margin: 10px 0 0;
+        overflow-wrap: anywhere;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font:
+          10px ui-monospace,
+          monospace;
+        color: #8d9185;
+        margin-top: 13px;
+      }
+      #caption {
+        font-size: 9px;
+      }
+      .aside-note {
+        font-size: 10px;
+        color: #929288;
+        margin-top: 13px;
+      }
+      .aside-note p {
+        margin: 0 0 5px;
+      }
+      .sidebar-footer {
+        margin-top: auto;
+        padding: 12px 14px;
+        border-top: 1px solid #30302d;
+        flex: none;
+      }
+      .status {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        color: #b8cda4;
+        font-size: 10px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+        flex: none;
+      }
+      .stop-help {
+        font-size: 10px;
+        color: #8f8f84;
+        margin: 7px 0 0;
+      }
+      code {
+        font:
+          10px ui-monospace,
+          monospace;
+        color: #c4c4b9;
+      }
+      main {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .stage-scroll {
+        height: 100%;
+        width: 100%;
+        overflow: auto;
+        padding: 24px;
+        scrollbar-width: thin;
+        scrollbar-color: #48483f #1a1a18;
+        background:
+          radial-gradient(ellipse at 50% 0, #24262170, transparent 65%),
+          radial-gradient(#ffffff09 0.7px, transparent 0.7px);
+        background-size:
+          auto,
+          16px 16px;
+      }
+      .stage {
+        min-width: max-content;
+        min-height: 100%;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+      }
+      .frame-wrap {
+        border-radius: 16px;
+        overflow: hidden;
+        isolation: isolate;
+        line-height: 0;
+      }
+      iframe {
+        display: block;
+        border: 0;
+        background: transparent;
+        border-radius: inherit;
+      }
+      .frame-wrap[data-surface="launcher"] {
+        border-radius: 44px;
+      }
+      .frame-wrap[data-surface="tray"] {
+        border-radius: 24px;
+      }
+      .frame-wrap:is([data-surface="injected"], [data-surface="byok"]) {
+        outline: 1px solid #41413b;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .collapsed .brand-copy,
+      .collapsed .mark,
+      .collapsed .eyebrow,
+      .collapsed .nav-label,
+      .collapsed nav small,
+      .collapsed .panel,
+      .collapsed .stop-help,
+      .collapsed #health {
+        display: none;
+      }
+      .collapsed .brand {
+        padding: 14px 17px;
+      }
+      .collapsed .sidebar-scroll {
+        padding: 0 10px;
+      }
+      .collapsed nav button {
+        padding: 0;
+        justify-content: center;
+        height: 38px;
+      }
+      .collapsed .sidebar-footer {
+        padding: 16px 28px;
+      }
+      @media (max-width: 600px) {
+        .layout {
+          grid-template-columns: 232px minmax(0, 1fr);
+        }
+        .layout.collapsed {
+          grid-template-columns: 56px minmax(0, 1fr);
+        }
+        .collapsed .brand {
+          padding: 14px 13px;
+        }
+        .collapsed .sidebar-scroll {
+          padding-inline: 8px;
+        }
+        .collapsed .sidebar-footer {
+          padding-inline: 24px;
+        }
+        .stage-scroll {
+          padding: 16px;
+        }
+      }
+
+      .select-control {
+        display: block;
+        min-width: 0;
+      }
+      .select-trigger {
+        width: 100%;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 7px;
+        border: 1px solid #41413b;
+        border-radius: 7px;
+        background: #262623;
+        color: #e4e3dc;
+        padding: 5px 8px;
+        text-align: left;
+      }
+      .select-trigger:hover,
+      .select-trigger[aria-expanded="true"] {
+        background: #32322c;
+        border-color: #62634f;
+      }
+      .select-trigger:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .select-value {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .select-trigger svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        flex: none;
+      }
+      .select-menu {
+        position: fixed;
+        z-index: 1000;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 4px;
+        background: #252522;
+        border: 1px solid #4b4c40;
+        border-radius: 10px;
+        box-shadow: 0 12px 36px #0006;
+        scrollbar-width: thin;
+        scrollbar-color: #62634f transparent;
+      }
+      .select-option {
+        padding: 7px 9px;
+        border-radius: 6px;
+        color: #cbcbbf;
+        font-size: 12px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      .select-option[data-active="true"] {
+        background: #3b4032;
+        color: #edf4e4;
+      }
+      .select-option[aria-selected="true"] {
+        color: #c6dfb0;
+        font-weight: 550;
+      }
+      .select-option[aria-disabled="true"] {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside aria-label="Development Studio">
+        <div class="brand">
+          <div class="mark">S</div>
+          <div class="brand-copy">
+            <strong>Shtabium Bridge</strong><small>Development Studio</small>
+          </div>
+          <button
+            id="collapse"
+            class="icon-button"
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+            title="Collapse sidebar"
+          >
+            ‹
+          </button>
+        </div>
+        <div class="sidebar-scroll">
+          <p class="eyebrow">Preview surfaces</p>
+          <nav aria-label="Preview surface">
+            <button
+              data-surface="launcher"
+              aria-label="Launcher"
+              title="Launcher"
+              aria-pressed="true"
+            >
+              <span class="nav-icon" aria-hidden="true">▣</span
+              ><span class="nav-label">Launcher</span><small>01</small>
+            </button>
+            <button
+              data-surface="tray"
+              aria-label="Tray"
+              title="Tray"
+              aria-pressed="false"
+            >
+              <span class="nav-icon" aria-hidden="true">▤</span
+              ><span class="nav-label">Tray</span><small>02</small>
+            </button>
+            <button
+              data-surface="injected"
+              aria-label="Injected UI"
+              title="Injected UI"
+              aria-pressed="false"
+            >
+              <span class="nav-icon" aria-hidden="true">⌘</span
+              ><span class="nav-label">Injected UI</span><small>03</small>
+            </button>
+            <button
+              data-surface="checkout"
+              aria-label="Checkout"
+              title="Checkout"
+              aria-pressed="false"
+            >
+              <span class="nav-icon" aria-hidden="true"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <path d="M3 10h18M7 15h3" /></svg></span
+              ><span class="nav-label">Checkout</span>
+            </button>
+            <button
+              data-surface="byok"
+              aria-label="BYOK"
+              title="BYOK"
+              aria-pressed="false"
+            >
+              <span class="nav-icon" aria-hidden="true"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="20" height="8" x="2" y="2" rx="2" />
+                  <rect width="20" height="8" x="2" y="14" rx="2" />
+                  <path d="M6 6h.01M6 18h.01" /></svg></span
+              ><span class="nav-label">BYOK</span><small>04</small>
+            </button>
+          </nav>
+          <section class="panel">
+            <h1 id="title">Launcher</h1>
+            <p id="description">Account, connection and launch states.</p>
+            <details id="preview-settings" open>
+              <summary id="preview-settings-label" hidden>
+                Preview settings
+              </summary>
+              <div class="controls">
+                <label
+                  >Appearance<select id="theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select></label
+                >
+                <label id="locale-label" hidden
+                  >Language<select id="locale">
+                    <option value="en">English</option>
+                    <option value="ru">Русский</option>
+                    <option value="uk">Українська</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="it">Italiano</option>
+                    <option value="zh-Hans">简体中文</option>
+                  </select></label
+                >
+                <label id="scenario-label"
+                  >Fixture<select id="scenario"></select
+                ></label>
+                <label id="support-scenario-label" hidden
+                  >Support data<select id="support-scenario"></select
+                ></label>
+                <label id="sizing-label" hidden
+                  >Viewport mode<select id="sizing">
+                    <option value="manual">Manual size</option>
+                    <option value="codex">Like in Codex</option>
+                  </select></label
+                >
+                <label>Width<select id="width"></select></label>
+                <label id="height-label" hidden
+                  >Height<select id="height">
+                    <option>700</option>
+                    <option selected>800</option>
+                    <option>1000</option>
+                  </select></label
+                >
+                <button class="tool" id="sync-size" hidden>
+                  Refresh Codex size
+                </button>
+              </div>
+            </details>
+            <div class="actions">
+              <button class="tool" id="reset">Reset preview</button
+              ><a
+                id="standalone"
+                href="/standalone/launcher/"
+                target="_blank"
+                rel="noopener"
+                >Open separately ↗</a
+              >
+            </div>
+            <section
+              id="checkout-scenarios"
+              class="checkout-scenarios"
+              aria-label="Checkout scenarios"
+              hidden
+            ></section>
+            <p id="size-note" hidden role="status"></p>
+            <div class="meta">
+              <span id="caption">LAUNCHER</span><span id="dimensions"></span>
+            </div>
+            <div class="aside-note">
+              <p>Development preview · isolated fixtures.</p>
+              <p>
+                Save source to refresh all previews.<br />Use browser zoom 100%
+                for actual sizing.
+              </p>
+            </div>
+          </section>
+        </div>
+        <div class="sidebar-footer">
+          <div class="status" role="status" title="Live reload status">
+            <span class="dot"></span><span id="health">Connecting…</span>
+          </div>
+          <p class="stop-help">Stop: <code>npm run dev:stop</code></p>
+        </div>
+      </aside>
+      <main aria-label="Preview canvas">
+        <div class="stage-scroll" tabindex="0" aria-label="Scrollable preview">
+          <div class="stage">
+            <div class="frame-wrap" data-surface="launcher">
+              <iframe title="Launcher preview" id="launcher"></iframe>
+            </div>
+            <div class="frame-wrap" data-surface="tray" hidden>
+              <iframe title="Tray preview" id="tray"></iframe>
+            </div>
+            <div class="frame-wrap" data-surface="injected" hidden>
+              <iframe title="Injected UI preview" id="injected"></iframe>
+            </div>
+            <div class="frame-wrap" data-surface="checkout" hidden>
+              <iframe title="Checkout preview" id="checkout"></iframe>
+            </div>
+            <div class="frame-wrap" data-surface="byok" hidden>
+              <iframe title="BYOK preview" id="byok"></iframe>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module">
+      import { enhanceSelects } from "/__sidebar.js";
+      import { subscribePreview } from "/__live.js";
+      const selectMenus = enhanceSelects(document);
+      const isComposer = (name) =>
+        name === "injected" || name === "byok" || name === "checkout";
+      const checkoutGroups = [
+        [
+          "Orders and history",
+          [
+            ["zero", "No active orders", { orders: "zero" }],
+            ["one", "One active order", { orders: "one" }],
+            ["many", "Several active orders", { orders: "many" }],
+            ["history", "Top-up history", { view: "topup-history" }],
+          ],
+        ],
+        [
+          "Quote and payment",
+          [
+            ["quote-expired", "Quote expired", { orderState: "quote-expired" }],
+            [
+              "preparing",
+              "Waiting for payment link",
+              { orderState: "preparing" },
+            ],
+            ["unknown", "Invoice outcome unknown", { orderState: "unknown" }],
+            ["ready", "Ready to pay", { orderState: "ready" }],
+            [
+              "credit-pending",
+              "Payment received · credit pending",
+              { orderState: "credit_pending" },
+            ],
+            ["credited", "Balance credited", { orderState: "credited" }],
+            [
+              "lifecycle",
+              "Automatic payment and credit",
+              { orderState: "lifecycle" },
+            ],
+          ],
+        ],
+        [
+          "Closed orders and support",
+          [
+            ["expired", "Payment deadline passed", { orderState: "expired" }],
+            ["cancelled", "Order cancelled", { orderState: "cancelled" }],
+            ["review", "Payment needs review", { orderState: "needs_review" }],
+          ],
+        ],
+        [
+          "Availability and test mode",
+          [
+            ["offline", "Payment policy unavailable", { policy: "offline" }],
+            [
+              "limit",
+              "Open invoice limit reached",
+              { orderState: "limit", orders: "many" },
+            ],
+            ["disabled", "Top-ups disabled", { policy: "disabled" }],
+            [
+              "list-unavailable",
+              "Order list unavailable",
+              { orderState: "list-unavailable" },
+            ],
+            ["legacy", "Payment amounts only", { policy: "legacy" }],
+            ["beta", "Test payment", { policy: "beta" }],
+          ],
+        ],
+      ];
+      const checkoutFixtures = new Map(
+        checkoutGroups.flatMap(([, items]) =>
+          items.map(([id, , params]) => [id, params]),
+        ),
+      );
+
+      const configs = {
+        launcher: {
+          title: "Launcher",
+          description: "Account, connection and launch states.",
+          widths: [520, 360, 480, 620],
+          scenarios: ["chooser", "ready", "progress", "error", "restart"],
+        },
+        tray: {
+          title: "Tray",
+          description: "Quick actions, visibility feedback and usage states.",
+          widths: [320],
+          scenarios: ["shown", "hidden", "closed", "unknown", "unavailable"],
+        },
+        byok: {
+          title: "BYOK",
+          description:
+            "Provider setup, API key states and models from your configuration.",
+          widths: [1100, 760, 480, 360],
+          scenarios: ["byok", "byok-invalid-key", "byok-connected"],
+        },
+        checkout: {
+          title: "Checkout",
+          description: "Mock orders, payment states and top-up history.",
+          widths: [760, 1100, 480, 360],
+          scenarios: [...checkoutFixtures.keys()],
+        },
+        injected: {
+          title: "Injected UI",
+          description:
+            "Model routing, account and settings in a simulated composer.",
+          widths: [1100, 760, 480, 360],
+          scenarios: [],
+        },
+      };
+      const $ = (id) => document.getElementById(id);
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("bridge-dev-studio") || "{}");
+      } catch {}
+      const requested = new URLSearchParams(location.search);
+      const requestedSurface = requested.get("surface");
+      let active = Object.hasOwn(configs, requestedSurface)
+        ? requestedSurface
+        : Object.hasOwn(configs, saved.active)
+          ? saved.active
+          : "launcher";
+      let collapsed = saved.collapsed === true;
+      function applyCollapse() {
+        document
+          .querySelector(".layout")
+          .classList.toggle("collapsed", collapsed);
+        $("collapse").textContent = collapsed ? "›" : "‹";
+        $("collapse").setAttribute("aria-expanded", String(!collapsed));
+        $("collapse").setAttribute(
+          "aria-label",
+          collapsed ? "Expand sidebar" : "Collapse sidebar",
+        );
+        $("collapse").title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+      }
+      $("collapse").onclick = () => {
+        collapsed = !collapsed;
+        applyCollapse();
+        persist();
+      };
+      applyCollapse();
+      const theme = $("theme");
+      const locale = $("locale");
+      locale.value = [...locale.options].some(
+        (item) => item.value === saved.locale,
+      )
+        ? saved.locale
+        : "en";
+      theme.value = saved.theme === "light" ? "light" : "dark";
+      const state = Object.fromEntries(
+        Object.entries(configs).map(([name, config]) => [
+          name,
+          {
+            width: config.widths.includes(saved[name]?.width)
+              ? saved[name].width
+              : config.widths[0],
+            height: isComposer(name) ? 800 : name === "tray" ? 330 : 700,
+            scenario: config.scenarios.includes(saved[name]?.scenario)
+              ? saved[name].scenario
+              : config.scenarios[0],
+          },
+        ]),
+      );
+      state.launcher.support = [
+        "support-empty",
+        "support-active",
+        "support-multiple",
+        "support-error",
+      ].includes(saved.launcher?.support)
+        ? saved.launcher.support
+        : "support-active";
+      if (
+        active === "launcher" &&
+        [
+          "support-empty",
+          "support-active",
+          "support-multiple",
+          "support-error",
+        ].includes(requested.get("support"))
+      )
+        state.launcher.support = requested.get("support");
+      if (
+        active === "checkout" &&
+        checkoutFixtures.has(requested.get("fixture"))
+      )
+        state.checkout.scenario = requested.get("fixture");
+      const fixtureButtons = new Map();
+      for (const [title, fixtures] of checkoutGroups) {
+        const group = document.createElement("details");
+        group.open = fixtures.some(([id]) => id === state.checkout.scenario);
+        const label = document.createElement("summary");
+        label.textContent = title;
+        const items = document.createElement("div");
+        for (const [id, name] of fixtures) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = name;
+          button.onclick = () => {
+            state.checkout.scenario = id;
+            load("checkout");
+            controls();
+          };
+          fixtureButtons.set(id, button);
+          items.append(button);
+        }
+        group.append(label, items);
+        $("checkout-scenarios").append(group);
+      }
+      let sizing = saved.sizing === "codex" ? "codex" : "manual";
+      $("sizing").value = sizing;
+      async function syncCodex() {
+        if (sizing !== "codex" || $("sync-size").disabled) return;
+        $("sync-size").disabled = true;
+        $("size-note").textContent =
+          "Measuring the official Codex main window…";
+        try {
+          const response = await fetch("/__codex-window");
+          const result = await response.json();
+          if (sizing !== "codex") return;
+          if (!result.available) {
+            $("size-note").textContent =
+              result.reason + " Current preview dimensions are unchanged.";
+            return;
+          }
+          for (const name of ["injected", "byok", "checkout"]) {
+            state[name].width = result.width;
+            state[name].height = result.height;
+            $(name).style.width = result.width + "px";
+            $(name).style.height = result.height + "px";
+          }
+          $("size-note").textContent =
+            result.source +
+            " · " +
+            result.width +
+            " × " +
+            result.height +
+            " logical px · " +
+            result.dpi +
+            " DPI. Refresh after resizing Codex. The composer shell is simulated; app zoom is not measured.";
+          controls();
+        } catch {
+          $("size-note").textContent =
+            "Size measurement failed. Check the dev server and try Refresh size.";
+        } finally {
+          $("sync-size").disabled = false;
+        }
+      }
+      $("sizing").onchange = () => {
+        sizing = $("sizing").value;
+        controls();
+        if (sizing === "codex") void syncCodex();
+      };
+      $("sync-size").onclick = syncCodex;
+      window.addEventListener("focus", () => {
+        if (isComposer(active) && sizing === "codex") void syncCodex();
+      });
+
+      function persist() {
+        try {
+          if (requested.has("surface")) {
+            const locationState = new URL(location.href);
+            locationState.searchParams.set("surface", active);
+            if (active === "checkout")
+              locationState.searchParams.set(
+                "fixture",
+                state.checkout.scenario,
+              );
+            else locationState.searchParams.delete("fixture");
+            if (locationState.href !== location.href)
+              history.replaceState(null, "", locationState);
+          }
+          localStorage.setItem(
+            "bridge-dev-studio",
+            JSON.stringify({
+              active,
+              collapsed,
+              theme: theme.value,
+              locale: locale.value,
+              sizing,
+              ...state,
+            }),
+          );
+        } catch {}
+      }
+      function url(name, standalone = false) {
+        const query = new URLSearchParams({ theme: theme.value });
+        if (name === "launcher") query.set("support", state.launcher.support);
+        if (name === "checkout") {
+          query.set("view", "topup");
+          query.set("lang", locale.value);
+          for (const [key, value] of Object.entries(
+            checkoutFixtures.get(state.checkout.scenario),
+          ))
+            query.set(key, value);
+        } else if (state[name].scenario) {
+          query.set("scenario", state[name].scenario);
+        }
+        const surface = name === "checkout" ? "injected" : name;
+        return (standalone ? "/standalone/" : "/") + surface + "/?" + query;
+      }
+      function load(name) {
+        const frame = $(name);
+        frame.style.width = state[name].width + "px";
+        frame.style.height = state[name].height + "px";
+        frame.style.colorScheme = theme.value;
+        frame.dataset.previewTheme = theme.value;
+        frame.onload = () =>
+          frame.contentWindow?.postMessage(
+            { type: "bridge-preview-active", active: name === active },
+            location.origin,
+          );
+        frame.src = url(name);
+      }
+      function measure() {
+        $("standalone").href =
+          url(active, true) +
+          "&width=" +
+          state[active].width +
+          "&height=" +
+          state[active].height;
+        $("dimensions").textContent =
+          state[active].width + " × " + state[active].height + " px";
+      }
+      let previousSurface;
+      function controls() {
+        const config = configs[active];
+        if (previousSurface !== active) {
+          $("preview-settings-label").hidden = active !== "checkout";
+          $("preview-settings").open = active !== "checkout";
+          previousSurface = active;
+        }
+        if (
+          !$(active).getAttribute("src") ||
+          $(active).dataset.previewTheme !== theme.value
+        )
+          load(active);
+        $("title").textContent = config.title;
+        $("description").textContent = config.description;
+        $("caption").textContent = config.title.toUpperCase();
+        $("width").replaceChildren(
+          ...config.widths.map((value) => new Option(value + " px", value)),
+        );
+        if (!config.widths.includes(state[active].width))
+          $("width").add(
+            new Option(state[active].width + " px", state[active].width),
+          );
+        $("width").value = state[active].width;
+        $("scenario").replaceChildren(
+          ...config.scenarios.map(
+            (value) => new Option(value.replaceAll("-", " "), value),
+          ),
+        );
+        $("scenario").value = state[active].scenario;
+        $("scenario-label").hidden =
+          active === "checkout" || config.scenarios.length === 0;
+        $("support-scenario-label").hidden = active !== "launcher";
+        $("support-scenario").replaceChildren(
+          ...[
+            ["support-empty", "No conversations"],
+            ["support-active", "One active conversation"],
+            ["support-multiple", "Active + resolved conversations"],
+            ["support-error", "Conversation load error"],
+          ].map(([value, label]) => new Option(label, value)),
+        );
+        $("support-scenario").value = state.launcher.support;
+        $("locale-label").hidden = active !== "checkout";
+        $("checkout-scenarios").hidden = active !== "checkout";
+        for (const [id, button] of fixtureButtons)
+          button.setAttribute(
+            "aria-current",
+            String(state.checkout.scenario === id),
+          );
+        $("height-label").hidden = !isComposer(active);
+        if (
+          !Array.from($("height").options).some(
+            (option) =>
+              option.value ===
+              String(state[isComposer(active) ? active : "injected"].height),
+          )
+        )
+          $("height").add(
+            new Option(
+              state[isComposer(active) ? active : "injected"].height,
+              state[isComposer(active) ? active : "injected"].height,
+            ),
+          );
+        $("height").value = String(
+          state[isComposer(active) ? active : "injected"].height,
+        );
+        $("sizing-label").hidden = !isComposer(active);
+        $("sync-size").hidden = !isComposer(active) || sizing !== "codex";
+        $("size-note").hidden = !isComposer(active) || sizing !== "codex";
+        $("width").disabled = isComposer(active) && sizing === "codex";
+        $("height").disabled = sizing === "codex";
+        $("standalone").href =
+          url(active, true) +
+          "&width=" +
+          state[active].width +
+          "&height=" +
+          state[active].height;
+        document
+          .querySelectorAll("nav button")
+          .forEach((button) =>
+            button.setAttribute(
+              "aria-pressed",
+              String(button.dataset.surface === active),
+            ),
+          );
+        document
+          .querySelectorAll(".frame-wrap")
+          .forEach(
+            (frame) => (frame.hidden = frame.dataset.surface !== active),
+          );
+        for (const name of Object.keys(configs))
+          $(name).contentWindow?.postMessage(
+            { type: "bridge-preview-active", active: name === active },
+            location.origin,
+          );
+        measure();
+        persist();
+        selectMenus.refresh();
+      }
+      document.querySelectorAll("nav button").forEach(
+        (button) =>
+          (button.onclick = () => {
+            active = button.dataset.surface;
+            controls();
+            if (isComposer(active) && sizing === "codex") void syncCodex();
+          }),
+      );
+      theme.onchange = () => {
+        load(active);
+        controls();
+      };
+      locale.onchange = () => {
+        load("checkout");
+        controls();
+      };
+      $("scenario").onchange = () => {
+        state[active].scenario = $("scenario").value;
+        load(active);
+        controls();
+      };
+      $("support-scenario").onchange = () => {
+        state.launcher.support = $("support-scenario").value;
+        load("launcher");
+        controls();
+      };
+      $("width").onchange = () => {
+        state[active].width = Number($("width").value);
+        $(active).style.width = state[active].width + "px";
+        measure();
+        persist();
+      };
+      $("height").onchange = () => {
+        state[active].height = Number($("height").value);
+        $(active).style.height = state[active].height + "px";
+        measure();
+      };
+      $("reset").onclick = () => {
+        if (active !== "checkout" && isComposer(active)) {
+          sessionStorage.removeItem("bridge-dev-" + active + "-scenario");
+          state[active].scenario = active === "byok" ? "byok" : "ready";
+        }
+        load(active);
+      };
+      window.addEventListener("message", (event) => {
+        if (
+          event.origin === location.origin &&
+          event.data?.type === "bridge-preview-launcher-signin" &&
+          [$("byok").contentWindow, $("injected").contentWindow].includes(
+            event.source,
+          )
+        ) {
+          active = "launcher";
+          state.launcher.scenario = "chooser";
+          load("launcher");
+          controls();
+          $("launcher").addEventListener(
+            "load",
+            () =>
+              $("launcher").contentWindow.postMessage(
+                { type: "bridge-preview-signin" },
+                location.origin,
+              ),
+            { once: true },
+          );
+          return;
+        }
+        const composerName = ["injected", "byok"].find(
+          (name) => event.source === $(name).contentWindow,
+        );
+        if (
+          event.origin === location.origin &&
+          composerName &&
+          event.data?.type === "bridge-preview-scenarios"
+        ) {
+          if (composerName === "byok" && event.data.catalogSource)
+            configs.byok.description = event.data.catalogSource;
+          configs[composerName].scenarios = event.data.scenarios;
+          state[composerName].scenario = event.data.selected;
+          controls();
+          return;
+        }
+        if (
+          event.origin !== location.origin ||
+          event.data?.type !== "bridge-preview-size"
+        )
+          return;
+        const name = Object.keys(configs).find(
+          (name) => $(name).contentWindow === event.source,
+        );
+        if (!name || isComposer(name) || !Number.isFinite(event.data.height))
+          return;
+        state[name].height = Math.max(
+          name === "tray" ? 180 : 260,
+          Math.min(1600, event.data.height),
+        );
+        $(name).style.height = state[name].height + "px";
+        measure();
+      });
+      load(active);
+      controls();
+      if (sizing === "codex" && isComposer(active)) void syncCodex();
+      let shellRevision;
+      subscribePreview(window, {
+        state(state) {
+          const next = state.instance + ":" + state.workbench;
+          if (shellRevision !== undefined && next !== shellRevision)
+            location.reload();
+          shellRevision = next;
+          $("health").textContent = state.error
+            ? "Build failed · check terminal"
+            : "Live · watching source";
+          document.querySelector(".status").style.color = state.error
+            ? "#efa6a6"
+            : "";
+        },
+        stopped() {
+          $("health").textContent =
+            "Server unavailable · retrying automatically";
+          document.querySelector(".status").style.color = "#929288";
+        },
+        disconnected() {
+          $("health").textContent = "Reconnecting to dev server…";
+        },
+      });
+    </script>
+  </body>
+</html>

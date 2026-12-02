@@ -1,0 +1,52 @@
+{
+  "$schema": "../../packages/bridge-contracts/src/byok-config.schema.json",
+  "version": 1,
+  "profile": "byok",
+  "display": { "currency": "USD", "tokenUnit": 1000000 },
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "baseUrl": "https://api.openai.com/v1",
+      "protocol": "responses",
+      "credentialRef": "byok.openai",
+      "enabled": true,
+      "transport": {
+        "connectTimeoutMs": 15000,
+        "streamIdleTimeoutMs": 60000,
+        "totalTimeoutMs": 1800000,
+        "verifyTls": true,
+      },
+      "models": [
+        {
+          "id": "gpt-6.1-sol",
+          "label": "GPT-6.1 Sol",
+          "kind": "reasoning",
+          "enabled": true,
+          "lifecycle": "active",
+          "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+          "catalogRevision": "review-required",
+          "capabilities": {
+            "streaming": true,
+            "tools": true,
+            "structuredOutputs": true,
+            "vision": true,
+          },
+          "limits": { "contextTokens": 1050000, "maxOutputTokens": 128000 },
+          "reasoning": {
+            "levels": ["low", "medium", "high", "xhigh", "max"],
+            "default": "medium",
+          },
+          "pricing": {
+            "currency": "USD",
+            "inputPer1M": "2.00",
+            "cachedInputPer1M": "0.10",
+            "outputPer1M": "10.00",
+            "effectiveAt": "2026-10-20T00:00:00Z",
+            "source": "official-provider-documentation",
+          },
+        },
+      ],
+    },
+  ],
+}

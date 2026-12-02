@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      <span data-i18n="message.shtabium.quick.actions">Shtabium quick
+      actions</span>
+    </title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        color: #eee;
+        font:
+          13px -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: transparent;
+        color-scheme: dark;
+        user-select: none;
+      }
+      main {
+        background: #292929;
+        border-radius: 24px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+      header svg {
+        width: 16px;
+        height: 18px;
+      }
+      p {
+        margin: 0;
+        font-size: 12px;
+        color: #a5a5a5;
+        line-height: 1.5;
+      }
+      #status {
+        min-height: 36px;
+        margin-bottom: 12px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        margin-bottom: 16px;
+        background: #2e2e2e;
+        border: 1px solid #404040;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .stats div {
+        padding: 12px;
+        min-width: 0;
+        font-size: 20px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .stats div + div {
+        border-left: 1px solid #404040;
+      }
+      .stats small {
+        display: block;
+        color: #a5a5a5;
+        font-size: 11px;
+        margin-bottom: 4px;
+      }
+      button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        padding: 9px 10px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #464646;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:focus {
+        outline: none;
+      }
+      button:focus-visible {
+        background: #414141;
+      }
+      .stats em {
+        display: block;
+        font-size: 10px;
+        color: #a5a5a5;
+        font-weight: 400;
+        font-style: normal;
+        margin-top: 5px;
+      }
+      #visibility {
+        position: relative;
+        background: #343434;
+        padding: 12px;
+        min-height: 46px;
+        border-radius: 16px;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      #visibility:hover,
+      #visibility:focus-visible {
+        background: #414141;
+      }
+      #visibility[data-phase="pending"],
+      #visibility[data-phase="success"] {
+        opacity: 1;
+      }
+      #visibility[data-phase="success"] {
+        background: #303e37;
+      }
+      #visibility .action-label {
+        display: inline-block;
+      }
+      #visibility .action-outgoing {
+        position: absolute;
+        left: 42px;
+        top: 50%;
+        margin-top: -8px;
+        pointer-events: none;
+      }
+      .action-icon svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+      }
+      #visibility .action-icon {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        transition:
+          color 220ms ease,
+          transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      #visibility:not(:disabled):hover .action-icon {
+        transform: scale(1.08);
+      }
+      #visibility[data-phase="pending"] .action-icon svg {
+        animation: tray-spin 950ms linear infinite;
+      }
+      #visibility[data-phase="idle"] .action-icon svg,
+      #visibility[data-phase="error"] .action-icon svg {
+        animation: tray-glyph 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      @keyframes tray-glyph {
+        from {
+          opacity: 0;
+          transform: scale(0.8) rotate(-8deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0);
+        }
+      }
+      .progress-ring {
+        stroke-dasharray: 32 16;
+        opacity: 0.85;
+      }
+      #visibility[data-phase="success"] .action-icon {
+        color: #a0e6bc;
+        animation: tray-settle 340ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .result-ring {
+        opacity: 0.45;
+      }
+      .result-core {
+        fill: currentColor;
+        stroke: none;
+      }
+      @keyframes tray-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes tray-settle {
+        from {
+          transform: scale(0.72);
+          opacity: 0.3;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #visibility,
+        #visibility * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      button[data-action="quit"] {
+        margin-top: auto;
+      }
+      .action-icon {
+        width: 18px;
+        display: grid;
+        place-items: center;
+        color: #a5a5a5;
+      }
+      button small {
+        display: block;
+        font-size: 11px;
+        color: #a5a5a5;
+        margin-top: 2px;
+      }
+      .divider {
+        height: 1px;
+        background: #404040;
+        margin: 16px 0;
+        flex-shrink: 0;
+      }
+      #error {
+        color: #eee;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+      }
+      html[data-theme="light"] body {
+        color: #24221f;
+        color-scheme: light;
+      }
+      html[data-theme="light"] main {
+        background: #f7f6f3;
+      }
+      html[data-theme="light"] .stats {
+        background: #eceae6;
+        border-color: #c9c5be;
+      }
+      html[data-theme="light"] .stats div + div {
+        border-left-color: #c9c5be;
+      }
+      html[data-theme="light"] p,
+      html[data-theme="light"] .stats small,
+      html[data-theme="light"] .stats em,
+      html[data-theme="light"] button small,
+      html[data-theme="light"] .action-icon {
+        color: #64615c;
+      }
+      html[data-theme="light"] #error {
+        color: #b4232f;
+      }
+      html[data-theme="light"] #visibility {
+        background: #eceae6;
+      }
+      html[data-theme="light"] button:hover,
+      html[data-theme="light"] #visibility:hover,
+      html[data-theme="light"] #visibility:focus-visible,
+      html[data-theme="light"] button:focus-visible {
+        background: #dfdcd6;
+      }
+      html[data-theme="light"] #visibility[data-phase="success"] {
+        background: #dcebe1;
+      }
+      html[data-theme="light"] #visibility[data-phase="success"] .action-icon {
+        color: #127642;
+      }
+      html[data-theme="light"] .divider {
+        background: #c9c5be;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition:
+            background 220ms ease,
+            opacity 180ms ease;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      aria-label="Shtabium quick actions"
+      data-i18n-aria-label="message.shtabium.quick.actions"
+    >
+      <header><span id="logo" aria-hidden="true"></span>Shtabium</header>
+      <p
+        id="status"
+        role="status"
+        data-i18n="message.connecting.to.local.bridge"
+      >
+        Connecting to local Bridge…
+      </p>
+      <div class="stats">
+        <div>
+          <small id="balance-label" data-i18n="message.balance">Balance</small
+          ><span id="balance">—</span
+          ><em id="balance-note" data-i18n="message.local.estimate"
+            >Local estimate</em
+          >
+        </div>
+        <div>
+          <small><span data-i18n="message.total.usage">Total usage</span></small
+          ><span id="usage">—</span
+          ><em id="usage-note" data-i18n="message.all.time.tokens"
+            >All-time tokens</em
+          >
+        </div>
+      </div>
+      <button id="visibility" data-action="show" disabled>
+        <span class="action-icon" aria-hidden="true"></span
+        ><span
+          class="action-label"
+          aria-live="polite"
+          aria-atomic="true"
+          data-i18n="message.show.shtabium.in.codex"
+          >Show Shtabium in Codex</span
+        >
+      </button>
+      <div class="divider"></div>
+      <button data-action="quit">
+        <span class="action-icon" aria-hidden="true"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          >
+            <path d="M12 3v9m-5-7a8 8 0 1 0 10 0" /></svg></span
+        ><span
+          ><span data-i18n="message.quit.bridge">Quit Bridge</span
+          ><small
+            ><span data-i18n="message.keep.codex.open"
+              >Keep Codex open</span
+            ></small
+          ></span
+        >
+      </button>
+      <p id="error" role="alert" hidden></p>
+    </main>
+    <script type="module" src="./tray.js"></script>
+  </body>
+</html>

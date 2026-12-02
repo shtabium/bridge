@@ -1,0 +1,1530 @@
+{
+  "revision": "2026-11-19",
+  "qualification": "Official parameter descriptions and inspected NewAPI adapters; upstream/live route compatibility requires acceptance. Sampling controls with reasoning-dependent availability, service-tier pricing, native cache operations and tool-policy overrides are not exposed by this descriptor contract.",
+  "models": {
+    "gpt-6.2-astra": {
+      "sourceReference": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": null
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gpt-6.2-sol": {
+      "sourceReference": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gpt-6-astra": {
+      "sourceReference": "https://developers.openai.com/api/docs/guides/latest-model",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-6.1-sol": {
+      "sourceReference": "https://developers.openai.com/api/docs/guides/latest-model",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-6-sol": {
+      "sourceReference": "https://developers.openai.com/api/docs/models",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-6-luna": {
+      "sourceReference": "https://developers.openai.com/api/docs/models",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-6.1-terra": {
+      "sourceReference": "https://developers.openai.com/api/docs/models",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-5.6-sol": {
+      "sourceReference": "https://developers.openai.com/api/docs/models",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-5.6-terra": {
+      "sourceReference": "https://developers.openai.com/api/docs/models",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-5.6-luna": {
+      "sourceReference": "https://developers.openai.com/api/docs/models",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "reasoning_mode",
+          "displayName": "Reasoning mode",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.mode"
+          },
+          "values": ["standard", "pro"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "standard"
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gpt-5.5": {
+      "sourceReference": "https://developers.openai.com/api/docs/models/gpt-5.5",
+      "contextLimit": "1050000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        },
+        {
+          "id": "text_verbosity",
+          "displayName": "Verbosity",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "text.verbosity"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "claude-fable-5": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-fable-5-2": {
+      "sourceReference": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "contextLimit": "1000000",
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "claude-fable-5-1": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "claude-opus-4-7": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-opus-4-8": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-opus-5": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-sonnet-5": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-sonnet-5-5": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "claude-opus-4-6": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-sonnet-4-6": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "claude-opus-5-5": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": "128000",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "128000",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "claude-haiku-5-5": {
+      "sourceReference": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        }
+      ]
+    },
+    "gemini-2.5-flash": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-2.5-flash-lite": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "none"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3-pro-preview": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.1-pro-preview": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3-flash-preview": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["minimal", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.1-flash-lite": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["minimal", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "minimal"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.5-flash-lite": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["minimal", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "minimal"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.5-flash": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["minimal", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.6-flash": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["minimal", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.7-flash": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["minimal", "low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-3.8-flash": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-4-carbon": {
+      "sourceReference": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "contextLimit": "1048576",
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "sourceReference": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+      "contextLimit": "1048576",
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "gemini-4-argon": {
+      "sourceReference": "https://ai.google.dev/gemini-api/docs/thinking",
+      "contextLimit": null,
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "medium"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "deepseek-v4-pro": {
+      "sourceReference": "https://api-docs.deepseek.com/api/create-response/",
+      "contextLimit": null,
+      "outputLimit": "393216",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "high", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "393216",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "deepseek-v4-flash": {
+      "sourceReference": "https://api-docs.deepseek.com/api/create-response/",
+      "contextLimit": null,
+      "outputLimit": "393216",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "high", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "393216",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "deepseek-v4.1-flash": {
+      "sourceReference": "https://api-docs.deepseek.com/api/create-response/",
+      "contextLimit": null,
+      "outputLimit": "393216",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "high", "max"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "393216",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "grok-4.5": {
+      "sourceReference": "https://docs.x.ai/developers/model-capabilities/text/reasoning",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "grok-4.6": {
+      "sourceReference": "https://docs.x.ai/developers/model-capabilities/text/reasoning",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        }
+      ]
+    },
+    "grok-4.7": {
+      "sourceReference": "https://docs.x.ai/developers/model-capabilities/text/reasoning",
+      "contextLimit": null,
+      "outputLimit": "16384",
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["low", "medium", "high", "xhigh"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "high"
+        },
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "16384",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    },
+    "grok-4.3": {
+      "sourceReference": "https://docs.x.ai/developers/model-capabilities/text/best-practices",
+      "contextLimit": null,
+      "outputLimit": null,
+      "parameters": [
+        {
+          "id": "reasoning_effort",
+          "displayName": "Thinking",
+          "kind": "enum",
+          "wirePaths": {
+            "openai-response": "reasoning.effort"
+          },
+          "values": ["none", "low", "medium", "high", "xhigh"],
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "defaultValue": "low"
+        }
+      ]
+    },
+    "kimi-k3.1-pro": {
+      "sourceReference": "https://platform.kimi.com/docs/pricing/chat",
+      "contextLimit": "1048576",
+      "outputLimit": "65536",
+      "parameters": [
+        {
+          "id": "max_output_tokens",
+          "displayName": "Output token limit",
+          "kind": "integer",
+          "wirePaths": {
+            "openai-response": "max_output_tokens"
+          },
+          "values": [],
+          "minimum": "1",
+          "maximum": "65536",
+          "step": "1",
+          "defaultValue": null
+        }
+      ]
+    }
+  }
+}

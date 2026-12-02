@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Shtabium Bridge",
+  "version": "0.1.0",
+  "identifier": "com.shtabium.bridge.manager",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Shtabium Bridge",
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "visible": false,
+        "focus": true,
+        "resizable": false,
+        "width": 520,
+        "height": 700,
+        "minWidth": 360,
+        "minHeight": 260
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'",
+      "capabilities": []
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [],
+      "requireSignedVersion": true
+    }
+  },
+  "bundle": {
+    "active": false,
+    "publisher": "Shtabium",
+    "homepage": "https://shtabium.com",
+    "shortDescription": "Shtabium Bridge for Codex Desktop",
+    "longDescription": "Shtabium Bridge connects the Shtabium manager with the official Codex Desktop while preserving native Codex access.",
+    "category": "Productivity",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

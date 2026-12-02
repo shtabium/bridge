@@ -1,0 +1,345 @@
+{
+  "gpt-6.1-sol": {
+    "levels": ["low", "medium", "high", "xhigh", "max"],
+    "default": "medium",
+    "parameters": [
+      {
+        "key": "reasoning.mode",
+        "label": "Reasoning mode",
+        "description": "Standard is recommended for most tasks. Pro uses more model work for difficult problems and increases latency and token usage.",
+        "group": "Reasoning",
+        "kind": "choice",
+        "choices": ["standard", "pro"],
+        "default": "standard",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "text.verbosity",
+        "label": "Answer detail",
+        "description": "Controls the detail of visible answers, independently of thinking level. Instructions can still request a specific length.",
+        "group": "Output",
+        "kind": "choice",
+        "choices": ["low", "medium", "high"],
+        "default": "medium",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "max_output_tokens",
+        "label": "Generation limit",
+        "description": "Maximum tokens for one response, including hidden reasoning and visible output. A low limit may stop reasoning before an answer appears.",
+        "group": "Output",
+        "kind": "integer",
+        "default": "",
+        "min": "16",
+        "max": "128000",
+        "step": "1",
+        "choices": []
+      },
+      {
+        "key": "reasoning.summary",
+        "label": "Reasoning summary",
+        "description": "Requests a readable summary of reasoning when supported by the provider. This is separate from a conversation handoff summary.",
+        "group": "Reasoning",
+        "kind": "choice",
+        "choices": ["auto", "concise", "detailed"],
+        "default": "",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "reasoning.context",
+        "label": "Reasoning memory",
+        "description": "Controls reuse of available opaque reasoning from earlier turns. Auto uses the model default; previous-turn memory requires compatible history.",
+        "group": "Reasoning",
+        "kind": "choice",
+        "choices": ["auto", "current_turn", "all_turns"],
+        "default": "auto",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "input_image.detail",
+        "label": "Image detail",
+        "description": "Sets detail on input images: Auto uses the model default; Low is for coarse understanding, High for fine detail, Original for dense text, screenshots and precise spatial work. Token usage depends on the model and image. Leave unset to preserve Codex image settings.",
+        "group": "Images",
+        "kind": "choice",
+        "choices": ["auto", "low", "high", "original"],
+        "default": "",
+        "min": null,
+        "max": null,
+        "step": null
+      }
+    ],
+    "limits": {
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "request_body_bytes": 512000000,
+      "max_images": 1500,
+      "max_inline_image_bytes": null,
+      "max_file_bytes": 50000000,
+      "max_total_file_bytes": 50000000,
+      "file_inputs": true
+    }
+  },
+  "gpt-6-astra": {
+    "levels": ["low", "medium", "high", "xhigh", "max"],
+    "default": "medium",
+    "parameters": [
+      {
+        "key": "reasoning.mode",
+        "label": "Reasoning mode",
+        "description": "Standard is recommended for most tasks. Pro uses more model work for difficult problems and increases latency and token usage.",
+        "group": "Reasoning",
+        "kind": "choice",
+        "choices": ["standard", "pro"],
+        "default": "standard",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "text.verbosity",
+        "label": "Answer detail",
+        "description": "Controls the detail of visible answers, independently of thinking level. Instructions can still request a specific length.",
+        "group": "Output",
+        "kind": "choice",
+        "choices": ["low", "medium", "high"],
+        "default": "medium",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "max_output_tokens",
+        "label": "Generation limit",
+        "description": "Maximum tokens for one response, including hidden reasoning and visible output. A low limit may stop reasoning before an answer appears.",
+        "group": "Output",
+        "kind": "integer",
+        "default": "",
+        "min": "16",
+        "max": "128000",
+        "step": "1",
+        "choices": []
+      },
+      {
+        "key": "reasoning.summary",
+        "label": "Reasoning summary",
+        "description": "Requests a readable summary of reasoning when supported by the provider. This is separate from a conversation handoff summary.",
+        "group": "Reasoning",
+        "kind": "choice",
+        "choices": ["auto", "concise", "detailed"],
+        "default": "",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "reasoning.context",
+        "label": "Reasoning memory",
+        "description": "Controls reuse of available opaque reasoning from earlier turns. Auto uses the model default; previous-turn memory requires compatible history.",
+        "group": "Reasoning",
+        "kind": "choice",
+        "choices": ["auto", "current_turn"],
+        "default": "auto",
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "input_image.detail",
+        "label": "Image detail",
+        "description": "Sets detail on input images: Auto uses the model default; Low is for coarse understanding, High for fine detail, Original for dense text, screenshots and precise spatial work. Token usage depends on the model and image. Leave unset to preserve Codex image settings.",
+        "group": "Images",
+        "kind": "choice",
+        "choices": ["auto", "low", "high", "original"],
+        "default": "",
+        "min": null,
+        "max": null,
+        "step": null
+      }
+    ],
+    "limits": {
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "request_body_bytes": 512000000,
+      "max_images": 1500,
+      "max_inline_image_bytes": null,
+      "max_file_bytes": 50000000,
+      "max_total_file_bytes": 50000000,
+      "file_inputs": true
+    }
+  },
+  "deepseek-flash": {
+    "levels": ["none", "low", "high", "max"],
+    "default": "high",
+    "parameters": [
+      {
+        "key": "max_output_tokens",
+        "label": "Generation limit",
+        "description": "Maximum generated tokens, including reasoning and visible output. The model supports up to 393,216 tokens. Leave empty to preserve the engine setting.",
+        "group": "Output",
+        "kind": "integer",
+        "default": "",
+        "choices": [],
+        "min": "1",
+        "max": "393216",
+        "step": "1"
+      },
+      {
+        "key": "temperature",
+        "label": "Temperature",
+        "description": "Controls randomness from 0 to 2. Only applies when thinking is Off; DeepSeek ignores it in thinking mode.",
+        "group": "Sampling",
+        "kind": "number",
+        "default": "1",
+        "choices": [],
+        "min": "0",
+        "max": "2",
+        "step": "0.05",
+        "enabled_when": {
+          "reasoning.effort": ["none"]
+        }
+      },
+      {
+        "key": "top_p",
+        "label": "Nucleus sampling",
+        "description": "Only applies while thinking is enabled. Effective range 0.95\u20131.0; without thinking DeepSeek fixes this at 1.0.",
+        "group": "Sampling",
+        "kind": "number",
+        "default": "1",
+        "choices": [],
+        "min": "0.95",
+        "max": "1",
+        "step": "0.01",
+        "enabled_when": {
+          "reasoning.effort": ["low", "high", "max"]
+        }
+      },
+      {
+        "key": "top_logprobs",
+        "label": "Token probabilities",
+        "description": "Number of most likely tokens returned at each output position, from 0 to 20. Adds response metadata.",
+        "group": "Output",
+        "kind": "integer",
+        "default": "0",
+        "choices": [],
+        "min": "0",
+        "max": "20",
+        "step": "1"
+      },
+      {
+        "key": "text.format.type",
+        "label": "Output format",
+        "description": "Plain text, JSON object, or a JSON Schema. For JSON object mode, explicitly request JSON in your message. A schema requires both its name and definition.",
+        "group": "Output",
+        "kind": "choice",
+        "default": "",
+        "choices": ["text", "json_object", "json_schema"],
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "text.format.name",
+        "label": "Schema name",
+        "description": "A name for your structured output schema. Use letters, numbers, underscores or hyphens.",
+        "group": "Structured output",
+        "kind": "identifier",
+        "default": "",
+        "choices": [],
+        "min": null,
+        "max": null,
+        "step": null,
+        "max_length": 128,
+        "enabled_when": {
+          "text.format.type": ["json_schema"]
+        }
+      },
+      {
+        "key": "text.format.schema",
+        "label": "JSON Schema",
+        "description": "The JSON Schema object that the output must follow. Your draft is validated as a JSON object before saving.",
+        "group": "Structured output",
+        "kind": "json",
+        "default": "",
+        "choices": [],
+        "min": null,
+        "max": null,
+        "step": null,
+        "max_length": 32768,
+        "enabled_when": {
+          "text.format.type": ["json_schema"]
+        }
+      },
+      {
+        "key": "tool_choice",
+        "label": "Tool selection",
+        "description": "Auto lets the model choose. None disables tool calls. Required demands a tool call. Named function chooses one of the engine-provided functions; permissions and approvals still apply.",
+        "group": "Tools",
+        "kind": "choice",
+        "default": "",
+        "choices": ["auto", "none", "required", "function"],
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "tool_choice.name",
+        "label": "Function name",
+        "description": "Exact name of an existing function tool supplied by Codex. This does not add tools or change permissions.",
+        "group": "Tools",
+        "kind": "identifier",
+        "default": "",
+        "choices": [],
+        "min": null,
+        "max": null,
+        "step": null,
+        "max_length": 128,
+        "enabled_when": {
+          "tool_choice": ["function"]
+        }
+      },
+      {
+        "key": "input_image.detail",
+        "label": "Image detail",
+        "description": "Overrides detail on inline or URL image parts. Low resizes to 512\u00d7512; Auto, High and Original currently preserve the original image. File-ID images ignore detail.",
+        "group": "Images",
+        "kind": "choice",
+        "default": "",
+        "choices": ["auto", "low", "high", "original"],
+        "min": null,
+        "max": null,
+        "step": null
+      },
+      {
+        "key": "user",
+        "label": "API user identifier",
+        "description": "Optional non-personal identifier for provider cache and scheduling isolation. Letters, numbers, hyphens and underscores only; up to 512 characters.",
+        "group": "Advanced",
+        "kind": "identifier",
+        "default": "",
+        "choices": [],
+        "min": null,
+        "max": null,
+        "step": null,
+        "max_length": 512
+      }
+    ],
+    "limits": {
+      "context_tokens": 1048576,
+      "max_output_tokens": 393216,
+      "request_body_bytes": 50331648,
+      "max_images": 600,
+      "max_inline_image_bytes": 33554432,
+      "max_file_bytes": null,
+      "max_total_file_bytes": null,
+      "file_inputs": false
+    }
+  }
+}

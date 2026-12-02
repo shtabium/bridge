@@ -1,0 +1,180 @@
+{
+  "model": "gemini-4-argon",
+  "stream": true,
+  "input": [
+    {
+      "type": "message",
+      "id": "msg_03147aad-5549-5151-bc75-d054b6c3243b",
+      "role": "developer",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Diagnostic text"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "id": "msg_01a1b58d-c374-7c63-a537-8cdd74f09ee4",
+      "role": "developer",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Diagnostic text"
+        },
+        {
+          "type": "input_text",
+          "text": "Diagnostic text"
+        },
+        {
+          "type": "input_text",
+          "text": "Diagnostic text"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "id": "msg_01a1b58d-c374-7c63-a537-8ce02c742900",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Diagnostic text"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "id": "msg_01a1b58d-c379-7122-9a3f-60a14872477d",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Diagnostic text"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "type": "custom",
+      "name": "exec",
+      "description": "Diagnostic text",
+      "format": {
+        "type": "grammar",
+        "syntax": "lark",
+        "definition": "\nstart: pragma_source | plain_source\npragma_source: PRAGMA_LINE NEWLINE SOURCE\nplain_source: SOURCE\n\nPRAGMA_LINE: /[ \\t]*\\/\\/ @exec:[^\\r\\n]*/\nNEWLINE: /\\r?\\n/\nSOURCE: /[\\s\\S]+/\n"
+      }
+    },
+    {
+      "type": "function",
+      "name": "wait",
+      "description": "Diagnostic text",
+      "strict": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cell_id": {
+            "type": "string",
+            "description": "Diagnostic text"
+          },
+          "max_tokens": {
+            "type": "number",
+            "description": "Diagnostic text"
+          },
+          "terminate": {
+            "type": "boolean",
+            "description": "Diagnostic text"
+          },
+          "yield_time_ms": {
+            "type": "number",
+            "description": "Diagnostic text"
+          }
+        },
+        "required": [
+          "cell_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "function",
+      "name": "request_user_input",
+      "description": "Diagnostic text",
+      "strict": false,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "description": "Diagnostic text",
+            "items": {
+              "type": "object",
+              "properties": {
+                "header": {
+                  "type": "string",
+                  "description": "Diagnostic text"
+                },
+                "id": {
+                  "type": "string",
+                  "description": "Diagnostic text"
+                },
+                "options": {
+                  "type": "array",
+                  "description": "Diagnostic text",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "description": {
+                        "type": "string",
+                        "description": "Diagnostic text"
+                      },
+                      "label": {
+                        "type": "string",
+                        "description": "Diagnostic text"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "question": {
+                  "type": "string",
+                  "description": "Diagnostic text"
+                }
+              },
+              "required": [
+                "id",
+                "header",
+                "question",
+                "options"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "type": "web_search",
+      "external_web_access": true
+    }
+  ],
+  "tool_choice": "auto",
+  "parallel_tool_calls": true,
+  "reasoning": {
+    "effort": "medium",
+    "summary": "detailed"
+  },
+  "store": false,
+  "include": [
+    "reasoning.encrypted_content"
+  ]
+}

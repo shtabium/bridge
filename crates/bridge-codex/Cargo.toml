@@ -1,0 +1,25 @@
+[package]
+name = "bridge-codex"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+bridge-core = { path = "../bridge-core" }
+bridge-platform = { path = "../bridge-platform" }
+serde.workspace = true
+serde_json.workspace = true
+tungstenite = { version = "=0.28.0", default-features = false, features = ["handshake"] }
+url = "=2.5.9"
+bridge-storage = { path = "../bridge-storage" }
+toml_edit = "=0.23.7"
+sha2 = "=0.10.9"
+fs2 = "=0.4.3"
+ring = "=0.17.14"
+
+[dev-dependencies]
+tempfile = "=3.23.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_System_Threading", "Win32_Foundation"] }
