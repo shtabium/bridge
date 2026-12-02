@@ -4,6 +4,9 @@
     "active": true,
     "createUpdaterArtifacts": true,
     "targets": ["app", "dmg"],
-    "resources": ["resources/bridge-inject.js"]
+    "resources": ["resources/bridge-inject.js"],
+    "macOS": {
+      "signingIdentity": "-"
+    }
   }
 }

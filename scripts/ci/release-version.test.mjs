@@ -48,3 +48,43 @@ test("a rewrite or disagreement about a released tag refuses to publish", () => 
     tags: [tag("0.1.0", older)],
   }), /disagree/);
 });
+
+test("stamping a Windows checkout updates local lock entries and preserves CRLF", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdir, mkdtemp, readFile, readdir, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { dirname, join } = await import("node:path");
+  const root = new URL("../../", import.meta.url);
+  const scratch = await mkdtemp(join(tmpdir(), "bridge-version-"));
+  const packages = ["bridge-contracts", "bridge-i18n", "bridge-inject", "bridge-ui"];
+  const manager = "apps/bridge-manager/src-tauri";
+  try {
+    const crates = await readdir(new URL("crates/", root));
+    for (const path of [
+      "scripts/check-version.mjs", "package.json", "package-lock.json", "Cargo.toml", "Cargo.lock",
+      "apps/bridge-helper/Cargo.toml", "apps/bridge-manager/package.json", `${manager}/Cargo.toml`,
+      `${manager}/Cargo.lock`, `${manager}/tauri.conf.json`,
+      ...crates.map((name) => `crates/${name}/Cargo.toml`),
+      ...packages.map((name) => `packages/${name}/package.json`),
+    ]) {
+      const dest = join(scratch, path);
+      const text = await readFile(new URL(path, root), "utf8");
+      await mkdir(dirname(dest), { recursive: true });
+      await writeFile(dest, text.replace(/\r?\n/g, "\r\n"));
+    }
+    const baseline = JSON.parse(await readFile(join(scratch, "package.json"), "utf8")).version;
+    const [major, minor, patch] = baseline.split(".");
+    const version = `${major}.${minor}.${BigInt(patch) + 1n}`;
+    for (const args of [["--set", version], []]) {
+      const output = execFileSync(process.execPath, ["scripts/check-version.mjs", ...args],
+        { cwd: scratch, encoding: "utf8" });
+      assert.ok(output.includes(version));
+    }
+    const lock = await readFile(join(scratch, manager, "Cargo.lock"), "utf8");
+    assert.match(lock, /name = "byteorder-lite"\r\nversion = "0\.1\.0"\r\n/);
+    assert.ok(lock.includes(`name = "bridge-manager"\r\nversion = "${version}"\r\n`));
+    assert.doesNotMatch(lock, /(?<!\r)\n/);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+});

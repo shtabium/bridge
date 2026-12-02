@@ -5,8 +5,10 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 const write = (path, value) => writeFile(new URL(path, root), value);
 const update = async (path, transform) => {
   const source = await read(path);
-  const next = transform(source);
-  if (source !== next) await write(path, next);
+  const normalized = source.replaceAll("\r\n", "\n");
+  const next = transform(normalized);
+  if (normalized !== next)
+    await write(path, source === normalized ? next : next.replaceAll("\n", "\r\n"));
 };
 
 const packages = [
