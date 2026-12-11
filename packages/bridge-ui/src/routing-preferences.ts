@@ -1,9 +1,10 @@
-/** Presentation choices only. Never used to admit an inference request. */
+/** Saved route preferences, validated by the helper before a request is admitted. */
 export type RoutingPreferences = {
   provider: string | null;
   model: string | null;
   route: string | null;
   unit: number;
+  defaultRoute?: "native" | "development";
   /** Legacy field accepted so older saved routing preferences remain usable. */
   fallback?: boolean;
 };
@@ -23,6 +24,9 @@ export function readRoutingPreferences(
       !id(value.model) ||
       !id(value.route) ||
       ![1000, 1000000].includes(value.unit) ||
+      ("defaultRoute" in value &&
+        value.defaultRoute !== "native" &&
+        value.defaultRoute !== "development") ||
       ("fallback" in value && typeof value.fallback !== "boolean")
     )
       return null;

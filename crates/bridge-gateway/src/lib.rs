@@ -245,6 +245,17 @@ impl GatewayState {
     pub fn in_flight(&self) -> usize {
         self.limits.concurrency - self.semaphore.available_permits()
     }
+    pub fn thread_has_requests(&self, context: &Context) -> bool {
+        let scopes = self.scopes.lock().unwrap();
+        scopes
+            .paused
+            .iter()
+            .any(|paused| same_thread(paused, context))
+            || scopes
+                .active
+                .values()
+                .any(|(active, _)| same_thread(active, context))
+    }
     pub fn interrupt_thread(&self, context: &Context) -> Result<ThreadPause, ErrorCode> {
         self.hold_thread(context, true)
     }
