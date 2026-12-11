@@ -468,7 +468,18 @@
       !!creation.thread && threadAt(path) === creation.thread);
   const completedHandoff = (path, receipt = completed) => receipt &&
     threadAt(path) !== receipt.thread && onCreationRoute(path, receipt);
-  const wantsExternal = () => {try {const value=localStorage.getItem('shtabium.bridge.default-route');return value==='development'||value?.endsWith('_development');} catch {return false;}};
+  const wantsExternal = () => {
+    try {
+      const key = document.documentElement.dataset.shtabiumRoutingScope;
+      try {
+        const raw = key?.startsWith('shtabium.routing.v1:') && localStorage.getItem(key);
+        const scoped = raw && raw.length <= 8192 ? JSON.parse(raw)?.defaultRoute : null;
+        if (scoped === 'native' || scoped === 'development') return scoped === 'development';
+      } catch { /* Older or invalid scoped preferences fall back to the legacy key. */ }
+      const value = localStorage.getItem('shtabium.bridge.default-route');
+      return value === 'development' || value?.endsWith('_development');
+    } catch { return false; }
+  };
   const externalFor = (value, fiber) => {
     const path = value?.pathname, id = value?.clientThreadId;
     if ((armed?.state.composerId === id || completedComposer(id)) &&
@@ -483,10 +494,13 @@
     return !!thread &&
       knownProviders.get(thread)?.startsWith('shtabium_bridge_thread_') === true;
   };
+  const draftWantsExternal = (value, fiber) => freshLocal(value, fiber) &&
+    value.clientThreadId !== nativeComposer && wantsExternal();
+  const externalForQuota = (value, fiber) => externalFor(value, fiber) || draftWantsExternal(value, fiber);
   const composerUsesExternal = () => {
     const path = globalScope().get(shared.routeAtom)?.pathname;
     const {f, scope: {value}} = composer();
-    return value.pathname === path && localScopeValue(value) && externalFor(value, f);
+    return value.pathname === path && localScopeValue(value) && externalForQuota(value, f);
   };
   // Codex's send-reasons atom (used by both Send and Enter) may already be
   // subscribed to the original atom. Preserve its identity and attach the
@@ -574,7 +588,7 @@
           const scopedValue = local?.value;
           const value = typeof scopedValue?.pathname === 'string' ? scopedValue : composer().scope.value;
           const path = globalScope().get(shared.routeAtom)?.pathname;
-          if (value.pathname === path && (value.hostId == null || value.hostId === 'local') && externalFor(value)) return false;
+          if (value.pathname === path && (value.hostId == null || value.hostId === 'local') && externalForQuota(value)) return false;
         } catch { /* Transitions and unknown scopes retain native quota. */ }
         return get(nativeAtom);
       }};
@@ -634,7 +648,7 @@
       if (atomGraphs || primary.quotaAtom.resolve !== adaptedResolve) return;
       const {f, scope} = composer(), value = scope.value;
       if (value.pathname !== globalScope().get(shared.routeAtom)?.pathname ||
-          value.hostId != null && value.hostId !== 'local' || !externalFor(value)) return;
+          value.hostId != null && value.hostId !== 'local' || !externalForQuota(value, f)) return;
       // A model change/remount can leave a stale subscriber even when native
       // quota is currently allowed. Recompute all scoped readers; the original
       // submit path still owns every other blocker.
@@ -887,7 +901,43 @@
   const wrappedServices = new Map();
   const wrappedRpcs = new WeakMap();
   const rpcFacades = new WeakSet();
-  function routedStart(original, receiver, host, params, options = {}, remote = false) {
+  const waitingSends = new Map();
+  function waitForFreshRoute(composerId, submit) {
+    const existing = waitingSends.get(composerId);
+    if (existing) return existing.promise;
+    let timer;
+    const pending = {};
+    pending.promise = new Promise((resolve, reject) => {
+      pending.reject = reject;
+      pending.ready = () => {
+        if (waitingSends.get(composerId) !== pending || pending.dispatching) return;
+        const path = globalScope().get(shared.routeAtom)?.pathname;
+        if (draftAt(path)?.clientThreadId !== composerId && !isComposerPath(path, composerId)) {
+          reject(Error('The draft is no longer selected; no message was sent.'));
+          return;
+        }
+        // Keep this attempt registered while native creation settles so another
+        // click on the original composer joins the same first submission.
+        pending.dispatching = true;
+        clearTimeout(timer);
+        Promise.resolve().then(submit).then(resolve, reject);
+      };
+      timer = setTimeout(() => reject(Error('Shtabium could not prepare this chat; no message was sent.')), 12000);
+    }).finally(() => {
+      clearTimeout(timer);
+      if (waitingSends.get(composerId) === pending) waitingSends.delete(composerId);
+    });
+    waitingSends.set(composerId,pending);
+    window.postMessage({type:'shtabium-prepare-first-send',composerId},location.origin);
+    return pending.promise;
+  }
+  function freshRouteFailed(event) {
+    if (event.source !== window || event.data?.type !== 'shtabium-first-send-unavailable' || typeof event.data?.composerId !== 'string') return;
+    const pending = waitingSends.get(event.data.composerId);
+    if (pending && !pending.dispatching) pending.reject(Error(String(event.data.reason || 'Shtabium route is unavailable')));
+  }
+  window.addEventListener('message',freshRouteFailed);
+  function routedStart(original, receiver, host, params, options = {}, remote = false, preparedSend = false) {
     const selected = armed;
     const start = (request, callbacks, beforeDispatch) => {
       const execute = confirm => {
@@ -906,6 +956,8 @@
     };
     if (host !== 'local') return Reflect.apply(original, receiver, [params, options]);
     const clientId = options.clientThreadId;
+    const pending = !preparedSend && waitingSends.get(clientId);
+    if (pending) return pending.promise;
     if (!selected || clientId !== selected.state.composerId) {
       let path, visibleDraft;
       try {
@@ -916,19 +968,24 @@
         path ??= owner.get(shared.routeAtom)?.pathname;
       }
       const draftId = clientId || visibleDraft || provisionalComposer(path);
-      const isCurrentDraft = visibleDraft === draftId || isComposerPath(path, draftId);
+      const isCurrentDraft = !!draftId && (visibleDraft === draftId || isComposerPath(path, draftId));
       const preparingDraft = !!draftId &&
         [...prepared.values()].some(value => value.state.composerId === draftId);
-      const needsExternal = isCurrentDraft && draftId &&
-        (selected?.state.composerId === draftId || draftId !== nativeComposer && wantsExternal());
-      // An unidentified interactive send cannot borrow the focused draft's
-      // provider. Stop it before native creation if that editor expects Shtabium.
       const interactive = params.input?.length || params.attachments?.length ||
         params.commentAttachments?.length || params.clientUserMessageId;
-      if ((preparingDraft || needsExternal) && (clientId || interactive)) {
+      // startConversation creates a local chat even if the router still points
+      // at the preceding screen. Protect user input before trusting a route.
+      const defaultExternal = wantsExternal() && draftId !== nativeComposer &&
+        (interactive || isCurrentDraft);
+      if ((preparingDraft || defaultExternal) && (clientId || interactive)) {
         if (!clientId) throw Error('Codex did not identify this draft; no message was sent through ChatGPT.');
+        // An explicitly prepared route can still be building. The configured
+        // default starts preparation here even if the panel has not refreshed.
+        if (defaultExternal && !preparedSend)
+          return waitForFreshRoute(clientId, () => routedStart(original,receiver,host,params,options,remote,true));
         throw Error('Shtabium is still preparing this new chat; no message was sent. Wait for Shtabium mode before sending.');
       }
+      if (preparedSend) throw Error('The prepared route no longer belongs to this draft; no message was sent.');
       return start(params, options);
     }
     if (selected.started) {
@@ -976,6 +1033,7 @@
     selected.submitPromise = submission;
     return submission;
   }
+  const switchRpcCalls = new WeakMap();
   function wrapRpc(rpc) {
     if (wrappedRpcs.has(rpc)) return wrappedRpcs.get(rpc);
     // RpcPromise properties are immutable dynamic stubs. A separate facade
@@ -985,7 +1043,7 @@
       if (key === 'startConversation') return (params,options) => routedStart(method,rpc,'local',params,options,true);
       if (key === 'sendRequest') return (name,params,options) => {
         const switching = [...switchAttempts.values()].find(e=>e.holdsThread && e.params.threadId === params?.threadId);
-        if (name === 'thread/resume' && switching && !switching.hydrating && !params?.modelProvider)
+        if (name === 'thread/resume' && switching && !params?.modelProvider)
           return Promise.reject(Error('Provider switch owns this chat resume; no request was sent'));
         return providerAdmission
           ? providerAdmission.protocol(name,params,options,(next,admitted)=>Reflect.apply(method,rpc,[name,admitted,next]))
@@ -1002,7 +1060,8 @@
           // Native React eagerly opens a selected chat after it observes
           // needs_resume. That reconnect can subscribe before our provider
           // override, making the engine intentionally ignore the override.
-          if (switching && key === 'resumeConversation' && !switching.hydrating)
+          const switchOperation = first && typeof first === 'object' && switchRpcCalls.get(first);
+          if (switching && key === 'resumeConversation' && !switchOperation)
             return Promise.resolve({status:'not-ready',reason:'canceled'});
           if (switching && !key.startsWith('resume'))
             return Promise.reject(Error('Provider switch is still being checked; no coding turn was sent'));
@@ -1026,7 +1085,7 @@
               return Reflect.apply(method,rpc,[first,{...options,readResumeInputs},...args.slice(2)]);
             }
             return Reflect.apply(method,rpc,args);
-          });
+          },switchOperation);
         };
       }
       if (key === 'dup') return (...args) => wrapRpc(Reflect.apply(method,rpc,args));
@@ -1154,6 +1213,9 @@
   });
   const disposeRuntime = () => { alive = false; clearTimeout(timer); clearTimeout(identityTimer); observer.disconnect(); unwatch(); prepared.clear(); armAttempts.clear();
       metadataRouting?.dispose();
+      window.removeEventListener('message',freshRouteFailed);
+      for (const wait of waitingSends.values()) wait.reject(Error('Bridge detached before sending.'));
+      for (const entry of switchAttempts.values()) void entry.releaseSend?.();
       providerAdmission?.dispose();
       document.removeEventListener('pointerdown',recoverQuotaOnInput,true);
       document.removeEventListener('keydown',recoverQuotaOnInput,true);
@@ -1423,6 +1485,17 @@
     switchAdmissionBlocked() {
       return providerAdmission?.hasUnconfirmedRequest?.() === true;
     },
+    async switchReady(thread) {
+      if (!providerAdmission || await providerAdmission.switchBlocked(thread)) return false;
+      const rpc = shared.rpcGetter(globalScope(), 'local');
+      const [native, local] = await Promise.all([
+        rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false}),
+        rpc.getConversation(thread)
+      ]);
+      return native?.thread?.id === thread &&
+        ['idle','notLoaded'].includes(native.thread.status?.type) &&
+        (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
+    },
     async switchThread(operation, params) {
       const attempts = switchAttempts;
       const prior = attempts.get(operation);
@@ -1438,10 +1511,20 @@
         attempts.set(operation, {identity, state:'refused', phase:'settled', capacityReached:true});
         return this.switchThreadStatus(operation);
       }
-      const entry = prior ?? {identity, params, state:'pending', phase:'stopping'};
+      const entry = prior ?? {identity, params, state:'pending', phase:'checking_idle'};
       entry.reconcileVersion = 7;
       attempts.set(operation, entry);
       const rpc = shared.rpcGetter(globalScope(), 'local');
+      const switchResume = (method, request, provider, model) => {
+        if (rpcFacades.has(rpc)) {
+          switchRpcCalls.set(request,operation);
+          return rpc[method](request);
+        }
+        // Older renderers send via the prototype queue instead of the remote
+        // manager facade. Grant the same permission to its one exact resume.
+        return providerAdmission.runDirectSwitchResume(params.threadId,operation,provider,model,
+          () => rpc[method](request));
+      };
       // Only observations have a deadline. An interrupted mutation may still
       // complete; its original receipt remains the authority.
       const observe = async read => {
@@ -1494,9 +1577,10 @@
         entry.hydrating = true;
         providerAdmission?.rememberThread(params.threadId,effective.modelProvider,effective.cwd);
         try {
-          const result = await rpc.resumeConversation({conversationId:params.threadId,
+          const request = {conversationId:params.threadId,
             intent:'open',preserveServerConfiguration:true,
-            workspaceRoots:effective.runtimeWorkspaceRoots ?? [effective.cwd]});
+            workspaceRoots:effective.runtimeWorkspaceRoots ?? [effective.cwd]};
+          const result = await switchResume('resumeConversation',request,effective.modelProvider,null);
           entry.hydratedSettings = result?.status === 'ready' ? effective : null;
           return result;
         }
@@ -1548,7 +1632,13 @@
         for (const kind of ['submit','keydown','click']) document.removeEventListener(kind,blockSend,true);
       };
       entry.holdsThread = true;
-      entry.releaseSend = () => { entry.holdsThread = false; releaseSend(); };
+      entry.releaseSend = async () => {
+        const releaseReservation = entry.releaseReservation;
+        entry.releaseReservation = null;
+        await releaseReservation?.();
+        entry.holdsThread = false;
+        releaseSend();
+      };
       const digestHistory = async turns => {
         const bytes = new TextEncoder().encode(stable(turns));
         return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -1601,13 +1691,13 @@
             !policyEqual({...effective,sandbox:original},entry.baseline) ||
             !Array.isArray(beforeRoots) || !Array.isArray(afterRoots) ||
             !afterRoots.every(root=>beforeRoots.includes(root)) ||
-            beforeRoots.length <= afterRoots.length || entry.permissionsRestoreStarted || !selected())
+            beforeRoots.length <= afterRoots.length || entry.permissionsRestoreStarted)
           return effective;
         entry.permissionsRestoreStarted = true;
         await rpc.updateThreadPermissions(params.threadId,{sandboxPolicy:original});
         return settings(await readSettings());
       };
-      const finish = (effective, accepted) => {
+      const finish = async (effective, accepted) => {
         entry.effective = effective;
         entry.state = accepted ? 'committed' : 'refused';
         entry.reason = accepted ? null : entry.rejectionReason ?? 'This chat could not change provider in place.';
@@ -1615,7 +1705,7 @@
         if (!accepted) {
           publishProvider(params.threadId,effective.modelProvider);
           syncRoute();
-          entry.releaseSend();
+          await entry.releaseSend();
         }
       };
       const settle = async result => {
@@ -1634,17 +1724,12 @@
         if (!policyEqual(confirmed,entry.baseline) || confirmed.modelProvider !== effective.modelProvider || confirmed.model !== effective.model)
           throw Error('Thread settings changed during hydration: '+['cwd','approvalPolicy','sandbox','approvalsReviewer','activePermissionProfile','thread','modelProvider','model'].filter(key=>stable(confirmed[key]) !== stable({...entry.baseline,modelProvider:effective.modelProvider,model:effective.model}[key])).join(', '));
         if (await historyHash(result) !== entry.historyHash) throw Error('Hydrated history is incomplete');
-        finish(confirmed, accepted);
+        await finish(confirmed, accepted);
       };
       entry.reconcile = async () => {
         if (!['uncertain', 'blocked_permissions'].includes(entry.state) || entry.reconciling) return;
         entry.reconciling = true;
         try {
-          // An unsubmitted override only needs to restore Bridge's own detach
-          // on the original ID with its server configuration.
-          if (!selected() && !((entry.selectionChanged || entry.notSent || entry.readTimedOut) && !entry.providerAttempted &&
-              entry.state !== 'blocked_permissions'))
-            throw Error('Return to the original chat to finish checking its switch.');
           if (entry.resumeRejected || !entry.providerAttempted) {
             const blocked = entry.state === 'blocked_permissions';
             const local = await readConversation();
@@ -1665,7 +1750,7 @@
               return;
             }
             if (await historyHash(null) !== entry.historyHash) throw Error('Original history is incomplete');
-            finish(current, false);
+            await finish(current, false);
             return;
           }
           // Raw resumeThread acknowledges the engine but does not hydrate
@@ -1686,19 +1771,15 @@
         let detached = false;
         try {
           requireSelected();
-          requireSwitchAdmission();
-          this.requestStopForFork(params.threadId, operation);
-          const deadline = Date.now()+2500;
-          while (true) {
+          entry.releaseReservation = await providerAdmission.reserveSwitch(params.threadId, operation, async () => {
+            requireSelected();
             const native = await readThread();
             const local = await readConversation();
-            const idle = native?.thread?.id === params.threadId && native.thread.status?.type === 'idle' &&
-              (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
-            if (idle) break;
             requireSelected();
-            if (Date.now() >= deadline) throw Error('This chat is still running or waiting for a decision.');
-            await new Promise(resolve=>setTimeout(resolve,80));
-          }
+            return native?.thread?.id === params.threadId &&
+              ['idle','notLoaded'].includes(native.thread.status?.type) &&
+              (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
+          });
           entry.phase = 'baseline';
           const before = await readSettings();
           entry.baseline = settings(before);
@@ -1742,7 +1823,7 @@
           entry.phase = 'resuming';
           entry.providerAttempted = true;
           let after;
-          try { after = await rpc.resumeThread(params); }
+          try { after = await switchResume('resumeThread',params,params.modelProvider,params.model); }
           catch (error) {
             // Admission can refuse locally after the preflight. A proven
             // unsubmitted request only needs to restore the earlier subscription.
@@ -1761,10 +1842,11 @@
           entry.resumeSettings = settings(after);
           await settle(after);
         } catch (error) {
+          if (error?.admissionBlocked) entry.admissionBlocked = true;
           if (error?.readTimedOut && !entry.providerAttempted) entry.readTimedOut = true;
           entry.state = detached ? 'uncertain' : 'refused';
           entry.reason = detached ? 'The switch is being checked. No continuation has been created.' : String(error?.message ?? error);
-          if (!detached) entry.releaseSend();
+          if (!detached) await entry.releaseSend();
           else if (entry.resumeRejected || !entry.providerAttempted) await entry.reconcile();
         } finally { entry.task = null; }
       })();
@@ -1786,10 +1868,10 @@
         readTimedOut:entry.state === 'refused' && entry.readTimedOut === true,
         capacityReached:entry.capacityReached === true};
     },
-    finishSwitch(operation) {
+    async finishSwitch(operation) {
       const entry = switchAttempts.get(operation);
       if (entry?.state !== 'committed') throw Error('Switch is not confirmed');
-      entry.releaseSend?.();
+      await entry.releaseSend?.();
       if (completed?.thread === entry.effective.thread.id) completed = null;
       publishProvider(entry.effective.thread.id,entry.effective.modelProvider);syncRoute();
       return true;
@@ -1902,6 +1984,7 @@
       // focused configuration may wait for a different in-flight request.
       syncProviderFocus();
         armAttempts.set(id, {state:'committed', composer_id:value.state.composerId, provider_id:provider, model});
+      waitingSends.get(value.state.composerId)?.ready();
       return {composer_id:value.state.composerId, creation:'deferred-until-submit'};
       } catch (error) {
         // A settled validation exception is distinct from an outstanding CDP

@@ -11,6 +11,13 @@ Shtabium Bridge extends the **official Codex Desktop** with integrated Shtabium 
 
 Current user instructions take precedence. This file gives working rules; `ARCHITECTURE.md` governs local Bridge engineering. The independent API Core project governs hosted account/payment policy; do not recreate that backend here. Historical notes and operational evidence stay in the maintainer archive, not in the public Bridge checkout.
 
+## Public repository confidentiality
+
+- Treat branches, commits, pull requests, issues, fixtures, CI logs, screenshots and artifacts here as public. Review the complete outgoing diff and public descriptions before pushing.
+- Never publish private provider names or aliases, upstream account, channel or endpoint identifiers, internal hostnames or URLs, customer or employee data, credentials, tokens, cookies, keys, or operational captures. Use synthetic provider names and reserved example domains in fixtures and examples.
+- Keep environment files and local credentials outside Git. Only tracked templates with placeholders may be published. Never print real values when inspecting local configuration.
+- Preserve the public repository's history. Apply reviewed changes as new commits and keep internal history, remotes, and artifacts out of this checkout.
+
 ## Git branch and commit policy
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md) for Conventional Commit titles, commit

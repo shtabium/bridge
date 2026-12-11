@@ -36,10 +36,23 @@ function fixture(shared,focused){
   }
  }
  RequestClient.prototype.__rawRequest=RequestClient.prototype.enqueueRequest;
- const client=new RequestClient();const context=vm.createContext({globalThis:null,window,document:{hasFocus:()=>focused.value,visibilityState:'visible',addEventListener(){},removeEventListener(){}},navigator:{locks:{request:(_name,fn)=>{const p=shared.tail.then(fn);shared.tail=p.catch(()=>{});return p}}},localStorage,location:{origin:'app://-'},crypto:{randomUUID},setTimeout:(fn,delay)=>setTimeout(fn,(delay===5000&&shared.fastConfigTimeout)||(delay===30000&&shared.fastSelectionTimeout)?10:delay),clearTimeout,console,__shtabiumEngineScope:['fixture',1,1]});context.globalThis=context;
+ const locks={
+  request(name,fn){
+   const queue=shared.lockQueues.get(name)??Promise.resolve();
+   const request=queue.then(async()=>{
+    shared.heldLocks.add(name);
+    try{return await fn();}finally{shared.heldLocks.delete(name);}
+   });
+   shared.lockQueues.set(name,request.catch(()=>{}));
+   if(!name.includes(':switch:'))shared.tail=shared.lockQueues.get(name);
+   return request;
+  },
+  async query(){return {held:[...shared.heldLocks].map(name=>({name}))};}
+ };
+ const client=new RequestClient();const context=vm.createContext({globalThis:null,window,document:{hasFocus:()=>focused.value,visibilityState:'visible',addEventListener(){},removeEventListener(){}},navigator:{locks},localStorage,location:{origin:'app://-'},crypto:{randomUUID},setTimeout:(fn,delay)=>setTimeout(fn,(delay===5000&&shared.fastConfigTimeout)||(delay===30000&&shared.fastSelectionTimeout)?10:delay),clearTimeout,console,__shtabiumEngineScope:['fixture',1,1]});context.globalThis=context;
  vm.runInContext(source,context);const state=context.__shtabiumInstallProviderAdmission(client,async()=>focused.chat);return {client,state,lifecycle,remote:(method,params,options)=>RequestClient.prototype.__rawRequest.call(client,method,params,options)};
 }
-function shared(){return {selected:'openai',revision:0,reads:0,writes:[],calls:[],storage:new Map(),tail:Promise.resolve(),threads:{a:'provider_a',b:'provider_b',native:'openai'}}}
+function shared(){return {selected:'openai',revision:0,reads:0,writes:[],calls:[],storage:new Map(),lockQueues:new Map(),heldLocks:new Set(),tail:Promise.resolve(),threads:{a:'provider_a',b:'provider_b',native:'openai'}}}
 test('saved Bridge resumes restore tool deferral on qualified engines without changing Native or switch inputs',async()=>{
  const s=shared(), bridge='shtabium_bridge_thread_'+ 'a'.repeat(64);
  s.threads.a=bridge;s.engineVersion='0.171.0-alpha.13.2';
@@ -237,4 +250,33 @@ test('a native receipt can arrive before the delayed ambiguous result',async()=>
 test('an identified active chat sends and steers without additional metadata/config RPCs',async()=>{
  const s=shared(),a=fixture(s,{value:true,chat:{threadId:'a',provider:'provider_a',cwd:'C:/workspace'}});
  try{await a.state.syncFocus();const reads=s.reads;await a.client.enqueueRequest('turn/start',{threadId:'a'});await a.client.enqueueRequest('turn/steer',{threadId:'a'});assert.equal(s.reads,reads);assert.deepEqual(s.writes,['provider_a']);}finally{a.state.dispose()}
+});
+
+test('a provider switch reserves only its chat across windows and permits its own resume',async()=>{
+ const s=shared(),a=fixture(s,{value:false}),b=fixture(s,{value:false});
+ let release;
+ try{
+  await assert.rejects(a.state.reserveSwitch('a','busy',async()=>false),/Chat is busy/);
+  release=await a.state.reserveSwitch('a','switch-a',async()=>true);
+  await assert.rejects(b.client.enqueueRequest('turn/start',{threadId:'a'}),/Chat is busy/);
+  await assert.rejects(b.client.enqueueRequest('thread/resume',{threadId:'a'}),/Chat is busy/);
+  await b.client.enqueueRequest('turn/start',{threadId:'b'});
+  await a.state.operation('thread/resume',{threadId:'a',modelProvider:'provider_b'},
+   (_confirm,params)=>a.remote('thread/resume',params), 'switch-a');
+  await a.state.runDirectSwitchResume('a','switch-a','provider_b','picked',()=>
+   a.client.enqueueRequest('thread/resume',{threadId:'a',modelProvider:'provider_b',model:'picked'}));
+  await release();
+  await b.client.enqueueRequest('turn/start',{threadId:'a'});
+ }finally{release?.();a.state.dispose();b.state.dispose();}
+});
+
+test('a send admitted first can make the queued switch busy',async()=>{
+ const s=shared(),a=fixture(s,{value:false}),b=fixture(s,{value:false});
+ try {
+  let active=false;
+  const sending=b.state.operation('turn/start',{threadId:'a'},async()=>{active=true;return {accepted:true};});
+  const switching=a.state.reserveSwitch('a','after-send',async()=>!active);
+  await sending;
+  await assert.rejects(switching,/Chat is busy/);
+ }finally{a.state.dispose();b.state.dispose();}
 });

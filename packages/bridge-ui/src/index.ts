@@ -193,8 +193,13 @@ export function mountBridgeUI(
   const routePreferenceKey = "shtabium.bridge.default-route";
   const storedRoutePreference = (): "native" | "development" | null => {
     try {
-      const value =
-        document.defaultView?.localStorage.getItem(routePreferenceKey);
+      const storage = document.defaultView?.localStorage;
+      const scoped = readRoutingPreferences(
+        storage,
+        routingPreferenceScope,
+      )?.defaultRoute;
+      if (scoped) return scoped;
+      const value = storage?.getItem(routePreferenceKey);
       if (value === "native" || value === "development") return value;
       // Older internal builds used a provider-specific development suffix.
       // Treat any legacy development preference as the neutral route and save
@@ -206,7 +211,21 @@ export function mountBridgeUI(
   };
   const saveRoutePreference = (route: "native" | "development") => {
     try {
-      document.defaultView?.localStorage.setItem(routePreferenceKey, route);
+      const storage = document.defaultView?.localStorage;
+      storage?.setItem(routePreferenceKey, route);
+      const saved = readRoutingPreferences(storage, routingPreferenceScope);
+      if (routingPreferenceScope)
+        storage?.setItem(
+          routingPreferenceScope,
+          JSON.stringify({
+            provider: null,
+            model: null,
+            route: null,
+            unit: 1000000,
+            ...saved,
+            defaultRoute: route,
+          }),
+        );
     } catch {
       // Continue with per-chat state when renderer storage is unavailable.
     }
@@ -673,6 +692,7 @@ export function mountBridgeUI(
     const scope = routingScope(value);
     if (scope === routingPreferenceScope) return false;
     routingPreferenceScope = scope;
+    document.documentElement.dataset.shtabiumRoutingScope = scope;
     unit = 1000000;
     hostedProviderId = hostedModelId = hostedRouteId = null;
     byokProviderId = byokModelId = shtabiumProviderId = null;
@@ -719,6 +739,7 @@ export function mountBridgeUI(
       model: byok ? (byok.model?.id ?? null) : hosted ? hosted.model.id : model,
       route: byok ? null : hosted ? hosted.route.id : channel,
       unit,
+      defaultRoute: storedRoutePreference() ?? undefined,
     };
     // A transient catalog outage must not overwrite the last hosted selection.
     if (hostedMode() && !hosted) return;
@@ -4125,7 +4146,7 @@ export function mountBridgeUI(
           result.error?.code === "OPERATION_NOT_ACCEPTED") &&
         routeSnapshot &&
         sameContext(routeSnapshot.context, captured) &&
-        await preparedStillVisible(result, navigation)
+        (await preparedStillVisible(result, navigation))
       ) {
         // A terminal rejection can follow a recreated fresh composer. Its
         // identity must be checked again before sending a new operation.
@@ -4298,9 +4319,11 @@ export function mountBridgeUI(
       (waitsForEarlierRequest(result) ||
         (error &&
           (error.retryable || replacementComposers.has(result)) &&
-          ["CONTEXT_CHANGED", "REVISION_CONFLICT", "OPERATION_NOT_ACCEPTED"].includes(
-            error.code,
-          )))
+          [
+            "CONTEXT_CHANGED",
+            "REVISION_CONFLICT",
+            "OPERATION_NOT_ACCEPTED",
+          ].includes(error.code)))
     );
   };
 
@@ -4312,6 +4335,7 @@ export function mountBridgeUI(
     replacementComposer?: string,
   ) {
     const captured = structuredClone(context);
+    const source = snapshot?.visible.thread_id;
     const epoch = lifecycleEpoch;
     let result: Awaited<ReturnType<typeof attempt>> = recheckSelection;
     for (const delay of [0, 80, 160, 320, 640, 1000]) {
@@ -4339,6 +4363,7 @@ export function mountBridgeUI(
             (snapshot && current.revision < snapshot.revision)
           )
             continue;
+          if (source && current.visible.thread_id !== source) return null;
           snapshot = current;
           if (
             replacementComposer &&
@@ -4355,6 +4380,14 @@ export function mountBridgeUI(
       if (pending) pendingSwitch = { operation: pending, target, composer };
       // Only a definite refusal before switching permits a new attempt.
       // A lost reply keeps its original operation under reconciliation.
+      if (
+        source &&
+        result !== recheckSelection &&
+        waitsForEarlierRequest(result)
+      ) {
+        navigationPending = true;
+        return result;
+      }
       if (result !== recheckSelection && !retryableSwitchRejection(result))
         return result;
       replacementComposer =
@@ -4381,7 +4414,8 @@ export function mountBridgeUI(
     refreshFirst = false,
     replacementComposer?: string,
   ) {
-    if ((!snapshot && !refreshFirst) || busy || pending || routeTransition) return;
+    if ((!snapshot && !refreshFirst) || busy || pending || routeTransition)
+      return;
     routeTransition = true;
     const target = structuredClone(targetOverride ?? destination());
     const attempt = async () => {
@@ -4822,7 +4856,10 @@ export function mountBridgeUI(
     });
     if (pending || !result) return;
     if (switchTarget) pendingSwitch = null;
-    const resumeSwitch = async (target: Destination, outcome: OperationResult) => {
+    const resumeSwitch = async (
+      target: Destination,
+      outcome: OperationResult,
+    ) => {
       const replacement = replacementComposers.get(outcome);
       if (target.route === "native")
         await returnToNative(true, manual?.composer, replacement);
@@ -4887,7 +4924,11 @@ export function mountBridgeUI(
           });
           if (pending && switchTarget)
             pendingSwitch = { operation: pending, target: switchTarget };
-          if (switchTarget && committed && retryableSwitchRejection(committed)) {
+          if (
+            switchTarget &&
+            committed &&
+            retryableSwitchRejection(committed)
+          ) {
             routeTransition = false;
             await resumeSwitch(switchTarget, committed);
           } else if (switchTarget && committed?.error && !pending && opened) {
@@ -10057,24 +10098,14 @@ export function mountBridgeUI(
               ),
           ),
         );
-      if (Object.values(snapshot.boundary).some(Boolean))
-        section.append(
-          withText(
-            el("p", () =>
-              t(
-                "message.switching.stops.the.current.response.completed.work.is.kept",
-              ),
-            ),
-            () =>
-              t(
-                "message.switching.stops.the.current.response.completed.work.is.kept",
-              ),
-          ),
-        );
       const controls = el("div");
       controls.className = "route-actions";
       const nativeSelected = !externalMode();
       const routeAvailable = client.nativeRouteAvailable !== false;
+      const chatBusy =
+        !!snapshot.visible.thread_id &&
+        (snapshot.visible.switch_ready === false ||
+          Object.values(snapshot.boundary).some(Boolean));
       const routeButtonLabel = () =>
         !composerAvailable
           ? t("message.composer.unavailable")
@@ -10084,11 +10115,13 @@ export function mountBridgeUI(
               : t("message.checking.switch")
             : busy
               ? t("message.switching")
-              : nativeSelected
-                ? byokEnabled()
-                  ? t("message.switch.to.byok")
-                  : t("message.switch.to.shtabium")
-                : t("message.switch.to.codex");
+              : chatBusy
+                ? t("message.chat.busy")
+                : nativeSelected
+                  ? byokEnabled()
+                    ? t("message.switch.to.byok")
+                    : t("message.switch.to.shtabium")
+                  : t("message.switch.to.codex");
       const routeButton = withText(
         button(
           routeButtonLabel,
@@ -10103,7 +10136,11 @@ export function mountBridgeUI(
             }
             void returnToNative();
           },
-          busy || !!pending || !routeAvailable || !composerAvailable,
+          busy ||
+            !!pending ||
+            chatBusy ||
+            !routeAvailable ||
+            !composerAvailable,
         ),
         routeButtonLabel,
       );
@@ -10114,6 +10151,17 @@ export function mountBridgeUI(
         : "route-switch route-switch-to-codex";
       bindAttribute(routeButton, "aria-label", routeButtonLabel);
       controls.append(routeButton);
+      if (chatBusy && !pending && routeAvailable) {
+        const help = el("span", "?");
+        help.className = "route-busy-help";
+        help.setAttribute("aria-label", t("message.chat.busy"));
+        tooltip(
+          help,
+          () => t("message.stop.current.turn.before.switching"),
+          true,
+        );
+        controls.append(help);
+      }
       const routing = el("div");
       routing.className = "routing-grid";
       const catalog = snapshot.catalog;
@@ -11682,6 +11730,7 @@ export function mountBridgeUI(
           previous &&
           previous.visible.thread_id === value.visible.thread_id &&
           previous.visible.composer_id === value.visible.composer_id &&
+          previous.visible.switch_ready === value.visible.switch_ready &&
           JSON.stringify(previous.selected) ===
             JSON.stringify(value.selected) &&
           previous.account === value.account &&
@@ -11742,6 +11791,7 @@ export function mountBridgeUI(
     attempt.waiting = false;
     if (result?.state === "failed" && error) {
       attempt.failure = error;
+      reportFreshRouteFailure(attempt.composer, error.message);
       updateComposerStatus();
     }
   }
@@ -11775,7 +11825,30 @@ export function mountBridgeUI(
     )
       return;
     const target = destination();
-    if (!target.model && !target.model_ref) return;
+    const saved = readRoutingPreferences(
+      document.defaultView?.localStorage,
+      routingPreferenceScope,
+    );
+    const matchingModel =
+      !saved?.model ||
+      (target.model_ref?.model_id ?? target.model) === saved.model;
+    const matchingRoute =
+      !hostedMode() ||
+      !saved?.route ||
+      target.hosted_selection?.routeId === saved.route;
+    const matchingLocalProvider =
+      target.route !== "byok" ||
+      !saved?.provider ||
+      target.provider_id === saved.provider;
+    if (
+      (!target.model && !target.model_ref) ||
+      !matchingModel ||
+      !matchingRoute ||
+      !matchingLocalProvider
+    ) {
+      reportFreshRouteFailure(attempt.composer, t("errors.upstream"));
+      return;
+    }
     attempt.attempts++;
     attempt.waiting = true;
     attempt.failure = undefined;
@@ -11783,6 +11856,47 @@ export function mountBridgeUI(
       finishAutomaticRoute(attempt, result),
     );
   }
+  function reportFreshRouteFailure(composerId: string, reason: string) {
+    const view = document.defaultView;
+    view?.postMessage(
+      { type: "shtabium-first-send-unavailable", composerId, reason },
+      view.location.origin,
+    );
+  }
+  function prepareFirstSend(event: MessageEvent) {
+    const view = document.defaultView;
+    const composer = event.data?.composerId;
+    if (
+      disposed ||
+      event.source !== view ||
+      event.data?.type !== "shtabium-prepare-first-send" ||
+      typeof composer !== "string" ||
+      composer.length > 256
+    )
+      return;
+    if (automaticRoute?.composer === composer && automaticRoute.waiting) return;
+    if (automaticRoute?.composer === composer && automaticRoute.attempts >= 3)
+      automaticRoute = undefined;
+    void refresh();
+  }
+  document.defaultView?.addEventListener("message", prepareFirstSend);
+  let checkingSwitchReadiness = false;
+  const switchReadinessTimer = document.defaultView!.setInterval(() => {
+    if (
+      !opened ||
+      !snapshot?.visible.thread_id ||
+      pending ||
+      busy ||
+      routeTransition ||
+      checkingSwitchReadiness
+    )
+      return;
+    checkingSwitchReadiness = true;
+    void refresh().finally(() => {
+      checkingSwitchReadiness = false;
+    });
+  }, 1200);
+
   // Content-free preference observation also reaches idle injected windows.
   // It never calls render(), reads messages or changes thread/operation state.
   let languageReading = false;
@@ -11853,6 +11967,13 @@ export function mountBridgeUI(
     stopLanguage();
     language.dispose();
     document.defaultView!.clearInterval(languageTimer);
+    document.defaultView!.clearInterval(switchReadinessTimer);
+    document.defaultView?.removeEventListener("message", prepareFirstSend);
+    if (
+      document.documentElement.dataset.shtabiumRoutingScope ===
+      routingPreferenceScope
+    )
+      delete document.documentElement.dataset.shtabiumRoutingScope;
     finishViewTransition?.();
     finishNotificationsTransition?.();
     viewContentMotion?.cancel();

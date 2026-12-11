@@ -179,9 +179,7 @@ fn selection_changed() -> SafeError {
 fn admission_blocked() -> SafeError {
     SafeError {
         code: ErrorCode::TurnBusy,
-        message:
-            "An earlier Codex request is still being checked. Try switching again after it settles."
-                .into(),
+        message: "The chat is busy. Stop the current turn before switching.".into(),
         retryable: true,
         recovery: vec![Recovery::RetryRead],
     }
@@ -300,7 +298,7 @@ impl Control {
                 if switch.complete {
                     continue;
                 }
-                self.hold_switch(&switch, gateway, false)
+                self.hold_switch(&switch, gateway)
                     .map_err(|_| "Switch admission recovery failed")?;
             }
         }
@@ -310,17 +308,13 @@ impl Control {
         &mut self,
         switch: &ThreadSwitch,
         gateway: &bridge_gateway::GatewayState,
-        interrupt: bool,
     ) -> Result<(), SafeError> {
         if self.switch_pauses.contains_key(&switch.operation) {
             return Ok(());
         }
-        let pause = if interrupt {
-            gateway.interrupt_thread(&switch.source)
-        } else {
-            gateway.pause_thread(&switch.source)
-        }
-        .map_err(|_| receipt_unavailable())?;
+        let pause = gateway
+            .pause_thread(&switch.source)
+            .map_err(|_| receipt_unavailable())?;
         self.scoped_resolver
             .stage_switch(&switch.source)
             .map_err(|_| receipt_unavailable())?;
@@ -454,7 +448,7 @@ impl Control {
                 .or_else(|| session.native_default_model().ok())
                 .ok_or_else(|| refused("Codex model settings are still loading"))?
         };
-        let (address, gateway) = self
+        let (address, _) = self
             .gateway
             .clone()
             .ok_or_else(|| refused("Local gateway is unavailable"))?;
@@ -487,12 +481,8 @@ impl Control {
             complete: false,
         };
         self.save_thread_switch(&switch)?;
-        self.hold_switch(&switch, &gateway, true)?;
         result.state = OperationState::Applying;
         self.store.store(result)?;
-        // Stop is scoped and idempotent; it never approves a waiting tool.
-        let _ = session
-            .request_stop_for_fork(switch.source.thread_id.as_ref().unwrap(), &switch.operation);
         self.advance_thread_switch(session, &mut switch, result)
     }
     fn advance_thread_switch(
@@ -502,11 +492,19 @@ impl Control {
         result: &mut OperationResult,
     ) -> Result<(), SafeError> {
         let (_, gateway) = self.gateway.clone().ok_or_else(receipt_unavailable)?;
-        self.hold_switch(switch, &gateway, false)?;
+        self.hold_switch(switch, &gateway)?;
         // Return control rather than waiting under the helper mutex: request
         // finalization may need that same mutex to record its usage outcome.
         if self.switch_pauses[&switch.operation].in_flight() != 0 {
-            return Err(uncertain("Stopping the current response…"));
+            if switch.started {
+                return Err(uncertain("Checking the current request…"));
+            }
+            return self.apply_switch_status(
+                session,
+                switch,
+                result,
+                json!({"state":"refused","admissionBlocked":true}),
+            );
         }
         let external = switch.destination.route != Route::Native;
         if !switch.started {
