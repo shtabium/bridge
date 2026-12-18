@@ -1194,5 +1194,15 @@
   "navigation.paymentUnavailable": "Prüfe, ob du mit dem Shtabium-Konto angemeldet bist, mit dem du die Zahlung begonnen hast, und versuche es erneut.",
   "checkout.testPayment": "Testzahlung · keine Überweisung nötig",
   "checkout.paymentAmount": "Aufladebetrag",
-  "notifications.creditPending": "Die Kontogutschrift wartet auf Bestätigung."
+  "notifications.creditPending": "Die Kontogutschrift wartet auf Bestätigung.",
+  "native.startupTitle": "Shtabium Bridge — Start blockiert",
+  "native.startupElevation": "Bridge konnte nicht mit normalen Windows-Berechtigungen neu gestartet werden. Melden Sie sich mit Ihrem normalen Windows-Konto an und öffnen Sie Bridge im Explorer. Aktivieren Sie die Benutzerkontensteuerung, falls sie deaktiviert ist, und versuchen Sie es erneut.",
+  "native.startupInvalidBundle": "Die Bridge-Programmdatei oder das Integrationspaket konnte nicht überprüft werden. Entpacken Sie das vollständige ZIP-Archiv in einen neuen Ordner.",
+  "native.startupDataUnavailable": "Bridge konnte nicht auf das Datenverzeichnis zugreifen. Überprüfen Sie Ihr Windows-Konto und die Ordnerberechtigungen.",
+  "native.startupDuplicate": "Eine andere Bridge-Instanz läuft, ihre Version konnte jedoch nicht überprüft werden. Beenden Sie die alte Bridge über das Infobereichsmenü und öffnen Sie diese Kopie erneut. Codex kann geöffnet bleiben.",
+  "native.startupLifetime": "Bridge konnte die Laufzeit des eigenen Prozesses nicht überprüfen. Schließen Sie diese Meldung und öffnen Sie Bridge erneut.",
+  "native.startupFailed": "Bridge konnte nicht gestartet werden. Prüfen Sie die Bridge-Diagnosedaten und versuchen Sie es erneut.",
+  "errors.codexNotInstalled": "Bridge konnte keine eindeutige offizielle Codex-Installation finden. Überprüfen Sie, ob Codex Desktop installiert ist.",
+  "errors.codexListener": "Bridge konnte keine vertrauenswürdige Codex-Verbindung bestätigen. Prüfen Sie, ob Codex läuft, und versuchen Sie es erneut.",
+  "errors.bridgeStartup": "Bridge konnte den Start nicht abschließen. Prüfen Sie den Verbindungsstatus und versuchen Sie es erneut."
 }

@@ -177,6 +177,20 @@ fn query_system_languages() -> Vec<String> {
 /// The same generated, content-free catalog is embedded in the native manager.
 /// Never pass conversation text or remote errors through this lookup.
 pub fn native_text(base: &Path, key: &str) -> &'static str {
+    native_text_for_state(read(base), key)
+}
+/// Native startup can fail before the data directory is available.
+pub fn native_system_text(key: &str) -> &'static str {
+    native_text_for_state(
+        UiLanguage {
+            preference: "system".into(),
+            revision: 0,
+            system_languages: system_languages(),
+        },
+        key,
+    )
+}
+fn native_text_for_state(state: UiLanguage, key: &str) -> &'static str {
     use std::sync::OnceLock;
     static CATALOG: OnceLock<serde_json::Value> = OnceLock::new();
     let catalog = CATALOG.get_or_init(|| {
@@ -185,7 +199,6 @@ pub fn native_text(base: &Path, key: &str) -> &'static str {
         ))
         .expect("generated native language catalog")
     });
-    let state = read(base);
     let locale = if state.preference != "system" {
         state.preference.as_str()
     } else {
@@ -223,6 +236,18 @@ pub fn native_text(base: &Path, key: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_startup_errors_use_saved_language() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), "ru", 0).unwrap();
+        assert_eq!(
+            native_text(dir.path(), "native.startupTitle"),
+            "Shtabium Bridge — запуск заблокирован"
+        );
+        assert!(
+            native_text(dir.path(), "native.startupElevation").contains("обычными правами Windows")
+        );
+    }
     #[test]
     fn shared_preference_is_atomic_revision_checked_and_content_free() {
         let dir = tempfile::tempdir().unwrap();

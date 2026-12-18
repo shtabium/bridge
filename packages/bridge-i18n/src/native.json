@@ -13,7 +13,14 @@
     "native.cleanupPending": "UI cleanup pending",
     "native.reconnecting": "Reconnecting UI…",
     "native.detached": "UI detached · Native Codex available",
-    "native.connectionAttention": "Connection needs attention"
+    "native.connectionAttention": "Connection needs attention",
+    "native.startupTitle": "Shtabium Bridge — Startup blocked",
+    "native.startupElevation": "Bridge could not restart with ordinary Windows permissions. Sign in to your normal Windows account and open Bridge from Explorer. If User Account Control is disabled, enable it and try again.",
+    "native.startupInvalidBundle": "The Bridge executable or injection bundle could not be validated. Extract the complete ZIP into a new folder.",
+    "native.startupDataUnavailable": "Bridge could not access its data directory. Check your Windows account and folder permissions.",
+    "native.startupDuplicate": "Another Bridge launcher is running, but its build could not be verified. Quit the old Bridge from the tray, then open this copy again. Codex can stay open.",
+    "native.startupLifetime": "Bridge could not verify its process lifetime. Close this message and try opening Bridge again.",
+    "native.startupFailed": "Bridge could not start. Check the Bridge diagnostics and try again."
   },
   "zh-Hans": {
     "native.starting": "正在启动…",
@@ -29,7 +36,14 @@
     "native.cleanupPending": "正在清理界面",
     "native.reconnecting": "正在重新连接界面…",
     "native.detached": "界面已断开 · Codex 原生功能仍可用",
-    "native.connectionAttention": "连接需要处理"
+    "native.connectionAttention": "连接需要处理",
+    "native.startupTitle": "Shtabium Bridge — 启动受阻",
+    "native.startupElevation": "Bridge 无法以普通 Windows 权限重新启动。请登录常用的 Windows 帐户并从文件资源管理器打开 Bridge。如果用户帐户控制已禁用，请启用后重试。",
+    "native.startupInvalidBundle": "无法验证 Bridge 可执行文件或集成包。请将完整的 ZIP 文件解压到新文件夹。",
+    "native.startupDataUnavailable": "Bridge 无法访问其数据目录。请检查 Windows 帐户和文件夹权限。",
+    "native.startupDuplicate": "另一个 Bridge 实例正在运行，但无法验证其版本。请从系统托盘退出旧版 Bridge，然后再次打开此副本。Codex 可以保持打开。",
+    "native.startupLifetime": "Bridge 无法验证其进程生命周期。请关闭此消息并尝试重新打开 Bridge。",
+    "native.startupFailed": "Bridge 无法启动。请查看 Bridge 诊断信息并重试。"
   },
   "uk": {
     "native.starting": "Запуск…",
@@ -45,7 +59,14 @@
     "native.cleanupPending": "Очікуємо завершення очищення інтерфейсу",
     "native.reconnecting": "Повторне під’єднання інтерфейсу…",
     "native.detached": "Інтерфейс від’єднано · Нативний Codex доступний",
-    "native.connectionAttention": "З’єднання потребує уваги"
+    "native.connectionAttention": "З’єднання потребує уваги",
+    "native.startupTitle": "Shtabium Bridge — запуск заблоковано",
+    "native.startupElevation": "Не вдалося перезапустити Bridge зі звичайними правами Windows. Увійдіть у свій звичайний обліковий запис Windows і відкрийте Bridge через Провідник. Якщо контроль облікових записів вимкнено, увімкніть його та повторіть спробу.",
+    "native.startupInvalidBundle": "Не вдалося перевірити виконуваний файл Bridge або пакет інтеграції. Розпакуйте весь ZIP-архів у нову папку.",
+    "native.startupDataUnavailable": "Bridge не вдалося отримати доступ до папки даних. Перевірте обліковий запис Windows і дозволи папки.",
+    "native.startupDuplicate": "Інший екземпляр Bridge уже запущено, але його версію не вдалося перевірити. Закрийте старий Bridge через меню в треї та відкрийте цю копію знову. Codex можна залишити відкритим.",
+    "native.startupLifetime": "Bridge не вдалося перевірити час запуску свого процесу. Закрийте це повідомлення та спробуйте відкрити Bridge знову.",
+    "native.startupFailed": "Не вдалося запустити Bridge. Перевірте діагностичні дані Bridge та повторіть спробу."
   },
   "ru": {
     "native.starting": "Запуск…",
@@ -61,7 +82,14 @@
     "native.cleanupPending": "Ожидаем завершения очистки интерфейса",
     "native.reconnecting": "Повторное подключение интерфейса…",
     "native.detached": "Интерфейс отсоединён · Нативный Codex доступен",
-    "native.connectionAttention": "Нужно проверить соединение"
+    "native.connectionAttention": "Нужно проверить соединение",
+    "native.startupTitle": "Shtabium Bridge — запуск заблокирован",
+    "native.startupElevation": "Не удалось перезапустить Bridge с обычными правами Windows. Войдите в свою обычную учётную запись Windows и откройте Bridge через Проводник. Если контроль учётных записей отключён, включите его и повторите попытку.",
+    "native.startupInvalidBundle": "Не удалось проверить исполняемый файл Bridge или пакет интеграции. Распакуйте весь ZIP-архив в новую папку.",
+    "native.startupDataUnavailable": "Bridge не удалось получить доступ к папке данных. Проверьте учётную запись Windows и разрешения папки.",
+    "native.startupDuplicate": "Другой экземпляр Bridge уже запущен, но не удалось подтвердить его версию. Закройте старый Bridge через меню в трее и снова откройте эту копию. Codex можно оставить открытым.",
+    "native.startupLifetime": "Bridge не удалось проверить время запуска своего процесса. Закройте это сообщение и попробуйте открыть Bridge снова.",
+    "native.startupFailed": "Не удалось запустить Bridge. Проверьте диагностические данные Bridge и повторите попытку."
   },
   "de": {
     "native.starting": "Wird gestartet…",
@@ -77,7 +105,14 @@
     "native.cleanupPending": "Oberfläche wird bereinigt",
     "native.reconnecting": "Oberfläche wird neu verbunden…",
     "native.detached": "Oberfläche getrennt · Nativer Codex verfügbar",
-    "native.connectionAttention": "Verbindung erfordert Aufmerksamkeit"
+    "native.connectionAttention": "Verbindung erfordert Aufmerksamkeit",
+    "native.startupTitle": "Shtabium Bridge — Start blockiert",
+    "native.startupElevation": "Bridge konnte nicht mit normalen Windows-Berechtigungen neu gestartet werden. Melden Sie sich mit Ihrem normalen Windows-Konto an und öffnen Sie Bridge im Explorer. Aktivieren Sie die Benutzerkontensteuerung, falls sie deaktiviert ist, und versuchen Sie es erneut.",
+    "native.startupInvalidBundle": "Die Bridge-Programmdatei oder das Integrationspaket konnte nicht überprüft werden. Entpacken Sie das vollständige ZIP-Archiv in einen neuen Ordner.",
+    "native.startupDataUnavailable": "Bridge konnte nicht auf das Datenverzeichnis zugreifen. Überprüfen Sie Ihr Windows-Konto und die Ordnerberechtigungen.",
+    "native.startupDuplicate": "Eine andere Bridge-Instanz läuft, ihre Version konnte jedoch nicht überprüft werden. Beenden Sie die alte Bridge über das Infobereichsmenü und öffnen Sie diese Kopie erneut. Codex kann geöffnet bleiben.",
+    "native.startupLifetime": "Bridge konnte die Laufzeit des eigenen Prozesses nicht überprüfen. Schließen Sie diese Meldung und öffnen Sie Bridge erneut.",
+    "native.startupFailed": "Bridge konnte nicht gestartet werden. Prüfen Sie die Bridge-Diagnosedaten und versuchen Sie es erneut."
   },
   "fr": {
     "native.starting": "Démarrage…",
@@ -93,7 +128,14 @@
     "native.cleanupPending": "Nettoyage de l’interface en attente",
     "native.reconnecting": "Reconnexion de l’interface…",
     "native.detached": "Interface détachée · Codex natif disponible",
-    "native.connectionAttention": "La connexion requiert votre attention"
+    "native.connectionAttention": "La connexion requiert votre attention",
+    "native.startupTitle": "Shtabium Bridge — démarrage bloqué",
+    "native.startupElevation": "Bridge n’a pas pu redémarrer avec les autorisations Windows standard. Connectez-vous à votre compte Windows habituel et ouvrez Bridge depuis l’Explorateur. Si le contrôle de compte utilisateur est désactivé, activez-le et réessayez.",
+    "native.startupInvalidBundle": "Impossible de vérifier l’exécutable Bridge ou le paquet d’intégration. Extrayez l’archive ZIP complète dans un nouveau dossier.",
+    "native.startupDataUnavailable": "Bridge n’a pas pu accéder à son dossier de données. Vérifiez votre compte Windows et les autorisations du dossier.",
+    "native.startupDuplicate": "Une autre instance de Bridge est en cours d’exécution, mais sa version n’a pas pu être vérifiée. Quittez l’ancienne instance depuis la zone de notification, puis ouvrez à nouveau cette copie. Codex peut rester ouvert.",
+    "native.startupLifetime": "Bridge n’a pas pu vérifier la durée de vie de son processus. Fermez ce message et réessayez d’ouvrir Bridge.",
+    "native.startupFailed": "Impossible de démarrer Bridge. Consultez les données de diagnostic de Bridge et réessayez."
   },
   "it": {
     "native.starting": "Avvio…",
@@ -109,6 +151,13 @@
     "native.cleanupPending": "Pulizia dell’interfaccia in attesa",
     "native.reconnecting": "Riconnessione dell’interfaccia…",
     "native.detached": "Interfaccia scollegata · Codex nativo disponibile",
-    "native.connectionAttention": "La connessione richiede attenzione"
+    "native.connectionAttention": "La connessione richiede attenzione",
+    "native.startupTitle": "Shtabium Bridge — avvio bloccato",
+    "native.startupElevation": "Bridge non è riuscito a riavviarsi con i normali permessi di Windows. Accedi al tuo account Windows abituale e apri Bridge da Esplora file. Se il controllo dell’account utente è disattivato, attivalo e riprova.",
+    "native.startupInvalidBundle": "Impossibile verificare l’eseguibile di Bridge o il pacchetto di integrazione. Estrai l’intero archivio ZIP in una nuova cartella.",
+    "native.startupDataUnavailable": "Bridge non ha potuto accedere alla cartella dei dati. Controlla il tuo account Windows e i permessi della cartella.",
+    "native.startupDuplicate": "È in esecuzione un’altra istanza di Bridge, ma non è stato possibile verificarne la versione. Chiudi la vecchia istanza dal menu nell’area di notifica e riapri questa copia. Codex può rimanere aperto.",
+    "native.startupLifetime": "Bridge non ha potuto verificare la durata del proprio processo. Chiudi questo messaggio e prova a riaprire Bridge.",
+    "native.startupFailed": "Impossibile avviare Bridge. Controlla i dati diagnostici di Bridge e riprova."
   }
 }

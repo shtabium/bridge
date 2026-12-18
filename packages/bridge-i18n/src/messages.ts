@@ -1811,4 +1811,14 @@ export interface MessageArguments {
   "checkout.testPayment": Record<string, never>;
   "checkout.paymentAmount": Record<string, never>;
   "notifications.creditPending": Record<string, never>;
+  "native.startupTitle": Record<string, never>;
+  "native.startupElevation": Record<string, never>;
+  "native.startupInvalidBundle": Record<string, never>;
+  "native.startupDataUnavailable": Record<string, never>;
+  "native.startupDuplicate": Record<string, never>;
+  "native.startupLifetime": Record<string, never>;
+  "native.startupFailed": Record<string, never>;
+  "errors.codexNotInstalled": Record<string, never>;
+  "errors.codexListener": Record<string, never>;
+  "errors.bridgeStartup": Record<string, never>;
 }

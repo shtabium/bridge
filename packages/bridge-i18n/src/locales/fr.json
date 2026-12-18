@@ -1194,5 +1194,15 @@
   "navigation.paymentUnavailable": "Vérifiez que vous utilisez le compte Shtabium depuis lequel vous avez lancé le paiement, puis réessayez.",
   "checkout.testPayment": "Paiement test · aucun transfert requis",
   "checkout.paymentAmount": "Montant de la recharge",
-  "notifications.creditPending": "Le crédit du solde est en attente de confirmation."
+  "notifications.creditPending": "Le crédit du solde est en attente de confirmation.",
+  "native.startupTitle": "Shtabium Bridge — démarrage bloqué",
+  "native.startupElevation": "Bridge n’a pas pu redémarrer avec les autorisations Windows standard. Connectez-vous à votre compte Windows habituel et ouvrez Bridge depuis l’Explorateur. Si le contrôle de compte utilisateur est désactivé, activez-le et réessayez.",
+  "native.startupInvalidBundle": "Impossible de vérifier l’exécutable Bridge ou le paquet d’intégration. Extrayez l’archive ZIP complète dans un nouveau dossier.",
+  "native.startupDataUnavailable": "Bridge n’a pas pu accéder à son dossier de données. Vérifiez votre compte Windows et les autorisations du dossier.",
+  "native.startupDuplicate": "Une autre instance de Bridge est en cours d’exécution, mais sa version n’a pas pu être vérifiée. Quittez l’ancienne instance depuis la zone de notification, puis ouvrez à nouveau cette copie. Codex peut rester ouvert.",
+  "native.startupLifetime": "Bridge n’a pas pu vérifier la durée de vie de son processus. Fermez ce message et réessayez d’ouvrir Bridge.",
+  "native.startupFailed": "Impossible de démarrer Bridge. Consultez les données de diagnostic de Bridge et réessayez.",
+  "errors.codexNotInstalled": "Bridge n’a pas trouvé d’installation officielle unique de Codex. Vérifiez que Codex Desktop est installé.",
+  "errors.codexListener": "Bridge n’a pas pu confirmer une connexion approuvée à Codex. Vérifiez que Codex est en cours d’exécution et réessayez.",
+  "errors.bridgeStartup": "Bridge n’a pas pu terminer son démarrage. Vérifiez l’état de la connexion et réessayez."
 }

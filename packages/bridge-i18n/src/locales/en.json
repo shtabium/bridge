@@ -1194,5 +1194,15 @@
   "navigation.paymentUnavailable": "Check that this is the Shtabium account you paid with, then try again.",
   "checkout.testPayment": "Test payment · no transfer required",
   "checkout.paymentAmount": "Top-up amount",
-  "notifications.creditPending": "Balance credit is awaiting confirmation."
+  "notifications.creditPending": "Balance credit is awaiting confirmation.",
+  "native.startupTitle": "Shtabium Bridge — Startup blocked",
+  "native.startupElevation": "Bridge could not restart with ordinary Windows permissions. Sign in to your normal Windows account and open Bridge from Explorer. If User Account Control is disabled, enable it and try again.",
+  "native.startupInvalidBundle": "The Bridge executable or injection bundle could not be validated. Extract the complete ZIP into a new folder.",
+  "native.startupDataUnavailable": "Bridge could not access its data directory. Check your Windows account and folder permissions.",
+  "native.startupDuplicate": "Another Bridge launcher is running, but its build could not be verified. Quit the old Bridge from the tray, then open this copy again. Codex can stay open.",
+  "native.startupLifetime": "Bridge could not verify its process lifetime. Close this message and try opening Bridge again.",
+  "native.startupFailed": "Bridge could not start. Check the Bridge diagnostics and try again.",
+  "errors.codexNotInstalled": "Bridge could not find a unique official Codex installation. Check that Codex Desktop is installed.",
+  "errors.codexListener": "Bridge could not confirm a trusted Codex connection. Check that Codex is running and try again.",
+  "errors.bridgeStartup": "Bridge could not complete startup. Check the connection status and try again."
 }

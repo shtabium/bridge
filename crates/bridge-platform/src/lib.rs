@@ -1,11 +1,15 @@
 //! Official Desktop discovery and listener authority. No native settings are written.
 #[cfg(windows)]
+mod windows_launch;
+#[cfg(windows)]
 mod windows_listeners;
 use serde::{Deserialize, Serialize};
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener},
     path::PathBuf,
 };
+#[cfg(windows)]
+pub use windows_launch::relaunch_without_elevation;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -119,10 +123,15 @@ fn powershell(script: &str) -> Result<String, String> {
         .args(["-NoProfile", "-NonInteractive", "-Command", &encoded_script])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "PowerShell unavailable")?;
     let stdout = child.stdout.take().ok_or("Missing discovery output")?;
+    let stderr = child.stderr.take().ok_or("Missing discovery diagnostics")?;
+    let diagnostics = std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        stderr.take(8193).read_to_end(&mut bytes).map(|_| bytes)
+    });
     let reader = std::thread::spawn(move || {
         let mut bytes = Vec::new();
         stdout.take(65537).read_to_end(&mut bytes).map(|_| bytes)
@@ -143,8 +152,15 @@ fn powershell(script: &str) -> Result<String, String> {
         .join()
         .map_err(|_| "Discovery reader failed")?
         .map_err(|_| "Discovery read failed")?;
-    if !status.success() || bytes.len() > 65536 {
-        return Err("Bounded Windows discovery failed".into());
+    let details = diagnostics
+        .join()
+        .map_err(|_| "Discovery diagnostics failed")?
+        .map_err(|_| "Discovery diagnostics read failed")?;
+    if !status.success() || bytes.len() > 65536 || details.len() > 8192 {
+        return Err(format!(
+            "Bounded Windows discovery failed ({status}): {}",
+            String::from_utf8_lossy(&details[..details.len().min(8192)]).trim()
+        ));
     }
     String::from_utf8(bytes).map_err(|_| "Invalid Windows discovery encoding".into())
 }

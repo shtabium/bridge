@@ -1533,10 +1533,28 @@ mod manager {
         .await
         .map_err(|_| "Helper startup task failed")?
     }
+    fn record_startup_diagnostic(detail: &str) {
+        eprintln!("Bridge startup: {detail}");
+        if let Ok(directory) = base(false) {
+            let _ = bridge_helper::startup::record_launcher_error(&directory, detail);
+        }
+    }
     #[cfg(windows)]
-    fn startup_error(message: &str) {
-        let message: Vec<u16> = message.encode_utf16().chain(Some(0)).collect();
-        let title: Vec<u16> = "Shtabium Bridge — Startup blocked"
+    pub(super) fn startup_error(key: &str, detail: &str) {
+        // The privilege recovery path must not write into a potentially
+        // different administrator’s per-user storage.
+        if key == "native.startupElevation" {
+            eprintln!("{detail}");
+        } else {
+            record_startup_diagnostic(detail);
+        }
+        let directory = base(false).ok();
+        let text = |key| match directory.as_deref() {
+            Some(path) => bridge_helper::language::native_text(path, key),
+            None => bridge_helper::language::native_system_text(key),
+        };
+        let message: Vec<u16> = text(key).encode_utf16().chain(Some(0)).collect();
+        let title: Vec<u16> = text("native.startupTitle")
             .encode_utf16()
             .chain(Some(0))
             .collect();
@@ -1551,8 +1569,8 @@ mod manager {
         }
     }
     #[cfg(target_os = "macos")]
-    fn startup_error(message: &str) {
-        eprintln!("{message}");
+    pub(super) fn startup_error(_key: &str, detail: &str) {
+        record_startup_diagnostic(detail);
     }
     #[cfg(windows)]
     fn process_created(pid: u32) -> Option<u64> {
@@ -1600,6 +1618,13 @@ mod manager {
         let mutex = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
         #[cfg(windows)]
         if mutex.is_null() {
+            startup_error(
+                "native.startupFailed",
+                &format!(
+                    "Cannot acquire launcher singleton: {}",
+                    std::io::Error::last_os_error()
+                ),
+            );
             return;
         }
         #[cfg(windows)]
@@ -1629,12 +1654,16 @@ mod manager {
         };
         let Some(identity) = bridge_helper::startup::current_runtime_identity() else {
             startup_error(
+                "native.startupInvalidBundle",
                 "The executable or injection bundle could not be validated. Extract the complete ZIP into a new folder. No Codex windows were changed.",
             );
             return;
         };
         let Ok(launcher_base) = base(false) else {
-            startup_error("Launcher data directory is unavailable. This copy was not started.");
+            startup_error(
+                "native.startupDataUnavailable",
+                "Launcher data directory is unavailable. This copy was not started.",
+            );
             return;
         };
         if let Some(Link::Payment(link)) = &initial_link
@@ -1671,10 +1700,11 @@ mod manager {
                 if let Some(link) = initial_link
                     && let Err(error) = relay::forward(&launcher_base, pid, created, &link)
                 {
-                    startup_error(&error);
+                    startup_error("native.startupFailed", &error);
                 }
             } else {
                 startup_error(
+                    "native.startupDuplicate",
                     "Another Bridge launcher is running, but this copy cannot verify that it is the same build. This copy was NOT started. Use Quit in the old Bridge tray menu, close this message, then launch this copy again. Codex can stay open.",
                 );
             }
@@ -1688,7 +1718,10 @@ mod manager {
         }
         #[cfg(windows)]
         let Some(created) = process_created(std::process::id()) else {
-            startup_error("Cannot verify this launcher's process lifetime.");
+            startup_error(
+                "native.startupLifetime",
+                "Cannot verify this launcher's process lifetime.",
+            );
             return;
         };
         #[cfg(target_os = "macos")]
@@ -1702,7 +1735,7 @@ mod manager {
             created,
             &identity,
         ) {
-            startup_error(&error);
+            startup_error("native.startupFailed", &error);
             return;
         }
         let navigation = Navigation::default();
@@ -2046,7 +2079,7 @@ mod manager {
             ])
             .build(tauri::generate_context!())
             .unwrap_or_else(|error| {
-                startup_error(&format!("Manager startup failed: {error}"));
+                startup_error("native.startupFailed", &format!("Manager startup failed: {error}"));
                 std::process::exit(101);
             });
         #[cfg(target_os = "macos")]
@@ -2085,6 +2118,15 @@ fn main() {
             std::process::exit(1);
         }
         return;
+    }
+    #[cfg(windows)]
+    match bridge_platform::relaunch_without_elevation() {
+        Ok(true) => return,
+        Ok(false) => {}
+        Err(error) => {
+            manager::startup_error("native.startupElevation", &error);
+            std::process::exit(1);
+        }
     }
     #[cfg(any(windows, target_os = "macos"))]
     {

@@ -8,6 +8,28 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// Keep the latest launcher failure in protected, bounded local diagnostics.
+pub fn record_launcher_error(base: &Path, detail: &str) -> std::io::Result<()> {
+    securefs::protected_dir(base)?;
+    let mut end = detail.len().min(8192);
+    while !detail.is_char_boundary(end) {
+        end -= 1;
+    }
+    let mut nonce = [0u8; 16];
+    getrandom::fill(&mut nonce)
+        .map_err(|_| std::io::Error::other("Cannot create diagnostic filename"))?;
+    let pending = base.join(format!(
+        "launcher-startup-error-{}.pending",
+        securefs::hash(&nonce)
+    ));
+    securefs::create_protected(&pending, &detail.as_bytes()[..end])?;
+    let result = securefs::replace(&pending, &base.join("launcher-startup-error.txt"));
+    if result.is_err() {
+        let _ = fs::remove_file(pending);
+    }
+    result
+}
+
 /// A protocol match does not prove that the helper owns this candidate's code
 /// and injection bundle. Keep update identity content-based across ZIP paths.
 pub(crate) fn runtime_identity(executable: &Path) -> Result<String, String> {
