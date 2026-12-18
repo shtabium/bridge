@@ -21,6 +21,8 @@ There are two connection choices: Shtabium (shared account and hosted credit) an
 
 A Windows-only internal candidate is allowed. BYOK has a separate [implementation contract](implementation/BYOK-IMPLEMENTATION-SPEC.md); it and Codex CLI integration are not first-commercial-MVP prerequisites. Other architectures, Linux Desktop and remote injection are unqualified.
 
+On Windows, Bridge automatically starts an ordinary-permission instance when opened as administrator. It uses the interactive Windows account and session, including for Codex activation. If that ordinary user context is unavailable, the startup dialog explains how to recover.
+
 ## Inside Codex
 
 The Shtabium button in a visible Codex-backed composer opens the Bridge panel, in both Codex mode and ChatGPT Work on a qualified Desktop build. Attachment preserves the active mode. A second Shtabium entry below the main left navigation buttons opens the same panel, including when the composer is unavailable. It provides model/route selection, input/output/cache prices, 1K/1M units, NewAPI-owned channel failover, balance and chat usage, Settings, Top up, Invite & Earn, Support and notifications. Keyboard navigation, dark/light themes, narrow layouts and reduced motion remain supported design requirements; detailed visual rules belong in the [Bridge architecture](../ARCHITECTURE.md#ux).
@@ -37,7 +39,7 @@ Choosing a route sends nothing. A fresh composer creates a chat only on the user
 
 Bridge supports English, Simplified Chinese, Ukrainian, Russian, German, French and Italian, matching the landing. Choose Language beside Theme in Settings, or use the language selector in the launcher before signing in. Language names appear in their own language. System default uses the first supported language in your operating system’s preference list, with English as the fallback; a manual selection overrides it.
 
-The choice is saved locally and shared by the panel, launcher and tray. Bridge updates its text without a restart, preserving open forms, drafts, selected files and the current operation. Displayed dates, numbers and plural forms follow the chosen language. This implementation still needs the owner’s native build and visual checks.
+The choice is saved locally and shared by the panel, launcher and tray. Startup errors and native Windows startup dialogs follow this choice, or the system language if no choice is available. Bridge updates its text without a restart, preserving open forms, drafts, selected files and the current operation. Displayed dates, numbers and plural forms follow the chosen language. This implementation still needs the owner’s native build and visual checks.
 
 Bridge does not change Codex’s language, model identifiers, your conversations, support messages or published news. Support buttons and guidance are translated; automatic translation of the conversation itself is outside MVP.
 

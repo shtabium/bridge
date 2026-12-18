@@ -1,4 +1,12 @@
-import { t, bindText, withText, bindAttribute, bindProperty, bindMarkup } from "../../../packages/bridge-i18n/src/index.js";
+import {
+  t,
+  bindText,
+  withText,
+  bindAttribute,
+  bindProperty,
+  bindMarkup,
+} from "../../../packages/bridge-i18n/src/index.js";
+import { ManagerMessageError } from "./manager-error.js";
 export type ManagerResponse = {
   request_id: string;
   ok: boolean;
@@ -19,10 +27,7 @@ export class ManagerClient {
     public development = false,
   ) {}
   private async exclusive<T>(operation: () => Promise<T>): Promise<T> {
-    if (this.busy)
-      throw Error(
-        t("operation.busy"),
-      );
+    if (this.busy) throw new ManagerMessageError(() => t("operation.busy"));
     this.busy = true;
     let release!: () => void;
     this.idle = new Promise<void>((resolve) => {
@@ -46,7 +51,9 @@ export class ManagerClient {
   launch(options?: Record<string, unknown>, launchId?: string) {
     if (this.development)
       return Promise.reject(
-        Error(t("message.managed.launch.requires.real.local.control")),
+        new ManagerMessageError(() =>
+          t("message.managed.launch.requires.real.local.control"),
+        ),
       );
     return this.exclusive(() =>
       this.transport.invoke(
@@ -69,8 +76,10 @@ export class ManagerClient {
     const secret = input.value;
     input.value = "";
     if (this.development)
-      throw Error(
-        t("message.real.credentials.cannot.be.stored.through.the.commerce.preview"),
+      throw new ManagerMessageError(() =>
+        t(
+          "message.real.credentials.cannot.be.stored.through.the.commerce.preview",
+        ),
       );
     try {
       return await this.exclusive(() =>

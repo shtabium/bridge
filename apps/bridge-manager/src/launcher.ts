@@ -1,3 +1,8 @@
+import {
+  managerErrorText,
+  ManagerMessageError,
+  type ManagerFailure,
+} from "./manager-error.js";
 import { mountLanguageMenu } from "./language-menu.js";
 import {
   readText,
@@ -54,6 +59,7 @@ type LaunchSnapshot = {
   phase: string;
   busy: boolean;
   launch_id?: string | null;
+  error?: ManagerFailure | null;
   decision?: {
     decision?: string;
     reason?: string;
@@ -334,7 +340,7 @@ export function mountLauncher(
     screen = "",
     mode: "login" | "register" = "login",
     phase = "runtime",
-    error = "",
+    error: unknown = "",
     hideTimer: ReturnType<typeof setTimeout> | undefined;
   let profile: "shtabium" | "byok" = (() => {
     try {
@@ -377,9 +383,7 @@ export function mountLauncher(
         void signOut();
       },
       manageSessions() {
-        void invoke("session_manage_sessions").catch((e) =>
-          showError(String(e)),
-        );
+        void invoke("session_manage_sessions").catch((e) => showError(e));
       },
       changed() {
         scheduleHide();
@@ -520,13 +524,13 @@ export function mountLauncher(
     emojiAnchor.className = "support-emoji-anchor";
     emoji.before(emojiAnchor);
     emojiAnchor.append(emoji);
-    const showSupportError = (text: string) => {
-      result.textContent = text;
+    const showSupportError = (text: TextValue) => {
+      bindText(result, () => readText(text));
       result.dataset.kind = "error";
-      result.hidden = !text;
+      result.hidden = !readText(text);
     };
     const announceDownloadStarted = () => {
-      result.textContent = t("support.downloadStarted");
+      bindText(result, () => t("support.downloadStarted"));
       result.dataset.kind = "success";
       result.hidden = false;
     };
@@ -726,7 +730,12 @@ export function mountLauncher(
       updateSendState();
       input.focus();
     } catch (error) {
-      if (supportDialog === dialog) showSupportError(String(error));
+      if (supportDialog === dialog)
+        showSupportError(() =>
+          managerErrorText(error, () =>
+            t("message.support.is.temporarily.unavailable.try.again.shortly"),
+          ),
+        );
     }
   }
   const autoCloseToggle =
@@ -768,9 +777,7 @@ export function mountLauncher(
   document
     .querySelector<HTMLButtonElement>("#close-launcher")
     ?.addEventListener("click", () => {
-      void invoke("dismiss_launcher").catch((reason) =>
-        showError(String(reason)),
-      );
+      void invoke("dismiss_launcher").catch((reason) => showError(reason));
     });
   for (const region of document.querySelectorAll<HTMLElement>(
     ".drag-strip, .brand-bar",
@@ -794,12 +801,12 @@ export function mountLauncher(
         });
     });
   }
-  function showError(message: string) {
+  function showError(message: unknown) {
     error = message;
     const box = app.querySelector<HTMLElement>("#error");
     if (box) {
       box.hidden = !message;
-      bindText(box, () => message);
+      bindText(box, () => managerErrorText(message));
     }
   }
   function accountForm() {
@@ -948,7 +955,7 @@ export function mountLauncher(
             } else focusAfterLaunch = false;
           })
           .catch((reason) => {
-            error = String(reason);
+            error = reason;
           })
           .finally(() => {
             handoffPending = false;
@@ -1149,7 +1156,7 @@ export function mountLauncher(
     args?: Record<string, unknown>,
   ): Promise<T> {
     if (!transport)
-      throw Error(
+      throw new ManagerMessageError(() =>
         t(
           "message.open.the.windows.shtabium.bridge.app.to.connect.this.browser.preview.cannot.la",
         ),
@@ -1323,7 +1330,9 @@ export function mountLauncher(
       else await invoke("session_login", { login, password });
       const confirmed = await invoke<boolean>("session_status");
       if (!confirmed)
-        throw Error(t("message.sign.in.could.not.be.confirmed.try.again"));
+        throw new ManagerMessageError(() =>
+          t("message.sign.in.could.not.be.confirmed.try.again"),
+        );
       // A successful Shtabium sign-in always returns to the hosted connection.
       // BYOK remains available as an explicit choice from the launcher.
       saveProfile("shtabium");
@@ -1333,7 +1342,7 @@ export function mountLauncher(
       await launch();
     } catch (e) {
       busy = false;
-      showError(String(e));
+      showError(e);
       button.disabled = false;
       controls.forEach((control) => {
         control.disabled = false;
@@ -1368,7 +1377,7 @@ export function mountLauncher(
       accountForm();
     } catch (e) {
       busy = false;
-      showError(String(e));
+      showError(e);
       bindText(button, () => t("message.log.out"));
       button.disabled = false;
       settingsMenu.refresh();
@@ -1421,7 +1430,7 @@ export function mountLauncher(
     progress();
     try {
       if (!client)
-        throw Error(
+        throw new ManagerMessageError(() =>
           t("message.open.the.windows.shtabium.bridge.app.to.connect"),
         );
       const launchOptions: Record<string, unknown> = { ...options };
@@ -1440,14 +1449,14 @@ export function mountLauncher(
         if (epoch !== launchEpoch || stopped || !logged) return;
         if (!access?.credential_stored) {
           if (!["pending", "running", "unknown"].includes(access?.state))
-            throw Error(
+            throw new ManagerMessageError(() =>
               t("message.shtabium.access.is.p0", {
                 p0: access?.state ?? "unavailable",
               }),
             );
           if (!accessPendingSince) accessPendingSince = Date.now();
           if (Date.now() - accessPendingSince > 45_000)
-            throw Error(
+            throw new ManagerMessageError(() =>
               t(
                 "message.shtabium.access.is.still.pending.in.core.wait.a.moment.then.try.again",
               ),
@@ -1530,7 +1539,7 @@ export function mountLauncher(
       if (!stopped && logged && epoch === launchEpoch) {
         busy = false;
         phase = "failed";
-        error = String(e);
+        error = e;
         progress();
       }
     }
@@ -1558,7 +1567,7 @@ export function mountLauncher(
       if (stopped) return;
       busy = false;
       phase = "failed";
-      error = String(e);
+      error = e;
       progress();
     }
   }
@@ -1626,6 +1635,18 @@ export function mountLauncher(
       } else if (
         logged &&
         !busy &&
+        !result.busy &&
+        result.phase === "failed" &&
+        result.error &&
+        phase !== "failed" &&
+        !decision
+      ) {
+        phase = "failed";
+        error = result.error;
+        progress();
+      } else if (
+        logged &&
+        !busy &&
         result.phase === "closed" &&
         phase !== "closed" &&
         !decision
@@ -1675,7 +1696,7 @@ export function mountLauncher(
         saveProfile(remembered);
       shtabiumSession = await invoke<boolean>("session_status");
     } catch (e) {
-      if (transport) error = String(e);
+      if (transport) error = e;
     }
     // A saved BYOK launch is independent of hosted session availability.
     logged = profile === "byok" || shtabiumSession;

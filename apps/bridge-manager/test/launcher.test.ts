@@ -1537,6 +1537,41 @@ test("launcher language retains the edited form and remains available after chan
   }
 });
 
+test("an already visible startup failure follows the selected language", async () => {
+  const f = fixture(true, async () => {
+    throw {
+      code: "CODEX_LISTENER_UNCONFIRMED",
+      message: "Internal activation diagnostics",
+    };
+  });
+  try {
+    await tick();
+    f.finish();
+    await tick();
+    f.document.querySelector<HTMLButtonElement>("#go-to-shtabium")!.click();
+    await tick();
+    const error = f.document.querySelector<HTMLElement>("#error")!;
+    assert.match(error.textContent!, /trusted Codex connection/);
+    const language =
+      f.document.querySelector<HTMLElement>(".launcher-language")!;
+    language.querySelector<HTMLButtonElement>('[role="combobox"]')!.click();
+    language
+      .querySelector<HTMLButtonElement>('[role="option"][data-value="ru"]')!
+      .click();
+    await tick();
+    assert.equal(f.document.documentElement.lang, "ru");
+    assert.match(error.textContent!, /доверенное подключение к Codex/);
+    assert.doesNotMatch(error.textContent!, /Internal activation diagnostics/);
+  } finally {
+    f.dispose();
+    const { applyLanguage } = await import(
+      "../../../packages/bridge-i18n/src/index.js"
+    );
+    applyLanguage({ preference: "en", system_languages: ["en"] });
+    await f.window.happyDOM.close();
+  }
+});
+
 test("a hosted snapshot cannot replace BYOK while the launch step is being read", async () => {
   const f = fixture(false, undefined, undefined, undefined, "hosted");
   try {

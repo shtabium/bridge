@@ -723,6 +723,7 @@ mod manager {
                 "sign_out_revision": state.sign_out_revision.load(Ordering::SeqCst),
                 "profile": profile,
                 "phase": phase,
+                "error": outcome.as_ref().and_then(|value| value.as_ref().err()).map(|message| launch_failure(message.clone())),
                 "busy": busy,
                 "decision": decision,
                 "appearance": appearance,
@@ -734,8 +735,41 @@ mod manager {
         .map_err(|_| "Launcher status task failed")?
     }
 
+    // Keep diagnostic details in the original language and give the UI a stable
+    // identifier. The presentation layer translates on each locale change.
+    fn launch_failure(message: String) -> serde_json::Value {
+        let code = if message == "Expected one official Codex installation" {
+            "CODEX_NOT_INSTALLED"
+        } else if message.starts_with("Codex debug listener was not confirmed")
+            || message.starts_with("No trusted debug session found")
+        {
+            "CODEX_LISTENER_UNCONFIRMED"
+        } else if message == "Sign in before launching Shtabium"
+            || message == "Choose BYOK or sign in to Shtabium first"
+        {
+            "AUTH_REQUIRED"
+        } else if message == "Invalid connection options" {
+            "INVALID_REQUEST"
+        } else {
+            "BRIDGE_STARTUP_FAILED"
+        };
+        serde_json::json!({"code": code, "message": message})
+    }
+
     #[tauri::command]
     async fn reconcile_startup(
+        window: tauri::WebviewWindow,
+        state: tauri::State<'_, LaunchState>,
+    ) -> Result<serde_json::Value, serde_json::Value> {
+        reconcile_startup_inner(window, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+
+    async fn reconcile_startup_inner(
         window: tauri::WebviewWindow,
         state: tauri::State<'_, LaunchState>,
     ) -> Result<serde_json::Value, String> {
@@ -833,6 +867,21 @@ mod manager {
     }
     #[tauri::command]
     async fn managed_startup(
+        options: Option<serde_json::Value>,
+        launch_id: Option<String>,
+        window: tauri::WebviewWindow,
+        app: tauri::AppHandle,
+        state: tauri::State<'_, LaunchState>,
+    ) -> Result<serde_json::Value, serde_json::Value> {
+        managed_startup_inner(options, launch_id, window, app, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+
+    async fn managed_startup_inner(
         options: Option<serde_json::Value>,
         launch_id: Option<String>,
         window: tauri::WebviewWindow,

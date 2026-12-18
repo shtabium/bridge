@@ -12,6 +12,7 @@ import {
   languages,
   catalogs,
 } from "../src/index.js";
+import { errorText } from "../src/errors.js";
 import { languageController } from "../src/controller.js";
 import { IntlMessageFormat } from "intl-messageformat";
 import { parse } from "@formatjs/icu-messageformat-parser";
@@ -190,5 +191,31 @@ test("idle preferences update independently of slow status work and dispose thei
     controller.dispose();
     set("en");
     w.happyDOM.abort();
+  }
+});
+
+test("runtime errors use localized guidance without exposing unknown diagnostics", () => {
+  const diagnostic = "Internal Windows activation detail";
+  try {
+    set("ru");
+    assert.equal(
+      errorText({ code: "CODEX_LISTENER_UNCONFIRMED", message: diagnostic }),
+      t("errors.codexListener"),
+    );
+    assert.equal(
+      errorText({ code: "UNKNOWN", message: diagnostic }),
+      t("message.the.operation.failed"),
+    );
+    assert.equal(
+      errorText({ code: "__proto__", message: diagnostic }),
+      t("message.the.operation.failed"),
+    );
+    set("fr");
+    assert.equal(
+      errorText({ code: "CODEX_LISTENER_UNCONFIRMED", message: diagnostic }),
+      t("errors.codexListener"),
+    );
+  } finally {
+    set("en");
   }
 });
