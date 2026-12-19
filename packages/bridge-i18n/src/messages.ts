@@ -1830,4 +1830,5 @@ export interface MessageArguments {
   "errors.codexFocusDenied": Record<string, never>;
   "errors.codexDialogPending": Record<string, never>;
   "errors.bridgePackageIncomplete": Record<string, never>;
+  "errors.codexWindowPending": Record<string, never>;
 }

@@ -781,6 +781,8 @@ mod manager {
             .starts_with("Codex is connected, but Windows did not allow foreground focus")
         {
             "CODEX_FOCUS_DENIED"
+        } else if message.starts_with("Codex is opening.") {
+            "CODEX_WINDOW_PENDING"
         } else if message.starts_with("Codex is waiting for a dialog") {
             "CODEX_DIALOG_PENDING"
         } else if message == "Packaged helper missing beside manager" {
@@ -793,6 +795,15 @@ mod manager {
             "BRIDGE_STARTUP_FAILED"
         };
         serde_json::json!({"code": code, "message": message})
+    }
+
+    #[test]
+    fn launcher_window_pending_preserves_recovery_code() {
+        let message =
+            "Codex is opening. Keep this launcher open and try again when its window is ready.";
+        let failure = launch_failure(message.into());
+        assert_eq!(failure["code"], "CODEX_WINDOW_PENDING");
+        assert_eq!(failure["message"], message);
     }
 
     #[tauri::command]

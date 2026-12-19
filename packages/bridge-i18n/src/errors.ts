@@ -10,6 +10,7 @@ const codes: Record<string, keyof MessageArguments> = {
   BRIDGE_RUNTIME_PENDING: "errors.bridgeRuntimePending",
   BRIDGE_CLEANUP_PENDING: "errors.bridgeCleanupPending",
   CODEX_FOCUS_DENIED: "errors.codexFocusDenied",
+  CODEX_WINDOW_PENDING: "errors.codexWindowPending",
   CODEX_DIALOG_PENDING: "errors.codexDialogPending",
   BRIDGE_PACKAGE_INCOMPLETE: "errors.bridgePackageIncomplete",
   BRIDGE_OPERATION_BUSY: "operation.busy",

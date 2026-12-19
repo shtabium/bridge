@@ -198,6 +198,20 @@ test("runtime errors use localized guidance without exposing unknown diagnostics
   const diagnostic = "Internal Windows activation detail";
   try {
     set("ru");
+    assert.equal(
+      errorText({ code: "CODEX_WINDOW_PENDING", message: diagnostic }),
+      "Codex открывается. Оставьте лаунчер открытым и повторите попытку, когда окно Codex будет готово.",
+    );
+    for (const { id } of languages) {
+      set(id);
+      assert.equal(
+        errorText({ code: "CODEX_WINDOW_PENDING", message: diagnostic }, () =>
+          t("errors.bridgeStartup"),
+        ),
+        t("errors.codexWindowPending"),
+      );
+    }
+    set("ru");
     assert.match(
       errorText({ code: "CODEX_COMPOSER_UNSUPPORTED", message: diagnostic }),
       /рабочее пространство Codex/,

@@ -1213,5 +1213,6 @@
   "errors.bridgeCleanupPending": "Die Bridge-Oberfläche wird noch bereinigt. Lassen Sie Codex geöffnet und prüfen Sie die Verbindung vor einem erneuten Versuch.",
   "errors.codexFocusDenied": "Codex ist verbunden, aber Windows hat den Vordergrundfokus verweigert. Wählen Sie das Codex-Fenster aus.",
   "errors.codexDialogPending": "Codex wartet auf einen Dialog. Schließen Sie diesen Vorgang ab, bevor Sie fortfahren.",
-  "errors.bridgePackageIncomplete": "Die Bridge-Hilfskomponente fehlt. Installieren Sie Bridge erneut oder entpacken Sie das vollständige ZIP-Archiv in einen neuen Ordner."
+  "errors.bridgePackageIncomplete": "Die Bridge-Hilfskomponente fehlt. Installieren Sie Bridge erneut oder entpacken Sie das vollständige ZIP-Archiv in einen neuen Ordner.",
+  "errors.codexWindowPending": "Codex wird geöffnet. Lassen Sie den Launcher geöffnet und versuchen Sie es erneut, sobald das Codex-Fenster bereit ist."
 }

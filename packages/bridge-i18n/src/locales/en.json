@@ -1213,5 +1213,6 @@
   "errors.bridgeCleanupPending": "Bridge UI cleanup is pending. Keep Codex open and check the connection before retrying.",
   "errors.codexFocusDenied": "Codex is connected, but Windows refused foreground focus. Select the Codex window to continue.",
   "errors.codexDialogPending": "Codex is waiting for a dialog. Finish it before continuing.",
-  "errors.bridgePackageIncomplete": "The Bridge helper is missing. Reinstall Bridge or extract the complete ZIP into a new folder."
+  "errors.bridgePackageIncomplete": "The Bridge helper is missing. Reinstall Bridge or extract the complete ZIP into a new folder.",
+  "errors.codexWindowPending": "Codex is opening. Keep this launcher open and try again when its window is ready."
 }

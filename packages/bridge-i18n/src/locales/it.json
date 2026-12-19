@@ -1213,5 +1213,6 @@
   "errors.bridgeCleanupPending": "La pulizia dell’interfaccia Bridge è ancora in corso. Lascia Codex aperto e controlla la connessione prima di riprovare.",
   "errors.codexFocusDenied": "Codex è connesso, ma Windows ha negato il focus in primo piano. Seleziona la finestra Codex per continuare.",
   "errors.codexDialogPending": "Codex è in attesa di una finestra di dialogo. Completa l’azione prima di continuare.",
-  "errors.bridgePackageIncomplete": "Manca il componente ausiliario Bridge. Reinstalla Bridge o estrai l’intero archivio ZIP in una nuova cartella."
+  "errors.bridgePackageIncomplete": "Manca il componente ausiliario Bridge. Reinstalla Bridge o estrai l’intero archivio ZIP in una nuova cartella.",
+  "errors.codexWindowPending": "Codex si sta aprendo. Lascia aperto il launcher e riprova quando la finestra di Codex sarà pronta."
 }

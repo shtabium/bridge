@@ -1213,5 +1213,6 @@
   "errors.bridgeCleanupPending": "Очищення інтерфейсу Bridge ще триває. Залиште Codex відкритим і перевірте з’єднання перед повторною спробою.",
   "errors.codexFocusDenied": "Codex підключено, але Windows не дозволила вивести його на передній план. Виберіть вікно Codex для продовження.",
   "errors.codexDialogPending": "Codex очікує завершення дії в діалоговому вікні. Завершіть її перед продовженням.",
-  "errors.bridgePackageIncomplete": "Допоміжний компонент Bridge відсутній. Перевстановіть Bridge або розпакуйте весь ZIP-архів у нову папку."
+  "errors.bridgePackageIncomplete": "Допоміжний компонент Bridge відсутній. Перевстановіть Bridge або розпакуйте весь ZIP-архів у нову папку.",
+  "errors.codexWindowPending": "Codex відкривається. Залиште лаунчер відкритим і повторіть спробу, коли вікно Codex буде готове."
 }
