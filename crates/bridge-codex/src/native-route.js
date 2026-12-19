@@ -476,13 +476,13 @@
     if (disposalRequested) return false;
     try {
       const key = document.documentElement.dataset.shtabiumRoutingScope;
-      try {
-        const raw = key?.startsWith('shtabium.routing.v1:') && localStorage.getItem(key);
-        const scoped = raw && raw.length <= 8192 ? JSON.parse(raw)?.defaultRoute : null;
-        if (scoped === 'native' || scoped === 'development') return scoped === 'development';
-      } catch { /* Older or invalid scoped preferences fall back to the legacy key. */ }
-      const value = localStorage.getItem('shtabium.bridge.default-route');
-      return value === 'development' || value?.endsWith('_development');
+      const raw = key?.startsWith('shtabium.routing.v1:') && localStorage.getItem(key);
+      if (!raw || raw.length > 8192) return false;
+      const value = JSON.parse(raw);
+      const id = v => v === null || typeof v === 'string' && v.length > 0 && v.length <= 512;
+      return value?.defaultRoute === 'development' && id(value.provider) && id(value.model) &&
+        id(value.route) && [1000,1000000].includes(value.unit) &&
+        (!('fallback' in value) || typeof value.fallback === 'boolean');
     } catch { return false; }
   };
   const externalFor = (value, fiber) => {
@@ -911,11 +911,15 @@
     const existing = waitingSends.get(composerId);
     if (existing) return existing.promise;
     let timer;
-    const pending = {};
+    const pending = {scope:document.documentElement.dataset.shtabiumRoutingScope};
     pending.promise = new Promise((resolve, reject) => {
       pending.reject = reject;
       pending.ready = () => {
         if (waitingSends.get(composerId) !== pending || pending.dispatching || disposalRequested) return;
+        if (pending.scope !== document.documentElement.dataset.shtabiumRoutingScope) {
+          reject(Error('The routing account changed; no message was sent.'));
+          return;
+        }
         const path = globalScope().get(shared.routeAtom)?.pathname;
         if (draftAt(path)?.clientThreadId !== composerId && !isComposerPath(path, composerId)) {
           reject(Error('The draft is no longer selected; no message was sent.'));
@@ -1066,7 +1070,9 @@
           // Native React eagerly opens a selected chat after it observes
           // needs_resume. That reconnect can subscribe before our provider
           // override, making the engine intentionally ignore the override.
-          const switchOperation = first && typeof first === 'object' && switchRpcCalls.get(first);
+          const permit = first && typeof first === 'object' && switchRpcCalls.get(first);
+          const switchOperation = permit?.method === key ? permit.operation : undefined;
+          if (switchOperation) switchRpcCalls.delete(first);
           if (switching && key === 'resumeConversation' && !switchOperation)
             return Promise.resolve({status:'not-ready',reason:'canceled'});
           if (switching && !key.startsWith('resume'))
@@ -1168,6 +1174,13 @@
   // and its controls without walking the React tree for streamed transcript DOM.
   const composerSelector = '[data-composer-layout],[data-codex-composer]';
   const observer = new MutationObserver(records => {
+    if (records.some(record=>record.attributeName === 'data-shtabium-routing-scope')) {
+      for (const wait of waitingSends.values()) {
+        if (!wait.dispatching && wait.scope !== document.documentElement.dataset.shtabiumRoutingScope)
+          wait.reject(Error('The routing account changed; no message was sent.'));
+      }
+      syncRoute();
+    }
     const relevant = records.filter(({target,type,addedNodes,removedNodes}) => {
       if (type === 'attributes') return !!target.closest(composerSelector);
       return [...addedNodes,...removedNodes].some(node => node.nodeType === 1 &&
@@ -1200,6 +1213,7 @@
     if (identityTimer) return;
     identityTimer = setTimeout(() => { identityTimer = undefined; if (alive) observeIdentity(); }, 80);
   });
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-shtabium-routing-scope']});
   observer.observe(document.getElementById('root'), {childList: true, subtree: true,
     attributes: true, attributeOldValue: true, attributeFilter: ['disabled','aria-disabled']});
   let previousQuota;
@@ -1525,19 +1539,22 @@
         attempts.set(operation, {identity, state:'refused', phase:'settled', capacityReached:true});
         return this.switchThreadStatus(operation);
       }
+      const rpc = shared.rpcGetter(globalScope(), 'local');
+      // Direct renderer queues cannot correlate the RPC generated asynchronously
+      // by resumeConversation with its originating call. Keep the existing chat
+      // intact and offer the native fork on those builds.
+      if (!rpcFacades.has(rpc)) {
+        if (prior) return {state:'uncertain', reason:'The original switch requires a request-scoped resume boundary.'};
+        attempts.set(operation,{identity,state:'refused',phase:'settled',reason:'This Codex build cannot safely switch the saved chat in place.'});
+        return this.switchThreadStatus(operation);
+      }
       const entry = prior ?? {identity, params, state:'pending', phase:'checking_idle'};
       entry.reconcileVersion = 7;
       attempts.set(operation, entry);
-      const rpc = shared.rpcGetter(globalScope(), 'local');
-      const switchResume = (method, request, provider, model) => {
-        if (rpcFacades.has(rpc)) {
-          switchRpcCalls.set(request,operation);
-          return rpc[method](request);
-        }
-        // Older renderers send via the prototype queue instead of the remote
-        // manager facade. Grant the same permission to its one exact resume.
-        return providerAdmission.runDirectSwitchResume(params.threadId,operation,provider,model,
-          () => rpc[method](request));
+      const switchResume = (method, request) => {
+        switchRpcCalls.set(request,{operation,method});
+        try { return rpc[method](request); }
+        finally { switchRpcCalls.delete(request); }
       };
       // Only observations have a deadline. An interrupted mutation may still
       // complete; its original receipt remains the authority.
@@ -1594,7 +1611,7 @@
           const request = {conversationId:params.threadId,
             intent:'open',preserveServerConfiguration:true,
             workspaceRoots:effective.runtimeWorkspaceRoots ?? [effective.cwd]};
-          const result = await switchResume('resumeConversation',request,effective.modelProvider,null);
+          const result = await switchResume('resumeConversation',request);
           entry.hydratedSettings = result?.status === 'ready' ? effective : null;
           return result;
         }
@@ -1842,7 +1859,7 @@
           entry.phase = 'resuming';
           entry.providerAttempted = true;
           let after;
-          try { after = await switchResume('resumeThread',params,params.modelProvider,params.model); }
+          try { after = await switchResume('resumeThread',params); }
           catch (error) {
             // Admission can refuse locally after the preflight. A proven
             // unsubmitted request only needs to restore the earlier subscription.

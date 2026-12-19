@@ -190,21 +190,15 @@ export function mountBridgeUI(
       /* Another owned root may have registered it already. */
     }
   }
-  const routePreferenceKey = "shtabium.bridge.default-route";
   const storedRoutePreference = (): "native" | "development" | null => {
+    if (!routingPreferenceScope) return null;
     try {
-      const storage = document.defaultView?.localStorage;
-      const scoped = readRoutingPreferences(
-        storage,
-        routingPreferenceScope,
-      )?.defaultRoute;
-      if (scoped) return scoped;
-      const value = storage?.getItem(routePreferenceKey);
-      if (value === "native" || value === "development") return value;
-      // Older internal builds used a provider-specific development suffix.
-      // Treat any legacy development preference as the neutral route and save
-      // the neutral value on the next explicit selection.
-      return value?.endsWith("_development") ? "development" : null;
+      return (
+        readRoutingPreferences(
+          document.defaultView?.localStorage,
+          routingPreferenceScope,
+        )?.defaultRoute ?? null
+      );
     } catch {
       return null;
     }
@@ -212,7 +206,6 @@ export function mountBridgeUI(
   const saveRoutePreference = (route: "native" | "development") => {
     try {
       const storage = document.defaultView?.localStorage;
-      storage?.setItem(routePreferenceKey, route);
       const saved = readRoutingPreferences(storage, routingPreferenceScope);
       if (routingPreferenceScope)
         storage?.setItem(
@@ -241,6 +234,7 @@ export function mountBridgeUI(
   let refreshSequence = 0;
   type AutomaticRoute = {
     composer: string;
+    scope: string;
     attempts: number;
     waiting: boolean;
     failure?: OperationResult["error"];
@@ -692,6 +686,10 @@ export function mountBridgeUI(
     const scope = routingScope(value);
     if (scope === routingPreferenceScope) return false;
     routingPreferenceScope = scope;
+    clearTimeout(automaticRouteTimer);
+    automaticRoute = undefined;
+    model = "gpt-6-astra";
+    channel = "cheaper";
     document.documentElement.dataset.shtabiumRoutingScope = scope;
     unit = 1000000;
     hostedProviderId = hostedModelId = hostedRouteId = null;
@@ -3696,6 +3694,7 @@ export function mountBridgeUI(
   type OperationSource = {
     scope: string;
     savedChatScope: string | null;
+    routingScope: string;
     thread: string | null;
   };
   let pendingCommand: Command | null = null;
@@ -4004,6 +4003,7 @@ export function mountBridgeUI(
       : snapshot && {
           scope: operationScope(snapshot),
           savedChatScope: savedChatScope(snapshot),
+          routingScope: routingPreferenceScope,
           thread: snapshot.visible.thread_id,
         };
     const selectedThread = source?.thread ?? undefined;
@@ -4163,6 +4163,7 @@ export function mountBridgeUI(
         (snapshot === null || result.snapshot.revision >= snapshot.revision)
       ) {
         byokCatalogChanged = byokProvidersChanged(snapshot, result.snapshot);
+        restoreRoutingPreferences(result.snapshot);
         snapshot = result.snapshot;
         if (byokCatalogChanged) refreshModelsView?.();
         language.observe(result.snapshot.language);
@@ -4196,7 +4197,14 @@ export function mountBridgeUI(
       ) {
         const chosen = result.snapshot?.selected.route;
         const currentRoute = !isNativeReturn || returnStillVisible;
-        if (chosen && currentRoute && !automaticAttempt)
+        if (
+          chosen &&
+          currentRoute &&
+          !automaticAttempt &&
+          source?.routingScope === routingPreferenceScope &&
+          routeSnapshot &&
+          routingScope(routeSnapshot) === routingPreferenceScope
+        )
           saveRoutePreference(chosen === "native" ? "native" : "development");
         if (
           chosen === "native" &&
@@ -4286,6 +4294,11 @@ export function mountBridgeUI(
     navigation: number,
   ) {
     const observedNavigation = navigationVersion;
+    if (
+      result.snapshot &&
+      routingScope(result.snapshot) !== routingPreferenceScope
+    )
+      return false;
     if (navigation === observedNavigation) return true;
     // Native navigation notifications also cover same-composer settings and
     // quota refreshes. Only an observed identity change invalidates preparation.
@@ -4296,6 +4309,7 @@ export function mountBridgeUI(
       return (
         observedNavigation === navigationVersion &&
         sameContext(observed.context, prepared.context) &&
+        routingScope(observed) === routingScope(prepared) &&
         observed.visible.thread_id === prepared.visible.thread_id &&
         observed.visible.composer_id === prepared.visible.composer_id
       );
@@ -4336,6 +4350,7 @@ export function mountBridgeUI(
   ) {
     const captured = structuredClone(context);
     const source = snapshot?.visible.thread_id;
+    const preferenceScope = routingPreferenceScope;
     const epoch = lifecycleEpoch;
     let result: Awaited<ReturnType<typeof attempt>> = recheckSelection;
     for (const delay of [0, 80, 160, 320, 640, 1000]) {
@@ -4344,6 +4359,7 @@ export function mountBridgeUI(
         disposed ||
         pending ||
         epoch !== lifecycleEpoch ||
+        routingPreferenceScope !== preferenceScope ||
         !sameContext(captured, context) ||
         (navigationContext && !sameContext(navigationContext, captured))
       )
@@ -4364,6 +4380,10 @@ export function mountBridgeUI(
           )
             continue;
           if (source && current.visible.thread_id !== source) return null;
+          if (routingScope(current) !== preferenceScope) {
+            navigationPending = true;
+            return null;
+          }
           snapshot = current;
           if (
             replacementComposer &&
@@ -4420,6 +4440,7 @@ export function mountBridgeUI(
     const target = structuredClone(targetOverride ?? destination());
     const attempt = async () => {
       const fresh = isFreshComposer();
+      const preferenceScope = routingPreferenceScope;
       const navigation = navigationVersion;
       const result = await invoke(
         {
@@ -4429,6 +4450,7 @@ export function mountBridgeUI(
         false,
         automatic,
       );
+      if (preferenceScope !== routingPreferenceScope) return null;
       if (!result || retryableSwitchRejection(result)) return result;
       const expectedThread = snapshot?.visible.thread_id ?? null;
       const expectedComposer = snapshot?.visible.composer_id ?? null;
@@ -11754,6 +11776,7 @@ export function mountBridgeUI(
     return (
       !disposed &&
       automaticRoute === attempt &&
+      attempt.scope === routingPreferenceScope &&
       snapshot?.visible.thread_id === null &&
       snapshot.visible.composer_id === attempt.composer
     );
@@ -11802,14 +11825,21 @@ export function mountBridgeUI(
     if (
       !composer ||
       composer !== automaticRoute?.composer ||
+      automaticRoute.scope !== routingPreferenceScope ||
       storedRoutePreference() !== "development"
     ) {
       clearTimeout(automaticRouteTimer);
       automaticRoute = !composer
         ? undefined
-        : pendingAutomatic?.composer === composer
+        : pendingAutomatic?.composer === composer &&
+            pendingAutomatic.scope === routingPreferenceScope
           ? pendingAutomatic
-          : { composer, attempts: 0, waiting: false };
+          : {
+              composer,
+              scope: routingPreferenceScope,
+              attempts: 0,
+              waiting: false,
+            };
     }
     const attempt = automaticRoute;
     if (

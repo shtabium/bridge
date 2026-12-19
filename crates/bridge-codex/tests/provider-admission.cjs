@@ -263,9 +263,23 @@ test('a provider switch reserves only its chat across windows and permits its ow
   await b.client.enqueueRequest('turn/start',{threadId:'b'});
   await a.state.operation('thread/resume',{threadId:'a',modelProvider:'provider_b'},
    (_confirm,params)=>a.remote('thread/resume',params), 'switch-a');
-  await a.state.runDirectSwitchResume('a','switch-a','provider_b','picked',()=>
-   a.client.enqueueRequest('thread/resume',{threadId:'a',modelProvider:'provider_b',model:'picked'}));
+  const exactParams={threadId:'a',modelProvider:'provider_b',model:'picked'};
+  let enterResume, allowResume;
+  const entered=new Promise(resolve=>{enterResume=resolve;});
+  const gate=new Promise(resolve=>{allowResume=resolve;});
+  const switching=a.state.operation('thread/resume',exactParams,async (_confirm,params)=>{
+   enterResume();await gate;return a.remote('thread/resume',params);
+  },'switch-a');
+  await entered;
+  // Identical same-window and cross-window reconnects queue while the exact
+  // switch RPC is awaiting its native response; neither owns the reservation.
+  const sameWindow=assert.rejects(a.client.enqueueRequest('thread/resume',{...exactParams}),/Chat is busy/);
+  const otherWindow=assert.rejects(b.client.enqueueRequest('thread/resume',{...exactParams}),/Chat is busy/);
+  allowResume();
+  await switching;
+  await Promise.all([sameWindow,otherWindow]);
   await release();
+  await assert.rejects(a.state.operation('thread/resume',exactParams,()=>assert.fail('released switch dispatched'),'switch-a'),/Chat is busy/);
   await b.client.enqueueRequest('turn/start',{threadId:'a'});
  }finally{release?.();a.state.dispose();b.state.dispose();}
 });

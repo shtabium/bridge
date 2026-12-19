@@ -8,13 +8,13 @@ Release notes follow the changes shipped in each public version.
 
 - **First message in a new chat.** When Shtabium or BYOK is the selected default, the first send waits for the external route to be ready and creates the chat with that provider, even if Codex recreates its editor. If route preparation fails, the draft remains available for retry.
 - **Saved-chat provider switching.** Native route switching now requires an idle chat. Bridge no longer interrupts an active response automatically when switching. Sending, reconnecting and provider changes are coordinated across Codex windows to prevent conflicting operations on the same thread.
-- Preserve pending switch reservations through adapter disposal and reattachment, and reconcile uncertain operations before allowing another switch or send.
+- Preserve pending switch reservations through adapter disposal and reattachment, and reconcile uncertain operations before allowing another switch or send. Bind resume permission to the exact switch RPC so an automatic reconnect cannot intercept it. Older renderer paths without an identifiable resume boundary offer a native fork.
 - **Windows startup.** Bridge automatically relaunches with ordinary user permissions when opened as administrator, using the interactive Windows account and session. This fixes elevation-related startup and Codex connection problems. Trusted listener discovery works independently of the launcher's elevation.
 - Recover the launcher from stale startup failures when a connection becomes ready again, including during background reconciliation.
 
 ### Minor fixes
 
-- Preserve the selected default route in scoped routing preferences and accept previously saved settings.
+- Preserve the selected default route for each account or connection profile. A new account starts with native routing until it explicitly chooses a provider. Previously saved scoped preferences are retained.
 - Keep the matching native quota warning suppressed for fresh composers using an external default.
 - Refresh saved-chat switch availability as the turn settles, and add an accessible help icon explaining how to stop the current turn before switching.
 - Keep the existing Bridge route's model and provider controls available during responses, with changes applied to subsequent requests.

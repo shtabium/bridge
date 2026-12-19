@@ -70,14 +70,6 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
     });
   });
   state.switchBlocked = async thread => state.hasUnconfirmedRequest() || await switchHeld(thread);
-  const directSwitchResumes = new Map();
-  state.runDirectSwitchResume = async (thread, operation, provider, model, execute) => {
-    if (switchOwners.get(thread) !== operation) throw busySwitch();
-    const permit = {operation, provider, model};
-    directSwitchResumes.set(thread,permit);
-    try { return await execute(); }
-    finally { if (directSwitchResumes.get(thread) === permit) directSwitchResumes.delete(thread); }
-  };
   const clearFence = id => {
     try {
       if (JSON.parse(localStorage.getItem(fenceKey))?.id !== String(id)) return false;
@@ -197,8 +189,8 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
           admissionBlocked: true,
         });
       }
-      if (params?.threadId && await switchHeld(params.threadId) &&
-          !(switchOperation && switchOwners.get(params.threadId) === switchOperation)) throw busySwitch();
+      if (switchOperation ? switchOwners.get(params?.threadId) !== switchOperation
+        : params?.threadId && await switchHeld(params.threadId)) throw busySwitch();
       let provider=params?.modelProvider??params?.config?.model_provider??null, cwd=params?.cwd, seenProvider;
       if (params?.threadId) {
         // Exact request identity, never the selected tab or last-used provider.
@@ -271,14 +263,7 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
   };
   const wrapped=function(method,params,...tail){
     if(this.hostId!=='local'||!methods.has(method))return Reflect.apply(original,this,[method,params,...tail]);
-    const permit = method === 'thread/resume' && directSwitchResumes.get(params?.threadId);
-    const provider = params?.modelProvider ?? params?.config?.model_provider ?? null;
-    const authorized = permit && (permit.provider === provider ||
-      permit.model == null && provider == null) &&
-      (permit.model == null || permit.model === params?.model);
-    if (authorized) directSwitchResumes.delete(params.threadId);
-    return admit(method,params,tail,(options,_confirm,next)=>Reflect.apply(original,this,[method,next,options,...tail.slice(1)]),
-      authorized ? permit.operation : undefined);
+    return admit(method,params,tail,(options,_confirm,next)=>Reflect.apply(original,this,[method,next,options,...tail.slice(1)]));
   };
   // Desktop's host client can run in another JS realm. Its remote manager does
   // not share the renderer queue prototype, so guard that boundary explicitly.
