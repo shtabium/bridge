@@ -40,6 +40,9 @@ const listeners = new Set<() => void>();
 const formats = new Map<string, IntlMessageFormat>();
 const bindings = new WeakMap<Node, Map<string, () => void>>();
 const nodes = new Set<WeakRef<Node>>();
+const collectedNodes = new FinalizationRegistry<WeakRef<Node>>((ref) => {
+  nodes.delete(ref);
+});
 const textNodes = new WeakMap<Node, Text>();
 export function currentLocale() {
   return locale;
@@ -133,7 +136,9 @@ function remember(node: Node, slot: string, update: () => void) {
   if (!slots) {
     slots = new Map();
     bindings.set(node, slots);
-    nodes.add(new WeakRef(node));
+    const ref = new WeakRef(node);
+    nodes.add(ref);
+    collectedNodes.register(node, ref);
   }
   slots.set(slot, update);
   update();

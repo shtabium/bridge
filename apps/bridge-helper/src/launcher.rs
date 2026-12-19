@@ -477,7 +477,7 @@ pub fn monitor(control: Arc<Mutex<Control>>) {
                 Duration::from_millis(800),
             );
             if result.is_ok() {
-                retry_delay = Duration::from_millis(500);
+                retry_delay = Duration::from_secs(if cfg!(target_os = "macos") { 2 } else { 1 });
             } else {
                 retry_delay = (retry_delay + retry_delay).min(Duration::from_secs(8));
             }

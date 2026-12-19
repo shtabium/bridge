@@ -373,7 +373,7 @@ impl Control {
             )?;
             self.ensure_thread_provider(&candidate)?;
             self.scoped_resolver
-                .stage_switch(&source)
+                .stage_rebind(&source)
                 .map_err(|_| uncertain("Switch credentials require reconciliation"))?;
             if let Err(error) = self.issue_route(
                 source.clone(),

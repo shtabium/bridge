@@ -144,19 +144,43 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
       (value.provider===null || typeof value.provider==='string') ? value : null;} catch{return null;}
   };
   let focusEpoch=0;
-  state.syncFocus = async () => {
-    const epoch=++focusEpoch;
+  let focusReads = 0, queuedFocus;
+  const syncFocusedProvider = async epoch => {
     if (!state.alive || !document.hasFocus() || document.visibilityState === 'hidden') return;
     const focus = await state.focusedProvider();
-    if (!focus || epoch!==focusEpoch || !document.hasFocus()) return;
+    if (!state.alive || !focus || epoch!==focusEpoch || !document.hasFocus()) return;
     if(focus.threadId)state.rememberThread(focus.threadId,focus.provider,focus.cwd);
     const intent = {id:crypto.randomUUID(),provider:focus.provider,cwd:focus.cwd??null};
     localStorage.setItem(intentKey,JSON.stringify(intent));
     return navigator.locks.request(lock,async()=>{
-      if (!state.alive || readIntent()?.id !== intent.id) return;
+      if (!state.alive || epoch !== focusEpoch || readIntent()?.id !== intent.id) return;
       if(localStorage.getItem(fenceKey))throw Error('An earlier native request requires reconciliation before switching providers');
       await select(client,intent.provider,intent.cwd);
     });
+  };
+  const runFocus = epoch => {
+    focusReads++;
+    return syncFocusedProvider(epoch).finally(() => {
+      focusReads--;
+      if (queuedFocus) {
+        const queued = queuedFocus;
+        queuedFocus = undefined;
+        if (state.alive) runFocus(focusEpoch).then(queued.resolve, queued.reject);
+        else queued.resolve();
+      }
+    });
+  };
+  state.syncFocus = () => {
+    const epoch = ++focusEpoch;
+    if (focusReads < 2) return runFocus(epoch);
+    // One stale read must not block a newly focused chat, but further events
+    // share one latest-only observation instead of growing the native queue.
+    if (!queuedFocus) {
+      let resolve, reject;
+      const promise = new Promise((ok, fail) => {resolve=ok;reject=fail;});
+      queuedFocus = {promise,resolve,reject};
+    }
+    return queuedFocus.promise;
   };
   let focusRestorePending = false;
   const restoreFocusedProvider = () => {

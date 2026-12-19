@@ -132,36 +132,49 @@ pub fn running_pids(installation: &DesktopInstallation) -> Result<Vec<u32>, Stri
 
 pub struct MacProcessLifetime {
     pid: u32,
-    identity: String,
+    identity: (u64, u64, u32),
 }
 impl MacProcessLifetime {
     pub fn track(pid: u32) -> Result<Self, String> {
-        let identity = process_identity(pid)?;
-        if identity.is_empty() {
-            return Err("Desktop process lifetime unavailable".into());
+        // Attest the executable once. Frequent lifetime probes use the kernel's
+        // start timestamp and UID, including protection against PID reuse.
+        let identity = process_identity(pid).ok_or("Desktop process lifetime unavailable")?;
+        let raw = output("/bin/ps", &["-p", &pid.to_string(), "-o", "uid=,comm="])?;
+        if !raw.contains("/Contents/MacOS/ChatGPT") {
+            return Err("Desktop process identity changed".into());
+        }
+        if process_identity(pid) != Some(identity) || identity.2 != own_uid() {
+            return Err("Desktop process owner changed".into());
         }
         Ok(Self { pid, identity })
     }
     pub fn stopped(&self) -> bool {
         match process_identity(self.pid) {
-            Ok(current) => current != self.identity,
-            Err(_) => Command::new("/bin/kill")
-                .args(["-0", &self.pid.to_string()])
-                .status()
-                .is_ok_and(|status| !status.success()),
+            Some(identity) => identity != self.identity,
+            None => {
+                let result = unsafe { libc::kill(self.pid as libc::pid_t, 0) };
+                result != 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+            }
         }
     }
 }
-fn process_identity(pid: u32) -> Result<String, String> {
-    let raw = output(
-        "/bin/ps",
-        &["-p", &pid.to_string(), "-o", "lstart=,uid=,comm="],
-    )?;
-    let identity = raw.trim().to_owned();
-    if identity.is_empty() || !identity.contains("/Contents/MacOS/ChatGPT") {
-        return Err("Desktop process identity changed".into());
+fn process_identity(pid: u32) -> Option<(u64, u64, u32)> {
+    let mut info = std::mem::MaybeUninit::<libc::proc_bsdinfo>::uninit();
+    let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
+    let read = unsafe {
+        libc::proc_pidinfo(
+            pid.try_into().ok()?,
+            libc::PROC_PIDTBSDINFO,
+            0,
+            info.as_mut_ptr().cast(),
+            size,
+        )
+    };
+    if read != size {
+        return None;
     }
-    Ok(identity)
+    let info = unsafe { info.assume_init() };
+    Some((info.pbi_start_tvsec, info.pbi_start_tvusec, info.pbi_uid))
 }
 
 fn listener_ports(pid: u32) -> Result<Vec<u16>, String> {

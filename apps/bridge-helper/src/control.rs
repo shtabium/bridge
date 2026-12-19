@@ -1575,6 +1575,13 @@ if self.attachments.iter().any(|a|!a.active.load(Ordering::SeqCst)&&a.owns_ui())
         self.store
             .store(&result)
             .map_err(|_| "Operation persistence requires reconciliation")?;
+        if request.expected_visible_composer.is_some()
+            && matches!(request.command, Command::ReturnNative)
+            && result.state == OperationState::Committed
+            && let Some(session) = self.routes.session.as_mut()
+        {
+            session.retire_native_return(&result.operation_id);
+        }
         if request.expected_visible_thread.is_some()
             && matches!(
                 request.command,
@@ -2365,11 +2372,16 @@ fn recover_ui_cleanup(
     cleaned: &AtomicBool,
 ) {
     let mut delay = std::time::Duration::from_millis(250);
-    while !owner.stopped() && session.dispose().is_err() {
+    for _ in 0..8 {
+        if owner.stopped() || session.dispose().is_ok() {
+            cleaned.store(true, Ordering::SeqCst);
+            return;
+        }
         std::thread::sleep(delay);
         delay = (delay * 2).min(std::time::Duration::from_secs(4));
     }
-    cleaned.store(true, Ordering::SeqCst);
+    // Dropping the failed session releases transports. Attachment retains its
+    // ownership fence until process exit, rather than claiming UI was removed.
 }
 
 #[cfg(test)]

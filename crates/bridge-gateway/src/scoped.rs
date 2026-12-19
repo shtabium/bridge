@@ -43,7 +43,12 @@ pub struct IssuedThreadCredential {
 #[derive(Default)]
 pub struct ThreadScopedResolver {
     bindings: Mutex<HashMap<String, ActiveBinding>>,
-    staged: Mutex<Vec<Context>>,
+    staged: Mutex<Vec<StagedSwitch>>,
+}
+struct StagedSwitch {
+    context: Context,
+    rebind: bool,
+    replacement: Option<ThreadBinding>,
 }
 struct ActiveBinding {
     binding: ThreadBinding,
@@ -118,19 +123,37 @@ impl ThreadScopedResolver {
         Ok(())
     }
 
-    fn install(&self, binding: ThreadBinding, bearer: &str) -> Result<(), ErrorCode> {
-        let staged = self
+    fn install(&self, binding: ThreadBinding, bearer: &str) -> Result<String, ErrorCode> {
+        let mut staged = self
             .staged
             .lock()
             .map_err(|_| ErrorCode::OperationIndeterminate)?;
-        let candidate = staged.contains(&binding.context);
-        if !candidate && staged.iter().any(|old| same_scope(old, &binding.context)) {
+        let candidate = staged.iter().any(|old| old.context == binding.context);
+        if !candidate
+            && staged
+                .iter()
+                .any(|old| same_scope(&old.context, &binding.context))
+        {
             return Err(ErrorCode::OperationIndeterminate);
         }
         let mut bindings = self
             .bindings
             .lock()
             .map_err(|_| ErrorCode::OperationIndeterminate)?;
+        if let Some(transaction) = staged
+            .iter_mut()
+            .find(|old| old.context == binding.context && old.rebind)
+        {
+            let mut active = bindings.iter().filter(|(_, old)| {
+                !old.staged && same_scope(&old.binding.context, &binding.context)
+            });
+            let (cached, _) = active.next().ok_or(ErrorCode::ContextChanged)?;
+            if active.next().is_some() {
+                return Err(ErrorCode::OperationIndeterminate);
+            }
+            transaction.replacement = Some(binding);
+            return Ok(cached.clone());
+        }
         bindings.retain(|_, old| !same_scope(&old.binding.context, &binding.context) || candidate);
         bindings.insert(
             bearer.to_owned(),
@@ -139,12 +162,18 @@ impl ThreadScopedResolver {
                 staged: candidate,
             },
         );
-        Ok(())
+        Ok(bearer.to_owned())
     }
 
     /// The helper holds exact-thread admission paused throughout this transaction.
     /// Candidate issuance must not revoke a working source before native acknowledgment.
     pub fn stage_switch(&self, context: &Context) -> Result<(), ErrorCode> {
+        self.stage(context, false)
+    }
+    pub fn stage_rebind(&self, context: &Context) -> Result<(), ErrorCode> {
+        self.stage(context, true)
+    }
+    fn stage(&self, context: &Context, rebind: bool) -> Result<(), ErrorCode> {
         if context.thread_id.is_none() || context.session_id.is_none() {
             return Err(ErrorCode::InvalidRequest);
         }
@@ -152,13 +181,21 @@ impl ThreadScopedResolver {
             .staged
             .lock()
             .map_err(|_| ErrorCode::OperationIndeterminate)?;
-        if staged.contains(context) {
-            return Ok(());
+        if let Some(old) = staged.iter().find(|old| &old.context == context) {
+            return if old.rebind == rebind {
+                Ok(())
+            } else {
+                Err(ErrorCode::OperationIndeterminate)
+            };
         }
-        if staged.iter().any(|old| same_scope(old, context)) {
+        if staged.iter().any(|old| same_scope(&old.context, context)) {
             return Err(ErrorCode::OperationIndeterminate);
         }
-        staged.push(context.clone());
+        staged.push(StagedSwitch {
+            context: context.clone(),
+            rebind,
+            replacement: None,
+        });
         Ok(())
     }
     pub fn finish_switch(&self, context: &Context, commit: bool) -> Result<(), ErrorCode> {
@@ -168,8 +205,15 @@ impl ThreadScopedResolver {
             .map_err(|_| ErrorCode::OperationIndeterminate)?;
         // Finalization can be replayed after the durable route write. Never
         // revoke anything on an already finalized transaction.
-        if !staged.contains(context) {
+        if !staged.iter().any(|old| &old.context == context) {
             return Ok(());
+        }
+        if commit
+            && staged
+                .iter()
+                .any(|old| &old.context == context && old.rebind)
+        {
+            return Err(ErrorCode::OperationIndeterminate);
         }
         let mut bindings = self
             .bindings
@@ -189,37 +233,37 @@ impl ThreadScopedResolver {
                 !old.staged
             }
         });
-        staged.retain(|old| old != context);
+        staged.retain(|old| &old.context != context);
         Ok(())
     }
-    /// Commit a gateway-only selection without changing the engine's bearer.
-    /// Each already-resolved request owns its old binding; future admissions
-    /// through either the cached bearer or the freshly issued bearer use the new one.
+    /// Rebind the existing engine credential. The candidate is never published
+    /// as another bearer and already admitted requests own immutable bindings.
     pub fn finish_rebind(&self, context: &Context) -> Result<(), ErrorCode> {
         let mut staged = self
             .staged
             .lock()
             .map_err(|_| ErrorCode::OperationIndeterminate)?;
-        if !staged.contains(context) {
-            return Err(ErrorCode::ContextChanged);
-        }
+        let transaction = staged
+            .iter()
+            .find(|old| &old.context == context && old.rebind)
+            .ok_or(ErrorCode::ContextChanged)?;
+        let replacement = transaction
+            .replacement
+            .clone()
+            .ok_or(ErrorCode::ContextChanged)?;
         let mut bindings = self
             .bindings
             .lock()
             .map_err(|_| ErrorCode::OperationIndeterminate)?;
-        let replacement = bindings
-            .values()
-            .find(|b| b.staged && b.binding.context == *context)
-            .map(|b| b.binding.clone())
-            .ok_or(ErrorCode::ContextChanged)?;
-        for active in bindings
+        let mut matching = bindings
             .values_mut()
-            .filter(|b| same_scope(&b.binding.context, context))
-        {
-            active.binding = replacement.clone();
-            active.staged = false;
+            .filter(|old| !old.staged && same_scope(&old.binding.context, context));
+        let active = matching.next().ok_or(ErrorCode::ContextChanged)?;
+        if matching.next().is_some() {
+            return Err(ErrorCode::OperationIndeterminate);
         }
-        staged.retain(|c| c != context);
+        active.binding = replacement;
+        staged.retain(|old| &old.context != context);
         Ok(())
     }
     /// Refresh only future admissions. Resolved requests own immutable clones.
@@ -365,7 +409,7 @@ impl ThreadScopedResolver {
         // Route revisions/generations are replaced only after privileged safe-boundary checks.
         // Explicit route changes still rotate their bearer. Restart restoration uses
         // `issue_existing` so the already-running Desktop renderer keeps working.
-        self.install(binding, &bearer)?;
+        let bearer = self.install(binding, &bearer)?;
         Ok(IssuedThreadCredential {
             bearer: Secret::new(bearer.into_bytes())
                 .map_err(|_| ErrorCode::OperationIndeterminate)?,
@@ -393,7 +437,7 @@ impl ThreadScopedResolver {
         {
             return Err(ErrorCode::InvalidRequest);
         }
-        self.install(binding, value)
+        self.install(binding, value).map(|_| ())
     }
     /// Updates exact-thread preferences for subsequent admissions. A request
     /// already admitted keeps its previous immutable snapshot, even while active.
@@ -599,11 +643,13 @@ mod tests {
         let old = resolver.issue(source.clone(), &probe()).unwrap();
         let bearer = std::str::from_utf8(old.bearer.expose()).unwrap();
         let inflight = resolver.resolve_ingress(bearer, None).unwrap();
-        resolver.stage_switch(&source.context).unwrap();
+        resolver.stage_rebind(&source.context).unwrap();
         let mut changed = source.clone();
         changed.model = ModelId::Astra;
         changed.revision += 1;
         let next = resolver.issue(changed, &probe()).unwrap();
+        assert_eq!(next.bearer.expose(), old.bearer.expose());
+        assert_eq!(resolver.bindings.lock().unwrap().len(), 1);
         assert_eq!(
             resolver.resolve_ingress(bearer, None).unwrap().model_ref,
             inflight.model_ref
@@ -626,6 +672,16 @@ mod tests {
                 .revision,
             4
         );
+        for revision in 5..1005 {
+            resolver.stage_rebind(&source.context).unwrap();
+            let mut changed = source.clone();
+            changed.model = ModelId::Astra;
+            changed.revision = revision;
+            let issued = resolver.issue(changed, &probe()).unwrap();
+            assert_eq!(issued.bearer.expose(), old.bearer.expose());
+            resolver.finish_rebind(&source.context).unwrap();
+            assert_eq!(resolver.bindings.lock().unwrap().len(), 1);
+        }
         // A failed subsequent choice leaves the committed route usable.
         resolver.stage_switch(&source.context).unwrap();
         resolver.issue(source.clone(), &probe()).unwrap();

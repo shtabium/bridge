@@ -223,6 +223,17 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       }
       assert.equal(sendBlocked,'','return to the original store reactivates its mounted reader');
       assert.equal(alternateBlocked,true,'moving away restores the alternate store before disposal');
+      for (let n=0;n<100;n++) {
+        const replacement = createStore();
+        graphs.set(replacement.store,replacement.blocks);
+        globalNode.store=replacement.store;
+        notify();
+        assert.equal(w.__shtabiumNativeRoute.performanceDiagnostics().quotaStores,1);
+      }
+      globalNode.store=store;
+      notify();
+      assert.equal(w.__shtabiumNativeRoute.performanceDiagnostics().quotaReaders,1);
+
     }
     await w.__shtabiumNativeRoute.navigate('child');
     assert.equal(mappings,0);

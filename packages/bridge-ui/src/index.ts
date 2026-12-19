@@ -11535,7 +11535,11 @@ export function mountBridgeUI(
             if (record.attributeName?.startsWith("data-shtabium-native-quota-"))
               return true;
             return (
-              !!target.closest(placementSelector) || containsPlacement(target)
+              !!target.closest(placementSelector) ||
+              (composerAvailable && target.contains(composerSurface)) ||
+              (record.attributeName !== "class" &&
+                record.attributeName !== "style" &&
+                containsPlacement(target))
             );
           }
           const relatedTarget = target.closest(placementSelector);
@@ -11575,9 +11579,29 @@ export function mountBridgeUI(
       "contenteditable",
     ],
   });
+  let eventRefreshRunning = false;
+  let eventRefreshQueued = false;
+  let eventRefreshUsageOnly = true;
+  function scheduleEventRefresh(usageOnly = false) {
+    if (disposed) return;
+    eventRefreshQueued = true;
+    eventRefreshUsageOnly &&= usageOnly;
+    if (eventRefreshRunning) return;
+    eventRefreshRunning = true;
+    void (async () => {
+      while (eventRefreshQueued && !disposed) {
+        const usage = eventRefreshUsageOnly;
+        eventRefreshQueued = false;
+        eventRefreshUsageOnly = true;
+        await refresh(undefined, usage);
+      }
+    })().finally(() => {
+      eventRefreshRunning = false;
+    });
+  }
   const routeObserver = new document.defaultView!.MutationObserver(() => {
     render();
-    void refresh();
+    scheduleEventRefresh();
   });
   routeObserver.observe(document.documentElement, {
     attributes: true,
@@ -11971,7 +11995,7 @@ export function mountBridgeUI(
       if (busy || freshTransition || routeTransition) {
         // The helper also uses this event for asynchronous BYOK probe results.
         navigationPending = true;
-      } else void refresh(undefined, event.event_id.startsWith("usage-"));
+      } else scheduleEventRefresh(event.event_id.startsWith("usage-"));
     } else if (acceptEvent(event, context, snapshot?.revision ?? -1)) {
       // A local Models operation carries its authoritative snapshot in the
       // reply. Its matching event is redundant; refreshing here rebuilds the
@@ -11979,7 +12003,7 @@ export function mountBridgeUI(
       if (busy && preservingSurface) {
         if (event.operation_id && event.operation_id !== activeSurfaceOperation)
           navigationPending = true;
-      } else void refresh();
+      } else scheduleEventRefresh();
     }
   });
   render();

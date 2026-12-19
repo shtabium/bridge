@@ -812,6 +812,11 @@ impl Control {
             .filter(|visible| *visible == composer)
             .map(|_| self.snapshot.clone());
         self.store.store(&result)?;
+        if result.state == OperationState::Committed
+            && let Some(session) = self.routes.session.as_mut()
+        {
+            session.retire_native_return(operation);
+        }
         Ok(Some(result))
     }
 
