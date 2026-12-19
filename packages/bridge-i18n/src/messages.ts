@@ -1089,10 +1089,8 @@ export interface MessageArguments {
     string,
     never
   >;
-  "message.switching.stops.the.current.response.completed.work.is.kept": Record<
-    string,
-    never
-  >;
+  "message.chat.busy": Record<string, never>;
+  "message.stop.current.turn.before.switching": Record<string, never>;
   "message.composer.unavailable": Record<string, never>;
   "message.switch.to.byok": Record<string, never>;
   "message.switch.to.shtabium": Record<string, never>;

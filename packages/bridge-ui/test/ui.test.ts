@@ -7388,6 +7388,52 @@ test("routing choices survive remount and catalog outages, are account scoped, a
   }
 });
 
+test("a busy saved chat disables only the native switch and explains how to stop", async () => {
+  const x = setup("byok-connected");
+  try {
+    x.client.state.visible = {
+      thread_id: "busy-chat",
+      composer_id: null,
+      context_tokens: null,
+      context_limit: null,
+      switch_ready: false,
+    };
+    await x.ui.refresh();
+    const route = () =>
+      x.root.querySelector<HTMLButtonElement>(".route-switch")!;
+    const stylesheet = x.root.querySelector("style")!.textContent!;
+    assert.match(
+      stylesheet,
+      /\.utilities,\.route-actions\{display:flex;align-items:center;gap:4px;flex-wrap:wrap\}/,
+    );
+    assert.match(
+      stylesheet,
+      /\.route-busy-help\{display:inline-grid;place-items:center;width:22px;height:22px;/,
+    );
+    assert.doesNotMatch(stylesheet, /\.utilities,\.route-busy-help/);
+    assert.equal(route().disabled, true);
+    assert.equal(route().textContent, "Chat is busy");
+    assert.equal(
+      x.root
+        .querySelector(".route-busy-help")
+        ?.getAttribute("aria-description"),
+      "Stop the current turn before switching providers.",
+    );
+    assert.equal(
+      x.root.querySelector<HTMLButtonElement>(".routing-grid .picker-trigger")
+        ?.disabled,
+      false,
+    );
+    x.client.state.visible.switch_ready = true;
+    await x.ui.refresh();
+    assert.equal(route().disabled, false);
+    assert.equal(x.root.querySelector(".route-busy-help"), null);
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
 test("a send-locked native editor retains the composer launcher and context pill", async () => {
   const x = setup(
     "selected-not-observed",

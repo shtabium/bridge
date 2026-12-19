@@ -1091,6 +1091,10 @@ export type SupportAttachment = {
 };
 export type VisibleConversation = {
   thread_id: ThreadId | null;
+  /**
+   * Observed availability of a native provider switch for this saved chat.
+   */
+  switch_ready?: boolean;
   composer_id: string | null;
   context_tokens: number | null;
   context_limit: number | null;

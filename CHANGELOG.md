@@ -2,6 +2,14 @@
 
 Release notes follow the changes shipped in each public version.
 
+## Unreleased
+
+- Disable native provider switching while a saved chat is busy, with a tooltip explaining
+  how to make the switch available.
+- Use the selected external route on the first send in a fresh chat, including when
+  Codex recreates its editor.
+- Coordinate provider changes with sending and reconnecting across Desktop windows.
+
 ## 0.1.0
 
 **Keep using Codex Desktop after your quota dies.**

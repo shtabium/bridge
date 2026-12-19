@@ -842,6 +842,10 @@ pub struct CatalogEntry {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 pub struct VisibleConversation {
     pub thread_id: Option<ThreadId>,
+    /// Observed availability of a native provider switch for this saved chat.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub switch_ready: Option<bool>,
     pub composer_id: Option<String>,
     pub context_tokens: Option<u32>,
     pub context_limit: Option<u32>,

@@ -425,6 +425,14 @@ impl DesktopUiSession {
             .map(|s| bridge_core::ThreadId(s.into()));
         Ok((visible, provider, parent))
     }
+    pub fn saved_thread_switch_ready(
+        &mut self,
+        thread: &bridge_core::ThreadId,
+    ) -> Result<bool, String> {
+        self.native_route_call("switchReady", json!([thread.0]))?
+            .as_bool()
+            .ok_or_else(|| "Chat execution state unavailable".into())
+    }
     /// Resolve an actual native default, never reuse an external transport model ID.
     pub fn request_stop_for_fork(
         &mut self,
