@@ -346,6 +346,19 @@ mod manager {
         window: tauri::WebviewWindow,
         app: tauri::AppHandle,
         state: tauri::State<'_, LaunchState>,
+    ) -> Result<serde_json::Value, serde_json::Value> {
+        go_to_shtabium_inner(options, window, app, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+    async fn go_to_shtabium_inner(
+        options: Option<serde_json::Value>,
+        window: tauri::WebviewWindow,
+        app: tauri::AppHandle,
+        state: tauri::State<'_, LaunchState>,
     ) -> Result<serde_json::Value, String> {
         guard(&window)?;
         let _busy = claim(&state)?;
@@ -748,6 +761,32 @@ mod manager {
             || message == "Choose BYOK or sign in to Shtabium first"
         {
             "AUTH_REQUIRED"
+        } else if message.starts_with("A non-Codex composer is already open.") {
+            "CODEX_COMPOSER_UNSUPPORTED"
+        } else if message.starts_with("Connected ") && message.contains("Desktop was left open") {
+            "CODEX_ATTACH_INCOMPLETE"
+        } else if message == "Finish the active Shtabium response before updating Bridge" {
+            "BRIDGE_UPDATE_TURN_BUSY"
+        } else if message.starts_with("A different Bridge runtime owns the local store") {
+            "BRIDGE_RUNTIME_CONFLICT"
+        } else if message.starts_with("The previous Bridge process still holds the local store")
+            || message.starts_with("Previous runtime has not stopped")
+        {
+            "BRIDGE_RUNTIME_PENDING"
+        } else if message.contains("UI cleanup")
+            || message.starts_with("Previous Bridge UI is still closing")
+        {
+            "BRIDGE_CLEANUP_PENDING"
+        } else if message
+            .starts_with("Codex is connected, but Windows did not allow foreground focus")
+        {
+            "CODEX_FOCUS_DENIED"
+        } else if message.starts_with("Codex is waiting for a dialog") {
+            "CODEX_DIALOG_PENDING"
+        } else if message == "Packaged helper missing beside manager" {
+            "BRIDGE_PACKAGE_INCOMPLETE"
+        } else if message == "A Bridge operation is running; wait for its result" {
+            "BRIDGE_OPERATION_BUSY"
         } else if message == "Invalid connection options" {
             "INVALID_REQUEST"
         } else {
@@ -1025,6 +1064,20 @@ mod manager {
         action: String,
         options: Option<serde_json::Value>,
         state: tauri::State<'_, LaunchState>,
+    ) -> Result<String, serde_json::Value> {
+        tray_command_inner(window, app, action, options, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+    async fn tray_command_inner(
+        window: tauri::WebviewWindow,
+        app: tauri::AppHandle,
+        action: String,
+        options: Option<serde_json::Value>,
+        state: tauri::State<'_, LaunchState>,
     ) -> Result<String, String> {
         guard_tray(&window)?;
         if action == "close" {
@@ -1094,7 +1147,7 @@ mod manager {
                     &installations[0],
                     data["primary_pid"].as_u64().map(|pid| pid as u32),
                 )?;
-                Ok(None)
+                Ok(Some(data))
             } else {
                 let base = base(false)?;
                 let response = ipc::call_with_timeout(
@@ -1127,17 +1180,21 @@ mod manager {
                 return Err(error);
             }
         };
-        if result.is_some() {
+        let needs_decision = result
+            .as_ref()
+            .is_some_and(|data| data["decision"].is_string());
+        *state
+            .outcome
+            .lock()
+            .map_err(|_| "Startup state unavailable")? =
+            Some(Ok(result.unwrap_or_else(|| serde_json::json!({}))));
+        if needs_decision {
             let _ = window.hide();
             if let Some(main) = app.get_webview_window("main") {
                 let _ = main.show();
                 sync_dock(&app);
                 let _ = main.set_focus();
             }
-            *state
-                .outcome
-                .lock()
-                .map_err(|_| "Startup state unavailable")? = Some(Ok(result.unwrap()));
             return Ok("launcher".into());
         }
         set_status(

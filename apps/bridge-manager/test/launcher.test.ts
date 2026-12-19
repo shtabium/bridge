@@ -1572,6 +1572,36 @@ test("an already visible startup failure follows the selected language", async (
   }
 });
 
+test("a successful tray retry clears the previous snapshot failure", async () => {
+  const f = fixture(true);
+  try {
+    await tick();
+    f.finish();
+    await tick();
+    f.snapshot({
+      signed_in: true,
+      phase: "failed",
+      busy: false,
+      error: {
+        code: "CODEX_COMPOSER_UNSUPPORTED",
+        message: "A non-Codex composer is already open.",
+      },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 240));
+    assert.match(
+      f.document.querySelector("#error")!.textContent!,
+      /Switch to a Codex workspace/,
+    );
+    f.snapshot({ signed_in: true, phase: "ready", busy: false });
+    await new Promise((resolve) => setTimeout(resolve, 240));
+    assert.match(f.document.querySelector("#phase")!.textContent!, /ready/i);
+    assert.equal(f.document.querySelector<HTMLElement>("#error")!.hidden, true);
+  } finally {
+    f.dispose();
+    await f.window.happyDOM.close();
+  }
+});
+
 test("a hosted snapshot cannot replace BYOK while the launch step is being read", async () => {
   const f = fixture(false, undefined, undefined, undefined, "hosted");
   try {

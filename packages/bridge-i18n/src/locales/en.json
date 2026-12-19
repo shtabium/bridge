@@ -1204,5 +1204,14 @@
   "native.startupFailed": "Bridge could not start. Check the Bridge diagnostics and try again.",
   "errors.codexNotInstalled": "Bridge could not find a unique official Codex installation. Check that Codex Desktop is installed.",
   "errors.codexListener": "Bridge could not confirm a trusted Codex connection. Check that Codex is running and try again.",
-  "errors.bridgeStartup": "Bridge could not complete startup. Check the connection status and try again."
+  "errors.bridgeStartup": "Bridge could not complete startup. Check the connection status and try again.",
+  "errors.codexComposer": "A non-Codex composer is open. Switch to a Codex workspace or close the other composer, then try again.",
+  "errors.codexAttachIncomplete": "Bridge could not connect all Codex windows. Keep Codex open, wait for the composer, and check the connection again. No restart or coding turn was sent.",
+  "errors.bridgeUpdateTurnBusy": "Finish the active Shtabium response before updating Bridge.",
+  "errors.bridgeRuntimeConflict": "Another Bridge runtime owns the local store. Detach its UI and quit the old Bridge before starting this build.",
+  "errors.bridgeRuntimePending": "The previous Bridge process is still stopping. Wait for it to finish, then check the connection.",
+  "errors.bridgeCleanupPending": "Bridge UI cleanup is pending. Keep Codex open and check the connection before retrying.",
+  "errors.codexFocusDenied": "Codex is connected, but Windows refused foreground focus. Select the Codex window to continue.",
+  "errors.codexDialogPending": "Codex is waiting for a dialog. Finish it before continuing.",
+  "errors.bridgePackageIncomplete": "The Bridge helper is missing. Reinstall Bridge or extract the complete ZIP into a new folder."
 }

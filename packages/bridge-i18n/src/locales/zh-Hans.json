@@ -1204,5 +1204,14 @@
   "native.startupFailed": "Bridge 无法启动。请查看 Bridge 诊断信息并重试。",
   "errors.codexNotInstalled": "Bridge 无法找到唯一的官方 Codex 安装。请确认已安装 Codex Desktop。",
   "errors.codexListener": "Bridge 无法确认与 Codex 的可信连接。请确认 Codex 正在运行并重试。",
-  "errors.bridgeStartup": "Bridge 无法完成启动。请检查连接状态并重试。"
+  "errors.bridgeStartup": "Bridge 无法完成启动。请检查连接状态并重试。",
+  "errors.codexComposer": "另一个输入编辑器已打开。请切换到 Codex 工作区或关闭其他编辑器，然后重试。",
+  "errors.codexAttachIncomplete": "Bridge 无法连接所有 Codex 窗口。请保持 Codex 打开，等待输入框就绪，然后重新检查连接。未重启或发送模型请求。",
+  "errors.bridgeUpdateTurnBusy": "请等待当前 Shtabium 响应结束后再更新 Bridge。",
+  "errors.bridgeRuntimeConflict": "另一个 Bridge 实例占用了本地存储。请先断开其界面并退出旧版 Bridge，然后启动此版本。",
+  "errors.bridgeRuntimePending": "之前的 Bridge 进程仍在退出。请等待其结束后重新检查连接。",
+  "errors.bridgeCleanupPending": "Bridge 界面仍在清理中。请保持 Codex 打开，并在重试前检查连接。",
+  "errors.codexFocusDenied": "Codex 已连接，但 Windows 拒绝将其切换到前台。请选择 Codex 窗口继续。",
+  "errors.codexDialogPending": "Codex 正在等待对话框中的操作。请先完成该操作。",
+  "errors.bridgePackageIncomplete": "缺少 Bridge 辅助组件。请重新安装 Bridge，或将完整 ZIP 解压到新文件夹。"
 }

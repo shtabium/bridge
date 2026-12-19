@@ -198,6 +198,10 @@ test("runtime errors use localized guidance without exposing unknown diagnostics
   const diagnostic = "Internal Windows activation detail";
   try {
     set("ru");
+    assert.match(
+      errorText({ code: "CODEX_COMPOSER_UNSUPPORTED", message: diagnostic }),
+      /рабочее пространство Codex/,
+    );
     assert.equal(
       errorText({ code: "CODEX_LISTENER_UNCONFIRMED", message: diagnostic }),
       t("errors.codexListener"),

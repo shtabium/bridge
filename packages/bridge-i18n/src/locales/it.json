@@ -1204,5 +1204,14 @@
   "native.startupFailed": "Impossibile avviare Bridge. Controlla i dati diagnostici di Bridge e riprova.",
   "errors.codexNotInstalled": "Bridge non ha trovato un’unica installazione ufficiale di Codex. Verifica che Codex Desktop sia installato.",
   "errors.codexListener": "Bridge non ha potuto confermare una connessione attendibile a Codex. Verifica che Codex sia in esecuzione e riprova.",
-  "errors.bridgeStartup": "Bridge non ha completato l’avvio. Controlla lo stato della connessione e riprova."
+  "errors.bridgeStartup": "Bridge non ha completato l’avvio. Controlla lo stato della connessione e riprova.",
+  "errors.codexComposer": "È aperto un altro editor di input. Passa a uno spazio di lavoro Codex o chiudi l’altro editor, quindi riprova.",
+  "errors.codexAttachIncomplete": "Bridge non ha potuto collegare tutte le finestre Codex. Lascia Codex aperto, attendi il campo di input e controlla di nuovo la connessione. Non è stato eseguito alcun riavvio o richiesta al modello.",
+  "errors.bridgeUpdateTurnBusy": "Attendi la fine della risposta Shtabium attiva prima di aggiornare Bridge.",
+  "errors.bridgeRuntimeConflict": "Un’altra istanza di Bridge occupa l’archivio locale. Scollega la sua interfaccia e chiudi il vecchio Bridge prima di avviare questa versione.",
+  "errors.bridgeRuntimePending": "Il precedente processo Bridge è ancora in fase di arresto. Attendi che termini, quindi controlla la connessione.",
+  "errors.bridgeCleanupPending": "La pulizia dell’interfaccia Bridge è ancora in corso. Lascia Codex aperto e controlla la connessione prima di riprovare.",
+  "errors.codexFocusDenied": "Codex è connesso, ma Windows ha negato il focus in primo piano. Seleziona la finestra Codex per continuare.",
+  "errors.codexDialogPending": "Codex è in attesa di una finestra di dialogo. Completa l’azione prima di continuare.",
+  "errors.bridgePackageIncomplete": "Manca il componente ausiliario Bridge. Reinstalla Bridge o estrai l’intero archivio ZIP in una nuova cartella."
 }

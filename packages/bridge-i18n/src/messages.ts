@@ -1821,4 +1821,13 @@ export interface MessageArguments {
   "errors.codexNotInstalled": Record<string, never>;
   "errors.codexListener": Record<string, never>;
   "errors.bridgeStartup": Record<string, never>;
+  "errors.codexComposer": Record<string, never>;
+  "errors.codexAttachIncomplete": Record<string, never>;
+  "errors.bridgeUpdateTurnBusy": Record<string, never>;
+  "errors.bridgeRuntimeConflict": Record<string, never>;
+  "errors.bridgeRuntimePending": Record<string, never>;
+  "errors.bridgeCleanupPending": Record<string, never>;
+  "errors.codexFocusDenied": Record<string, never>;
+  "errors.codexDialogPending": Record<string, never>;
+  "errors.bridgePackageIncomplete": Record<string, never>;
 }

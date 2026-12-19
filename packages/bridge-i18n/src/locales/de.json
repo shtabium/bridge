@@ -1204,5 +1204,14 @@
   "native.startupFailed": "Bridge konnte nicht gestartet werden. Prüfen Sie die Bridge-Diagnosedaten und versuchen Sie es erneut.",
   "errors.codexNotInstalled": "Bridge konnte keine eindeutige offizielle Codex-Installation finden. Überprüfen Sie, ob Codex Desktop installiert ist.",
   "errors.codexListener": "Bridge konnte keine vertrauenswürdige Codex-Verbindung bestätigen. Prüfen Sie, ob Codex läuft, und versuchen Sie es erneut.",
-  "errors.bridgeStartup": "Bridge konnte den Start nicht abschließen. Prüfen Sie den Verbindungsstatus und versuchen Sie es erneut."
+  "errors.bridgeStartup": "Bridge konnte den Start nicht abschließen. Prüfen Sie den Verbindungsstatus und versuchen Sie es erneut.",
+  "errors.codexComposer": "Ein anderer Composer ist geöffnet. Wechseln Sie zu einem Codex-Arbeitsbereich oder schließen Sie den anderen Composer und versuchen Sie es erneut.",
+  "errors.codexAttachIncomplete": "Bridge konnte nicht alle Codex-Fenster verbinden. Lassen Sie Codex geöffnet, warten Sie auf den Composer und prüfen Sie die Verbindung erneut. Es wurde kein Neustart oder Modellaufruf ausgelöst.",
+  "errors.bridgeUpdateTurnBusy": "Warten Sie, bis die aktive Shtabium-Antwort abgeschlossen ist, bevor Sie Bridge aktualisieren.",
+  "errors.bridgeRuntimeConflict": "Eine andere Bridge-Instanz belegt den lokalen Speicher. Trennen Sie deren Oberfläche und beenden Sie die alte Bridge, bevor Sie diese Version starten.",
+  "errors.bridgeRuntimePending": "Der vorherige Bridge-Prozess wird noch beendet. Warten Sie darauf und prüfen Sie dann die Verbindung.",
+  "errors.bridgeCleanupPending": "Die Bridge-Oberfläche wird noch bereinigt. Lassen Sie Codex geöffnet und prüfen Sie die Verbindung vor einem erneuten Versuch.",
+  "errors.codexFocusDenied": "Codex ist verbunden, aber Windows hat den Vordergrundfokus verweigert. Wählen Sie das Codex-Fenster aus.",
+  "errors.codexDialogPending": "Codex wartet auf einen Dialog. Schließen Sie diesen Vorgang ab, bevor Sie fortfahren.",
+  "errors.bridgePackageIncomplete": "Die Bridge-Hilfskomponente fehlt. Installieren Sie Bridge erneut oder entpacken Sie das vollständige ZIP-Archiv in einen neuen Ordner."
 }

@@ -329,6 +329,7 @@ export function mountLauncher(
   let focusAfterLaunch = false;
   let launchEpoch = 0;
   let accessPendingSince = 0;
+  let snapshotFailure = false;
   let dragging = false;
   let shtabiumSession = false;
   let signOutRevision = 0;
@@ -1384,6 +1385,8 @@ export function mountLauncher(
     }
   }
   function ready() {
+    snapshotFailure = false;
+    error = "";
     phase = "ready";
     busy = false;
     progress();
@@ -1421,6 +1424,7 @@ export function mountLauncher(
   }
   async function launch(options?: Record<string, unknown>) {
     if (busy || stopped) return;
+    snapshotFailure = false;
     const epoch = ++launchEpoch;
     const launchId = view.crypto.randomUUID();
     let checkingHostedAccess = false;
@@ -1550,6 +1554,7 @@ export function mountLauncher(
       await launch();
       return;
     }
+    snapshotFailure = false;
     busy = true;
     error = "";
     progress();
@@ -1616,6 +1621,7 @@ export function mountLauncher(
         focusAfterLaunch = false;
         saveProfile("shtabium");
         error = "";
+        snapshotFailure = false;
         if (hideTimer) clearTimeout(hideTimer);
         screen = "";
         accountForm();
@@ -1629,6 +1635,8 @@ export function mountLauncher(
         !decision &&
         phase !== "decision"
       ) {
+        if (snapshotFailure) error = "";
+        snapshotFailure = false;
         decision = result.decision;
         phase = "decision";
         progress();
@@ -1638,12 +1646,23 @@ export function mountLauncher(
         !result.busy &&
         result.phase === "failed" &&
         result.error &&
-        phase !== "failed" &&
         !decision
       ) {
-        phase = "failed";
-        error = result.error;
-        progress();
+        const sameFailure =
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          "message" in error &&
+          error.code === result.error.code &&
+          error.message === result.error.message;
+        if (phase !== "failed" || (snapshotFailure && !sameFailure)) {
+          snapshotFailure = true;
+          phase = "failed";
+          error = result.error;
+          progress();
+        } else if (sameFailure) {
+          snapshotFailure = true;
+        }
       } else if (
         logged &&
         !busy &&
@@ -1651,6 +1670,8 @@ export function mountLauncher(
         phase !== "closed" &&
         !decision
       ) {
+        if (snapshotFailure) error = "";
+        snapshotFailure = false;
         phase = "closed";
         progress();
       } else if (
@@ -1659,10 +1680,21 @@ export function mountLauncher(
         !handoffPending &&
         !result.busy &&
         result.phase === "ready" &&
-        phase !== "failed" &&
+        (phase !== "failed" || snapshotFailure) &&
         phase !== "ready"
       ) {
         ready();
+      } else if (
+        logged &&
+        !busy &&
+        !result.busy &&
+        snapshotFailure &&
+        result.phase === "runtime"
+      ) {
+        snapshotFailure = false;
+        error = "";
+        phase = "runtime";
+        progress();
       } else if (
         logged &&
         result.busy &&
