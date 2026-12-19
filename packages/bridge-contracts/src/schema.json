@@ -4651,6 +4651,10 @@
             "minimum": 0,
             "type": ["integer", "null"]
           },
+          "switch_ready": {
+            "description": "Observed availability of a native provider switch for this saved chat.",
+            "type": ["boolean", "null"]
+          },
           "thread_id": {
             "anyOf": [
               {
@@ -6746,6 +6750,10 @@
             "format": "uint32",
             "minimum": 0,
             "type": ["integer", "null"]
+          },
+          "switch_ready": {
+            "description": "Observed availability of a native provider switch for this saved chat.",
+            "type": ["boolean", "null"]
           },
           "thread_id": {
             "anyOf": [

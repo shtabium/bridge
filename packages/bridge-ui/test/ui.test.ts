@@ -15,6 +15,33 @@ import type {
 } from "../../bridge-contracts/src/index.js";
 import { DevelopmentClient, MOCK_CONTEXT } from "../src/development.js";
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+const demoRoutingScope = `shtabium.routing.v1:${JSON.stringify([MOCK_CONTEXT.installation_id, "demo", "local"])}`;
+function routingPreferenceKey(d: Window["document"]) {
+  return d.documentElement.dataset.shtabiumRoutingScope ?? demoRoutingScope;
+}
+function setScopedRoutePreference(
+  d: Window["document"],
+  route: "native" | "development",
+) {
+  const storage = d.defaultView!.localStorage;
+  const key = routingPreferenceKey(d);
+  storage.setItem(
+    key,
+    JSON.stringify({
+      provider: null,
+      model: null,
+      route: null,
+      unit: 1000000,
+      ...JSON.parse(storage.getItem(key) ?? "{}"),
+      defaultRoute: route,
+    }),
+  );
+}
+function getScopedRoutePreference(d: Window["document"]) {
+  return JSON.parse(
+    d.defaultView!.localStorage.getItem(routingPreferenceKey(d)) ?? "{}",
+  ).defaultRoute;
+}
 test("unverified native adapter leaves the Codex route and draft untouched", async () => {
   const w = new Window();
   const d = w.document;
@@ -30,10 +57,7 @@ test("unverified native adapter leaves the Codex route and draft untouched", asy
     context_tokens: 0,
     context_limit: null,
   };
-  d.defaultView!.localStorage.setItem(
-    "shtabium.bridge.default-route",
-    "development",
-  );
+  setScopedRoutePreference(d, "development");
   const calls: string[] = [];
   const invoke = client.invoke.bind(client);
   client.invoke = async (request) => {
@@ -82,10 +106,7 @@ test("a fresh route retries a temporary failure for the same draft", async () =>
     context_tokens: 0,
     context_limit: null,
   };
-  d.defaultView!.localStorage.setItem(
-    "shtabium.bridge.default-route",
-    "development",
-  );
+  setScopedRoutePreference(d, "development");
   const invoke = client.invoke.bind(client);
   let attempts = 0;
   let recovered!: () => void;
@@ -143,7 +164,7 @@ test("a fresh route retries a temporary failure for the same draft", async () =>
   }
 });
 
-test("fresh composer routes without a dialog and existing native chat does not inherit the global preference", async () => {
+test("fresh composer routes without a dialog and existing native chat does not inherit the fresh-composer preference", async () => {
   const w = new Window();
   const d = w.document;
   d.body.innerHTML =
@@ -157,10 +178,7 @@ test("fresh composer routes without a dialog and existing native chat does not i
     context_tokens: 0,
     context_limit: null,
   };
-  d.defaultView!.localStorage.setItem(
-    "shtabium.bridge.default-route",
-    "development",
-  );
+  setScopedRoutePreference(d, "development");
   const calls: string[] = [];
   const invoke = client.invoke.bind(client);
   client.invoke = async (request) => {
@@ -196,10 +214,7 @@ test("fresh composer routes without a dialog and existing native chat does not i
     await ui.refresh();
     assert.equal(native.style.display, "");
     assert.equal(calls.length, 2);
-    assert.equal(
-      d.defaultView!.localStorage.getItem("shtabium.bridge.default-route"),
-      "development",
-    );
+    assert.equal(getScopedRoutePreference(d), "development");
     client.state.visible = {
       thread_id: null,
       composer_id: "fresh-2",
@@ -236,10 +251,7 @@ test("fresh external preparation retains a pending pill and hides native control
     context_limit: null,
   };
   client.state.selected = { route: "native", model: null, policy: null };
-  d.defaultView!.localStorage.setItem(
-    "shtabium.bridge.default-route",
-    "development",
-  );
+  setScopedRoutePreference(d, "development");
   d.documentElement.dataset.shtabiumRoute = "pending";
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -3112,10 +3124,7 @@ test("Shtabium route preference survives navigation to a new chat and keeps the 
       .querySelector("[data-shtabium-bridge]")!
       .shadowRoot!.querySelector(".shtabium-mode-label"),
   );
-  assert.equal(
-    d.defaultView!.localStorage.getItem("shtabium.bridge.default-route"),
-    "development",
-  );
+  assert.equal(getScopedRoutePreference(d), "development");
   ui.dispose();
   w.happyDOM.abort();
 });
@@ -3520,10 +3529,7 @@ test("fresh mode toggles repeatedly without dialogs, preserves draft and restore
         x.anchor.querySelector("[contenteditable]")!.textContent,
         "Draft with attachments",
       );
-      assert.equal(
-        x.d.defaultView!.localStorage.getItem("shtabium.bridge.default-route"),
-        "native",
-      );
+      assert.equal(getScopedRoutePreference(x.d), "native");
     }
     assert.equal(calls.length, 9);
     assert.ok(
@@ -3712,10 +3718,7 @@ test("a new chat restores Shtabium after a delayed rejection without replaying t
         context_tokens: 0,
         context_limit: null,
       };
-      x.d.defaultView!.localStorage.setItem(
-        "shtabium.bridge.default-route",
-        "development",
-      );
+      setScopedRoutePreference(x.d, "development");
       const original = x.client.invoke.bind(x.client);
       const calls: string[] = [];
       let lostId: string | undefined;
@@ -3792,10 +3795,8 @@ test("an automatic switch result preserves a newer default chosen in another win
   const x = setup();
   try {
     await tick();
-    const storage = x.d.defaultView!.localStorage;
-    const preference = "shtabium.bridge.default-route";
     const native = structuredClone(x.client.state.selected);
-    storage.setItem(preference, "development");
+    setScopedRoutePreference(x.d, "development");
     x.client.state.visible = {
       thread_id: null,
       composer_id: "background-switch",
@@ -3816,7 +3817,7 @@ test("an automatic switch result preserves a newer default chosen in another win
       if (command === "route_commit" && !commitId) {
         commitId = request.operation_id;
         // Model the shared storage write from an explicit switch in another window.
-        storage.setItem(preference, "native");
+        setScopedRoutePreference(x.d, "native");
         throw Error("commit reply lost");
       }
       return result;
@@ -3832,7 +3833,7 @@ test("an automatic switch result preserves a newer default chosen in another win
     assert.ok(commitId);
     assert.deepEqual(lookups, [commitId]);
     assert.equal(x.client.state.selected.route, "shtabium");
-    assert.equal(storage.getItem(preference), "native");
+    assert.equal(getScopedRoutePreference(x.d), "native");
 
     x.client.state.visible.composer_id = "next-chat";
     x.client.state.selected = native;
@@ -3939,7 +3940,7 @@ test("unresolved saved switches and draft preparation do not block another saved
   }
 });
 
-test("a saved switch retries when an earlier Codex request finishes", async () => {
+test("a saved switch requires a new user action after a busy refusal", async () => {
   const x = setup();
   try {
     await tick();
@@ -3948,7 +3949,8 @@ test("a saved switch retries when an earlier Codex request finishes", async () =
     x.client.invoke = async (request) => {
       if (request.command.command === "route_prepare") {
         prepares.push(request.operation_id);
-        if (prepares.length === 1)
+        if (prepares.length === 1) {
+          x.client.state.visible.switch_ready = false;
           return {
             api_version: 1,
             operation_id: request.operation_id,
@@ -3957,7 +3959,8 @@ test("a saved switch retries when an earlier Codex request finishes", async () =
             state: "failed",
             error: {
               code: "TURN_BUSY",
-              message: "An earlier Codex request is still being checked.",
+              message:
+                "The chat is busy. Stop the current turn before switching.",
               retryable: true,
               recovery: ["retry_read"],
             },
@@ -3966,14 +3969,25 @@ test("a saved switch retries when an earlier Codex request finishes", async () =
             checkout_id: null,
             payment: null,
           };
+        }
       }
       return original(request);
     };
     click(x.root, "Switch to Shtabium");
-    for (let n = 0; n < 80 && x.client.state.selected.route === "native"; n++) {
-      assert.equal(x.root.querySelector(".dialog"), null);
-      await tick();
-    }
+    await tick();
+    const route = () =>
+      x.root.querySelector<HTMLButtonElement>(".route-switch")!;
+    assert.equal(route().disabled, true);
+    assert.equal(route().textContent, "Chat is busy");
+    assert.equal(x.root.querySelector(".dialog"), null);
+    x.client.state.visible.switch_ready = true;
+    await x.ui.refresh();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    assert.equal(x.client.state.selected.route, "native");
+    assert.equal(prepares.length, 1);
+    assert.equal(route().disabled, false);
+    click(x.root, "Switch to Shtabium");
+    await tick();
     assert.equal(x.client.state.selected.route, "shtabium");
     assert.equal(prepares.length, 2);
     assert.notEqual(prepares[0], prepares[1]);
@@ -4078,10 +4092,7 @@ test("uncertain switch reconciles automatically and failed lookups retain the mu
     }
     assert.deepEqual(lookupIds, [committed, committed, committed]);
     assert.deepEqual(writes, ["route_prepare", "route_commit"]);
-    assert.equal(
-      x.d.defaultView!.localStorage.getItem("shtabium.bridge.default-route"),
-      "development",
-    );
+    assert.equal(getScopedRoutePreference(x.d), "development");
     assert.equal(
       x.root.querySelector<HTMLButtonElement>(".route-switch")!.textContent,
       "Switch to Codex",
@@ -4371,7 +4382,7 @@ test("a delayed return to Codex only updates the original visible chat", async (
         navigate ? "external" : "native",
       );
       assert.equal(
-        x.d.defaultView!.localStorage.getItem("shtabium.bridge.default-route"),
+        getScopedRoutePreference(x.d),
         navigate ? "development" : "native",
       );
       assert.equal(
@@ -4460,10 +4471,7 @@ test("saved external return offers a native fork after recovering the original s
         ?.includes("display: none;"),
       true,
     );
-    assert.equal(
-      x.d.defaultView!.localStorage.getItem("shtabium.bridge.default-route"),
-      "native",
-    );
+    assert.equal(getScopedRoutePreference(x.d), "native");
   } finally {
     x.ui.dispose();
     x.window.happyDOM.abort();
@@ -7294,13 +7302,39 @@ test("routing choices survive remount and catalog outages, are account scoped, a
     await ui.refresh();
     assert.equal(selected("Model"), "gpt-6.1-sol");
     assert.equal(selected("Route"), "second");
+    setScopedRoutePreference(x.d, "development");
+    const accountAKey = routingPreferenceKey(x.d);
+    // Older builds stored an unowned global preference. It cannot be used
+    // to choose a provider for a different account.
+    x.d.defaultView!.localStorage.setItem(
+      "shtabium.bridge.default-route",
+      "development",
+    );
     x.client.state.hosted_customer_id = catalog.customerId = "account-b";
     await ui.refresh();
+    assert.notEqual(routingPreferenceKey(x.d), accountAKey);
+    assert.equal(getScopedRoutePreference(x.d), undefined);
     assert.equal(selected("Provider"), "openai");
     assert.equal(selected("Model"), "gpt-6-astra");
     assert.equal(selected("Route"), "first");
+    const savedChat = structuredClone(x.client.state.visible);
+    x.client.state.visible = {
+      thread_id: null,
+      composer_id: "account-b-fresh",
+      context_tokens: 0,
+      context_limit: null,
+    };
+    await ui.refresh();
+    await tick();
+    assert.equal(x.client.state.selected.route, "native");
+    assert.equal(
+      calls.some((c) => c === "route_prepare" || c === "route_commit"),
+      false,
+    );
+    x.client.state.visible = savedChat;
     x.client.state.hosted_customer_id = catalog.customerId = "account-a";
     await ui.refresh();
+    assert.equal(getScopedRoutePreference(x.d), "development");
     assert.equal(selected("Route"), "second");
     x.client.state.selected = {
       route: "shtabium",
@@ -7384,6 +7418,52 @@ test("routing choices survive remount and catalog outages, are account scoped, a
     );
   } finally {
     ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
+test("a busy saved chat disables only the native switch and explains how to stop", async () => {
+  const x = setup("byok-connected");
+  try {
+    x.client.state.visible = {
+      thread_id: "busy-chat",
+      composer_id: null,
+      context_tokens: null,
+      context_limit: null,
+      switch_ready: false,
+    };
+    await x.ui.refresh();
+    const route = () =>
+      x.root.querySelector<HTMLButtonElement>(".route-switch")!;
+    const stylesheet = x.root.querySelector("style")!.textContent!;
+    assert.match(
+      stylesheet,
+      /\.utilities,\.route-actions\{display:flex;align-items:center;gap:4px;flex-wrap:wrap\}/,
+    );
+    assert.match(
+      stylesheet,
+      /\.route-busy-help\{display:inline-grid;place-items:center;width:22px;height:22px;/,
+    );
+    assert.doesNotMatch(stylesheet, /\.utilities,\.route-busy-help/);
+    assert.equal(route().disabled, true);
+    assert.equal(route().textContent, "Chat is busy");
+    assert.equal(
+      x.root
+        .querySelector(".route-busy-help")
+        ?.getAttribute("aria-description"),
+      "Stop the current turn before switching providers.",
+    );
+    assert.equal(
+      x.root.querySelector<HTMLButtonElement>(".routing-grid .picker-trigger")
+        ?.disabled,
+      false,
+    );
+    x.client.state.visible.switch_ready = true;
+    await x.ui.refresh();
+    assert.equal(route().disabled, false);
+    assert.equal(x.root.querySelector(".route-busy-help"), null);
+  } finally {
+    x.ui.dispose();
     x.window.happyDOM.abort();
   }
 });

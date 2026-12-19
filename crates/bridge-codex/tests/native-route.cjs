@@ -6,6 +6,11 @@ const mountedQuota = process.argv.includes('--mounted-quota');
   const {Window} = await import(require.resolve('happy-dom', {paths: [process.cwd()]}));
   const w = new Window({url: 'https://bridge.test', settings: {enableJavaScriptEvaluation: true}});
   w.eval("window.postMessage=data=>queueMicrotask(()=>window.dispatchEvent(new MessageEvent('message',{data,source:window})))");
+  const scopedPreference = 'shtabium.routing.v1:'+JSON.stringify(['fixture','hosted','account-a']);
+  const setExternalDefault = () => {
+    w.document.documentElement.dataset.shtabiumRoutingScope=scopedPreference;
+    w.localStorage.setItem(scopedPreference,JSON.stringify({provider:null,model:null,route:null,unit:1000000,defaultRoute:'development'}));
+  };
   const globalToken = {id: 'global'}, localToken = {id: 'local', parent: globalToken};
   let afterStoreSet=()=>{};
   const createStore = () => {
@@ -86,7 +91,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
   let engineVersion='fixture';
   class RequestClient { constructor(){this.hostId='local';} getAppServerVersion(){return engineVersion;} async enqueueRequest(method,params){if(method==='config/read')return {config:{model_provider:selection.provider}};if(method==='thread/read')return await rpc.sendRequest(method,params);throw Error('Unexpected native fixture request '+method);} }
   const requestClient = new RequestClient();
-  Object.defineProperty(w.navigator,'locks',{value:{request:async(_name,fn)=>fn()}});
+  Object.defineProperty(w.navigator,'locks',{value:{request:async(_name,fn)=>fn(),query:async()=>({held:[]})}});
   w.document.hasFocus=()=>false;
   const router = {scope:globalToken,resolve:()=>null}, routeValue = {pathname: '/local/external', routeConversationId: 'external', hostId: null, clientThreadId: 'draft'};
   // Runtime Jotai nodes can have an unrelated truthy `value`; the current
@@ -167,7 +172,18 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     // Queue/remote admission has its own cross-window regression fixture.
     // Keep these creation/history/quota assertions independent of its I/O.
     let syncFocus=async()=>{}, providerBlocked=false;
-    w.__shtabiumInstallProviderAdmission=client=>({engineVersion:client.getAppServerVersion(),hasUnconfirmedRequest:()=>providerBlocked,syncFocus:async()=>syncFocus(),rememberThread:()=>{},dispose:()=>{},protocol:(_method,_params,options,execute)=>execute(options),operation:(_method,_params,execute)=>execute()});
+    const switchReservations = new Set();
+    w.__shtabiumInstallProviderAdmission=client=>({engineVersion:client.getAppServerVersion(),hasUnconfirmedRequest:()=>providerBlocked,
+      switchBlocked:async()=>providerBlocked,
+      reserveSwitch:async(_thread,operation,isIdle)=>{
+        if(providerBlocked || !await isIdle())throw Object.assign(Error('Chat is busy'),{admissionBlocked:true});
+        switchReservations.add(operation);
+        return ()=>switchReservations.delete(operation);
+      },syncFocus:async()=>syncFocus(),rememberThread:()=>{},dispose:()=>{},protocol:(_method,params,options,execute)=>execute(options,params),operation:async(method,params,execute,operation)=>{
+        if(method==='thread/resume' && params.threadId==='external' && switchReservations.size && !switchReservations.has(operation))
+          throw Error('Chat is busy');
+        return execute();
+      }});
     await w.eval(source);
     const capabilityReport = await w.__shtabiumNativeRoute.capabilities();
     assert.equal(capabilityReport.schema, 1);
@@ -387,7 +403,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     const composerFiber=visibleFiber;
     composerFiber.memoizedProps={selectedProject:{type:'local',projectId:'project'},activeCollaborationMode:{mode:'default',settings:{model:'gpt-6.1-sol'}},serviceTier:null};
     composerFiber.updateQueue={memoCache:{data:[[{shouldSendPermissionOverrides:true,agentMode:'workspace-write',permissionProfileId:'workspace-write',shouldUseAppServerPermissionDefault:false,permissionOverrideThreadSettings:null},{workspaceRootsForSubmit:['C:/work'],composerMode:'local'}]]}};
-    const native= w.__shtabiumNativeRoute;
+    let native= w.__shtabiumNativeRoute;
     const provider='shtabium_bridge_thread_'+'a'.repeat(64);
     // A projectless composer with no private React memo cache is valid.
     delete composerFiber.updateQueue;
@@ -446,7 +462,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(reactQuota(),true);
     // The privileged call must restore the actual composer while the UI's
     // saved cross-world preference still says external.
-    w.localStorage.setItem('shtabium.bridge.default-route', 'development');
+    setExternalDefault();
     await native.prepare('return-before-preference');
     syncFocus=async()=>{throw Error('Focus configuration is temporarily unavailable');};
     await native.arm('return-before-preference',provider,{},'gpt-6-astra');
@@ -477,7 +493,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(w.document.documentElement.dataset.shtabiumRoute,'native');
     assert.equal(w.document.documentElement.dataset.shtabiumRouteIntent,undefined);
     assert.equal(reactQuota(),true);
-    w.localStorage.removeItem('shtabium.bridge.default-route');
+    w.localStorage.removeItem(scopedPreference);
     await native.prepare('wrong-composer');
     routeValue.clientThreadId='another-draft';
     await assert.rejects(native.arm('wrong-composer',provider,{},'gpt-6-astra'),/Selected composer changed/);
@@ -582,6 +598,19 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     };
     rpc.updateThreadPermissions=async (thread,value)=>{assert.equal(thread,'external');Object.assign(sandbox,structuredClone(value.sandboxPolicy));};
     const switchParams={threadId:'external',modelProvider:provider,model:'gpt-6-astra',config:{}};
+    const unsupported=await native.switchThread('direct-queue-no-request-boundary',switchParams);
+    assert.equal(unsupported.state,'refused');
+    assert.deepEqual({mutations,hydrations,detached},{mutations:0,hydrations:0,detached:0});
+    // In-place switches require a host-service facade that identifies the exact
+    // high-level resume call before it enters the asynchronous native manager.
+    native.dispose();
+    nativeService={forHost:()=>rpc};
+    shared.v$t=serviceToken;
+    w.__fixtureShared=Object.fromEntries(Object.values(shared).map((value,index)=>['switch_bundle_export_'+index,value]));
+    runtime.c.shared.exports=w.__fixtureShared;
+    await w.eval(source);
+    native=w.__shtabiumNativeRoute;
+
     providerBlocked=true;
     assert.equal(native.switchAdmissionBlocked(),true);
     let switched=await native.switchThread('blocked-before-detach',switchParams);
@@ -605,17 +634,35 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(unblocked.defaultPrevented,false,'a stalled observation must release the original send control');
     w.setTimeout=schedule;
     rpc.sendRequest=sendWithHistory;
-    switched=await native.switchThread('same-id-success',switchParams);
+    const originalResumeThread = rpc.resumeThread;
+    let enterSwitchResume, allowSwitchResume;
+    const switchResumeEntered=new Promise(resolve=>{enterSwitchResume=resolve;});
+    const switchResumeGate=new Promise(resolve=>{allowSwitchResume=resolve;});
+    rpc.resumeThread=async request=>{
+      enterSwitchResume(request);
+      await switchResumeGate;
+      return originalResumeThread(request);
+    };
+    const switchingTask=native.switchThread('same-id-success',switchParams);
+    const switchRequest=await switchResumeEntered;
+    const competingRpc=nativeService.forHost('local');
+    await assert.rejects(competingRpc.resumeThread({...switchRequest}),/Chat is busy/);
+    const reconnect=await competingRpc.resumeConversation({conversationId:'external',intent:'open',preserveServerConfiguration:true});
+    assert.equal(reconnect.status,'not-ready','an automatic reconnect cannot consume a suspended switch permission');
+    allowSwitchResume();
+    switched=await switchingTask;
+    rpc.resumeThread=originalResumeThread;
     assert.equal(switched.state,'committed',JSON.stringify(switched));
     assert.equal(switched.effective.thread.id,'external');
     assert.equal(switched.effective.modelProvider,provider,'top-level provider wins over stale metadata');
     const blocked=new w.Event('submit',{bubbles:true,cancelable:true});visibleHost.dispatchEvent(blocked);
     assert.equal(blocked.defaultPrevented,true,'Send stays blocked until helper commits its scoped credential');
-    native.finishSwitch('same-id-success');
+    await native.finishSwitch('same-id-success');
     const allowed=new w.Event('submit',{bubbles:true,cancelable:true});visibleHost.dispatchEvent(allowed);
     assert.equal(allowed.defaultPrevented,false);
     await native.switchThread('same-id-success',switchParams);
     assert.equal(mutations,1,'receipt lookup cannot repeat a provider change');
+    assert.equal(stopsBeforeDetach,0,'switching must not stop the chat');
     effectiveProvider='openai';effectiveModel='native-model';switching='ignored';
     switched=await native.switchThread('same-id-ignored',switchParams);
     assert.equal(switched.state,'refused','other subscribers can prevent a provider change');
@@ -628,9 +675,20 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(mutations,3);
     await native.switchThread('same-id-lost',switchParams);
     assert.equal(mutations,3,'a missing reply cannot replay the mutation');
+    native.dispose();
+    assert.equal(switchReservations.has('same-id-lost'),true,'disposal retains a pending cross-window reservation');
+    assert.equal(w.__shtabiumNativeRoute,native,'the original receipt and RPC guards survive disposal');
+    const pendingSend=new w.Event('submit',{bubbles:true,cancelable:true});
+    visibleHost.dispatchEvent(pendingSend);
+    assert.equal(pendingSend.defaultPrevented,true);
+    await w.eval(source);
+    assert.equal(w.__shtabiumNativeRoute,native,'reattachment reuses the pending operation');
     lostRelease();await new Promise(resolve=>setTimeout(resolve,50));
     switched=await native.switchThreadStatus('same-id-lost');
-    assert.equal(switched.state,'committed');native.finishSwitch('same-id-lost');
+    assert.equal(switched.state,'committed');
+    assert.equal(switchReservations.has('same-id-lost'),true,'a native response is not a helper commit');
+    await native.finishSwitch('same-id-lost');
+    assert.equal(switchReservations.has('same-id-lost'),false);
     for (const scenario of ['permission-drift','history-drift']) {
       effectiveProvider='openai';effectiveModel='native-model';switching=scenario;
       const id='same-id-'+scenario;
@@ -641,13 +699,13 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       sandbox.networkAccess=false;history[0].items[0].content[0].text='synthetic history';
       switched=await native.switchThreadStatus(id);
       assert.equal(switched.state,'committed',JSON.stringify(switched));
-      native.finishSwitch(id);
+      await native.finishSwitch(id);
     }
     effectiveProvider='openai';effectiveModel='native-model';switching='success';paged=true;
     switched=await native.switchThread('same-id-paginated',switchParams);
     assert.equal(switched.state,'committed',JSON.stringify(switched));
     assert.ok(historyReads>=6,'read-only baseline and hydration verify every native history page');
-    native.finishSwitch('same-id-paginated');
+    await native.finishSwitch('same-id-paginated');
     const beforeCursorFailure={detached,hydrations,mutations};
     switching='cursor-loop';
     switched=await native.switchThread('same-id-repeated-cursor',switchParams);
@@ -777,11 +835,15 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(switched.state,'committed',JSON.stringify(switched));
     assert.equal(mutations,beforeStalledVerification.mutations+1,'read recovery must not repeat the provider mutation');
     assert.equal(hydrations,beforeStalledVerification.hydrations+1,'read recovery must not repeat confirmed hydration');
-    native.finishSwitch('history-read-stalled-after-resume');
+    native.dispose();
+    assert.equal(switchReservations.has('history-read-stalled-after-resume'),true,'disposal waits for helper-confirmed commit');
+    await native.finishSwitch('history-read-stalled-after-resume');
+    assert.equal(switchReservations.has('history-read-stalled-after-resume'),false);
+    await new Promise(resolve=>setTimeout(resolve,10));
+    assert.equal(w.__shtabiumNativeRoute,undefined,'deferred disposal completes once the reservation is released');
     routeValue.pathname='/';routeValue.routeConversationId=null;routeValue.clientThreadId='draft';
     delete rpc.resumeThread;delete rpc.resumeConversation;delete rpc.unsubscribeInactiveConversation;delete rpc.interruptConversation;delete rpc.updateThreadPermissions;
     rpc.sendRequest=originalSend;rpc.getConversation=originalGet;
-    w.__shtabiumNativeRoute.dispose();
     assert.deepEqual(Object.getOwnPropertyDescriptor(NativeHandle.prototype,'startConversation'),originalDescriptor);assert.equal(rpc.startConversation,nativeStart);assert.equal(quota.resolve,originalResolve);assert.equal(quota.scope,globalToken);
     assert.equal(w.document.documentElement.dataset.shtabiumRoute,undefined);
     assert.equal(store.get(originalAtom),true,'subscription state was never modified');
@@ -910,7 +972,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
 
     // New Chat replaces the scope and props; the explicit default awaits a new
     // per-composer arm and retains a pending visual state instead of flickering.
-    w.localStorage.setItem('shtabium.bridge.default-route','development');
+    setExternalDefault();
     const projectDraft='client-new-thread:project-draft';
     routeValue.pathname='/projects';routeValue.routeConversationId=null;routeValue.clientThreadId=projectDraft;
     composerFiber.memoizedProps={onSubmitLocal:submitLocal};
@@ -919,20 +981,44 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     routeValue.pathname='/dots/new';
     await localNative.arm('project-draft',provider,{},'gpt-6-astra');
     await localNative.disarm(projectDraft);
+    const unavailableFirstSend = event => {
+      if(event.data?.type==='shtabium-prepare-first-send')
+        w.postMessage({type:'shtabium-first-send-unavailable',composerId:event.data.composerId,reason:'fixture route unavailable'});
+    };
+    w.addEventListener('message',unavailableFirstSend);
     // Simulate Desktop opening a distinct composer after returning to Native.
     const nextDraft='client-new-thread:next-draft';
     routeValue.clientThreadId=nextDraft;
+    // A legacy global preference and another account's saved default cannot
+    // unlock a new account's draft or schedule its external first send.
+    w.localStorage.setItem('shtabium.bridge.default-route','development');
+    w.document.documentElement.dataset.shtabiumRoutingScope='shtabium.routing.v1:'+JSON.stringify(['fixture','hosted','account-b']);
+    for(const fn of routeWatchers)fn({get:globalScope.get});
+    assert.equal(reactQuota(),true,'a new account retains the native quota gate');
+    assert.notEqual(w.document.documentElement.dataset.shtabiumRoute,'pending');
+    delete w.document.documentElement.dataset.shtabiumRoutingScope;
+    for(const fn of routeWatchers)fn({get:globalScope.get});
+    assert.equal(reactQuota(),true,'an unknown scope cannot inherit the legacy route');
+    w.localStorage.removeItem('shtabium.bridge.default-route');
+    w.document.documentElement.dataset.shtabiumRoutingScope=scopedPreference;
     for(const fn of routeWatchers)fn({get:globalScope.get});
     assert.equal(w.document.documentElement.dataset.shtabiumRoute,'pending');
     assert.equal((await localNative.metadata()).composer_id,nextDraft,'the new Desktop route reports the local draft identity');
-    assert.throws(()=>nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:nextDraft}),/still preparing/);
+    w.removeEventListener('message',unavailableFirstSend);
+    const accountChangingSend=nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:nextDraft});
+    w.document.documentElement.dataset.shtabiumRoutingScope='shtabium.routing.v1:'+JSON.stringify(['fixture','hosted','account-b']);
+    await assert.rejects(accountChangingSend,/routing account changed/);
+    assert.equal(localStarts,1,'the previous account cannot dispatch its waiting first send');
+    w.document.documentElement.dataset.shtabiumRoutingScope=scopedPreference;
+    w.addEventListener('message',unavailableFirstSend);
+    await assert.rejects(nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:nextDraft}),/fixture route unavailable/);
     assert.equal(localStarts,1,'Send before the next composer is armed cannot silently create a native chat');
 
     // The router has already moved, but React still exposes the old route or
     // has no mounted composer. The request ID matches the provisional URL.
     const pendingClientId='client-new-thread:pending';
     w.__fixtureGlobalRoute='/dots/'+encodeURIComponent(pendingClientId);
-    assert.throws(()=>nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:pendingClientId}),/still preparing/);
+    await assert.rejects(nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:pendingClientId}),/fixture route unavailable/);
     assert.equal(localStarts,1,'a route/composer transition cannot send a native turn');
     delete w.__fixtureGlobalRoute;
     routeValue.pathname='/dots/'+encodeURIComponent(nextDraft);
@@ -941,7 +1027,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     routeValue.pathname='/dots/new';
     routeValue.routeConversationId=null;
     await localNative.prepare('next-chat');
-    w.localStorage.removeItem('shtabium.bridge.default-route');
+    w.localStorage.removeItem(scopedPreference);
     assert.throws(()=>nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:nextDraft}),/still preparing/,
       'an explicit selection protects its draft before the preference is saved');
     routeValue.pathname='/projects';
@@ -958,12 +1044,13 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(localParams.config.model_provider,provider);
     const thirdDraft='client-new-thread:third-draft';
     routeValue.pathname='/dots/new';routeValue.routeConversationId=null;routeValue.clientThreadId=thirdDraft;
-    w.localStorage.setItem('shtabium.bridge.default-route','development');
+    setExternalDefault();
     await localNative.acknowledge('local-created-2',provider);await nextSending;
     assert.equal(localTurns,2);assert.equal(localMapped,2);
     assert.equal((await localNative.metadata()).composer_id,thirdDraft,'late acknowledgment must not claim a different new draft');
     assert.equal(w.document.documentElement.dataset.shtabiumRoute,'pending');
-    assert.throws(()=>nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:thirdDraft}),/still preparing/);
+    await assert.rejects(nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:thirdDraft}),/fixture route unavailable/);
+    w.removeEventListener('message',unavailableFirstSend);
     routeValue.pathname='/dots/thread/local-created-2';
     routeValue.routeConversationId='local-created-2';
     assert.equal((await localNative.metadata()).thread_id,'local-created-2','saved Desktop route resolves the same thread');
@@ -971,7 +1058,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(reactQuota(),false);
     await localNative.forkContext('local-created-2');
     w.__shtabiumThreadSwitches.set('fresh-to-native',{state:'committed',effective:{thread:{id:'local-created-2'},modelProvider:'openai'}});
-    localNative.finishSwitch('fresh-to-native');
+    await localNative.finishSwitch('fresh-to-native');
     assert.equal((await localNative.metadata()).provider,'openai');
     assert.equal(w.document.documentElement.dataset.shtabiumRoute,'native');
     assert.equal(reactQuota(),true);
@@ -1011,6 +1098,27 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(localStarts,beforeRecoveredSend+1,'a confirmed original failure releases the provider admission fence');
 
 
+
+    refuseCreation=false;
+    const coldDraft='client-new-thread:cold-send';
+    routeValue.pathname='/dots/new';routeValue.routeConversationId=null;routeValue.clientThreadId=coldDraft;
+    setExternalDefault();
+    const beforeColdSend=localStarts;
+    const armAtSend = async event => {
+      if(event.data?.type!=='shtabium-prepare-first-send' || event.data.composerId!==coldDraft)return;
+      await localNative.prepare('cold-at-send',coldDraft);
+      await localNative.arm('cold-at-send',provider,{},'gpt-6-astra');
+    };
+    w.addEventListener('message',armAtSend);
+    const first = nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:coldDraft});
+    const same = nativeService.forHost('local').startConversation({input:localInput},{clientThreadId:coldDraft});
+    assert.equal(first,same,'two clicks share the preparation and native creation');
+    for(let n=0;n<100 && localStarts<beforeColdSend+1;n++)await new Promise(resolve=>setTimeout(resolve,5));
+    assert.equal(localStarts,beforeColdSend+1,'the first send creates the chat after its external route is ready');
+    assert.equal(localParams.config.model_provider,provider);
+    await localNative.acknowledge(`local-created-${beforeColdSend+1}`,provider);
+    await first;
+    w.removeEventListener('message',armAtSend);
 
     localNative.dispose();
     if (mountedQuota) {

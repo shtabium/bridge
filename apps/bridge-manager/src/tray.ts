@@ -1,3 +1,4 @@
+import { managerErrorText } from "./manager-error.js";
 import {
   currentLocale,
   readText,
@@ -354,11 +355,11 @@ for (const button of buttons)
     } catch (cause) {
       if (commandRevision !== operationRevision) return;
       bindText(error, () =>
-        typeof cause === "string"
-          ? cause
-          : t(
-              "message.action.could.not.finish.check.connection.status.before.retrying",
-            ),
+        managerErrorText(cause, () =>
+          t(
+            "message.action.could.not.finish.check.connection.status.before.retrying",
+          ),
+        ),
       );
       error.hidden = false;
       if (button === visibility)

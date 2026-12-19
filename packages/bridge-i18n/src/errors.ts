@@ -1,6 +1,20 @@
 import { currentLocale, t } from "./index.js";
 import type { MessageArguments } from "./messages.js";
 const codes: Record<string, keyof MessageArguments> = {
+  CODEX_NOT_INSTALLED: "errors.codexNotInstalled",
+  CODEX_LISTENER_UNCONFIRMED: "errors.codexListener",
+  CODEX_COMPOSER_UNSUPPORTED: "errors.codexComposer",
+  CODEX_ATTACH_INCOMPLETE: "errors.codexAttachIncomplete",
+  BRIDGE_UPDATE_TURN_BUSY: "errors.bridgeUpdateTurnBusy",
+  BRIDGE_RUNTIME_CONFLICT: "errors.bridgeRuntimeConflict",
+  BRIDGE_RUNTIME_PENDING: "errors.bridgeRuntimePending",
+  BRIDGE_CLEANUP_PENDING: "errors.bridgeCleanupPending",
+  CODEX_FOCUS_DENIED: "errors.codexFocusDenied",
+  CODEX_WINDOW_PENDING: "errors.codexWindowPending",
+  CODEX_DIALOG_PENDING: "errors.codexDialogPending",
+  BRIDGE_PACKAGE_INCOMPLETE: "errors.bridgePackageIncomplete",
+  BRIDGE_OPERATION_BUSY: "operation.busy",
+  BRIDGE_STARTUP_FAILED: "errors.bridgeStartup",
   UNSUPPORTED_BUILD: "errors.unsupportedBuild",
   CONTEXT_CHANGED: "errors.contextChanged",
   TURN_BUSY: "errors.turnBusy",
@@ -27,7 +41,12 @@ const codes: Record<string, keyof MessageArguments> = {
   BYOK_USAGE_UNAVAILABLE: "usage.tokensUnknown",
 };
 /** Translate typed client guidance; preserve the original payload for diagnostics/recovery. */
-export function errorText(error: { code: string; message: string }): string {
-  const key = codes[error.code];
-  return currentLocale() === "en" || !key ? error.message : t(key, {} as never);
+export function errorText(
+  error: { code: string; message: string },
+  fallback?: () => string,
+): string {
+  const key = Object.hasOwn(codes, error.code) ? codes[error.code] : undefined;
+  if (fallback) return key ? t(key, {} as never) : fallback();
+  if (currentLocale() === "en") return error.message;
+  return key ? t(key, {} as never) : t("message.the.operation.failed");
 }

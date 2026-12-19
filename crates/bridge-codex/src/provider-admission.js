@@ -7,7 +7,8 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
     if(!existing.alive)throw Error('An earlier provider admission is still settling; reconcile before reattachment');
     existing.focusedProvider = focusedProvider; return existing;
   }
-  if (typeof navigator.locks?.request !== 'function' || typeof client.enqueueRequest !== 'function' ||
+  if (typeof navigator.locks?.request !== 'function' || typeof navigator.locks.query !== 'function' ||
+      typeof client.enqueueRequest !== 'function' ||
       typeof client.getAppServerVersion !== 'function') throw Error('Native provider admission boundary unavailable');
   const descriptor = Object.getOwnPropertyDescriptor(owner, 'enqueueRequest');
   if (!descriptor?.configurable || typeof descriptor.value !== 'function') throw Error('Native request queue is not interceptable');
@@ -47,6 +48,28 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
   const intentKey = 'shtabium.bridge.focused-provider:'+engineScope;
   const fenceKey = 'shtabium.bridge.provider-admission-unknown:'+engineScope;
   state.hasUnconfirmedRequest = () => localStorage.getItem(fenceKey) !== null;
+  const switchLock = thread => lock + ':switch:' + thread;
+  const switchOwners = new Map();
+  const busySwitch = () => Object.assign(Error('Chat is busy; no request was sent'), {
+    delivery: {stage:'not-sent'}, admissionBlocked: true,
+  });
+  const switchHeld = async thread => (await navigator.locks.query()).held
+    .some(entry => entry.name === switchLock(thread));
+  state.reserveSwitch = (thread, operation, isIdle) => navigator.locks.request(lock, async () => {
+    if (state.hasUnconfirmedRequest() || await switchHeld(thread) || !await isIdle()) throw busySwitch();
+    return new Promise((resolve, reject) => {
+      const held = navigator.locks.request(switchLock(thread), () => new Promise(unlock => {
+        switchOwners.set(thread, operation);
+        resolve(() => {
+          switchOwners.delete(thread);
+          unlock();
+          return held;
+        });
+      }));
+      void held.catch(reject);
+    });
+  });
+  state.switchBlocked = async thread => state.hasUnconfirmedRequest() || await switchHeld(thread);
   const clearFence = id => {
     try {
       if (JSON.parse(localStorage.getItem(fenceKey))?.id !== String(id)) return false;
@@ -153,7 +176,7 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
   const notSent = error => Object.assign(Error(String(error?.message ?? error), {cause:error}), {
     delivery: {stage:'not-sent'},
   });
-  const admit = function(method,params,tail,execute) {
+  const admit = function(method,params,tail,execute,switchOperation) {
     const receiver=client;
     if (state.pending >= 64) return Promise.reject(notSent(Error('Provider admission queue is full; no message was sent')));
     state.pending++;
@@ -166,6 +189,8 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
           admissionBlocked: true,
         });
       }
+      if (switchOperation ? switchOwners.get(params?.threadId) !== switchOperation
+        : params?.threadId && await switchHeld(params.threadId)) throw busySwitch();
       let provider=params?.modelProvider??params?.config?.model_provider??null, cwd=params?.cwd, seenProvider;
       if (params?.threadId) {
         // Exact request identity, never the selected tab or last-used provider.
@@ -244,7 +269,7 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
   // not share the renderer queue prototype, so guard that boundary explicitly.
   state.protocol=(method,params,options,execute)=>methods.has(method)
     ? admit(method,params,[options],(nextOptions,_confirm,next)=>execute(nextOptions,next)) : execute(options,params);
-  state.operation=(method,params,execute)=>admit(method,params,[],(_options,confirm,next,deferTools)=>execute(confirm,next,deferTools));
+  state.operation=(method,params,execute,switchOperation)=>admit(method,params,[],(_options,confirm,next,deferTools)=>execute(confirm,next,deferTools),switchOperation);
   Object.defineProperty(owner,'enqueueRequest',{...descriptor,value:wrapped});
   Object.defineProperty(owner,'__shtabiumAdmission',{configurable:true,value:state});
   const focus=()=>{void state.syncFocus().catch(error=>{state.lastError=String(error?.message??error);});};

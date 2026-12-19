@@ -113,6 +113,21 @@ impl Control {
             self.complete_created_route(&mut session)?;
             let metadata = session
                 .visible_conversation()
+                .map(|(mut visible, provider, parent)| {
+                    if let Some(thread) = &visible.thread_id {
+                        let mut context = self.snapshot.context.clone();
+                        context.thread_id = Some(thread.clone());
+                        let gateway_busy = self
+                            .gateway
+                            .as_ref()
+                            .is_some_and(|(_, gateway)| gateway.thread_has_requests(&context));
+                        visible.switch_ready = Some(
+                            !gateway_busy
+                                && session.saved_thread_switch_ready(thread).unwrap_or(false),
+                        );
+                    }
+                    (visible, provider, parent)
+                })
                 .map_err(|_| error(ErrorCode::ContextChanged, "Selected route unavailable"));
             self.routes.session = Some(session);
             metadata

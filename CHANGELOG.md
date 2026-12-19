@@ -2,6 +2,43 @@
 
 Release notes follow the changes shipped in each public version.
 
+## 0.1.1
+
+### Major fixes
+
+- **First message in a new chat.** When Shtabium or BYOK is the selected default, the first send waits for the external route to be ready and creates the chat with that provider, even if Codex recreates its editor. If route preparation fails, the draft remains available for retry.
+- **Saved-chat provider switching.** Native route switching now requires an idle chat. Bridge no longer interrupts an active response automatically when switching. Sending, reconnecting and provider changes are coordinated across Codex windows to prevent conflicting operations on the same thread.
+- Preserve pending switch reservations through adapter disposal and reattachment, and reconcile uncertain operations before allowing another switch or send. Bind resume permission to the exact switch RPC so an automatic reconnect cannot intercept it. Older renderer paths without an identifiable resume boundary offer a native fork.
+- **Windows startup.** Bridge automatically relaunches with ordinary user permissions when opened as administrator, using the interactive Windows account and session. This fixes elevation-related startup and Codex connection problems. Trusted listener discovery works independently of the launcher's elevation.
+- Recover the launcher from stale startup failures when a connection becomes ready again, including during background reconciliation.
+
+### Minor fixes
+
+- Preserve the selected default route for each account or connection profile. A new account starts with native routing until it explicitly chooses a provider. Previously saved scoped preferences are retained.
+- Keep the matching native quota warning suppressed for fresh composers using an external default.
+- Refresh saved-chat switch availability as the turn settles, and add an accessible help icon explaining how to stop the current turn before switching.
+- Keep the existing Bridge route's model and provider controls available during responses, with changes applied to subsequent requests.
+- Keep specific recovery guidance when Codex is still opening, waiting for a dialog, or denying foreground focus.
+- Clear outdated launcher errors when a new startup decision supersedes them.
+
+### Updates and improvements
+
+- Localize startup, connection, account, support and tray errors in all seven supported languages (English, Simplified Chinese, Ukrainian, Russian, German, French and Italian). Visible error and support status text updates when the Bridge language changes.
+- Add localized Windows startup dialogs and actionable recovery guidance for invalid or incomplete packages, inaccessible data directories, duplicate launchers, unavailable ordinary-user sessions and process lifetime failures.
+- Improve connection failure messages for missing Codex installations, untrusted listeners, incomplete window attachment, pending cleanup, runtime conflicts and updates blocked by active responses. Preserve startup diagnostic details in local logs.
+
+### Security updates
+
+- Update `serde_json` to 1.0.157 in both Rust lockfiles to address three RustSec advisories.
+
+### Internal updates
+
+- Add shared switch-readiness metadata and request tracking across the UI, helper, Codex adapter and gateway.
+- Add regression coverage for first-send routing, cross-window switch admission, adapter disposal, switch availability, launcher recovery and localized errors.
+- Update product and architecture documentation for routing and Windows startup, and document public-repository confidentiality requirements for contributors.
+
+Desktop integration remains dependent on the installed Codex build. The startup relaunch fix applies to Windows.
+
 ## 0.1.0
 
 **Keep using Codex Desktop after your quota dies.**
