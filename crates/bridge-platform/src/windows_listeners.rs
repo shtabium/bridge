@@ -19,7 +19,7 @@ use windows_sys::Win32::{
         },
     },
 };
-struct Handle(HANDLE);
+pub(super) struct Handle(pub(super) HANDLE);
 impl Drop for Handle {
     fn drop(&mut self) {
         unsafe {
@@ -27,7 +27,7 @@ impl Drop for Handle {
         }
     }
 }
-fn user_token(process: HANDLE) -> Result<Vec<usize>, String> {
+pub(super) fn user_token(process: HANDLE) -> Result<Vec<usize>, String> {
     let mut token = std::ptr::null_mut();
     if unsafe { OpenProcessToken(process, TOKEN_QUERY, &mut token) } == 0 {
         return Err("Process owner unavailable".into());
@@ -93,29 +93,6 @@ pub(super) fn listeners(
     installation: &DesktopInstallation,
 ) -> Result<Vec<EndpointAuthority>, String> {
     let expected = installation.executable()?;
-    let mut token = std::ptr::null_mut();
-    if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) } == 0 {
-        return Err("Current process owner unavailable".into());
-    }
-    let token = Handle(token);
-    let mut elevation: windows_sys::Win32::Security::TOKEN_ELEVATION =
-        unsafe { std::mem::zeroed() };
-    let mut elevation_size = std::mem::size_of_val(&elevation) as u32;
-    if unsafe {
-        GetTokenInformation(
-            token.0,
-            windows_sys::Win32::Security::TokenElevation,
-            (&mut elevation as *mut windows_sys::Win32::Security::TOKEN_ELEVATION).cast(),
-            elevation_size,
-            &mut elevation_size,
-        )
-    } == 0
-    {
-        return Err("Current process elevation unavailable".into());
-    }
-    if elevation.TokenIsElevated != 0 {
-        return Err("Run Bridge without elevation".into());
-    }
     let current_user = user_token(unsafe { GetCurrentProcess() })?;
     let mut size = 0;
     let first = unsafe {

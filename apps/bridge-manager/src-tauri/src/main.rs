@@ -346,6 +346,19 @@ mod manager {
         window: tauri::WebviewWindow,
         app: tauri::AppHandle,
         state: tauri::State<'_, LaunchState>,
+    ) -> Result<serde_json::Value, serde_json::Value> {
+        go_to_shtabium_inner(options, window, app, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+    async fn go_to_shtabium_inner(
+        options: Option<serde_json::Value>,
+        window: tauri::WebviewWindow,
+        app: tauri::AppHandle,
+        state: tauri::State<'_, LaunchState>,
     ) -> Result<serde_json::Value, String> {
         guard(&window)?;
         let _busy = claim(&state)?;
@@ -723,6 +736,7 @@ mod manager {
                 "sign_out_revision": state.sign_out_revision.load(Ordering::SeqCst),
                 "profile": profile,
                 "phase": phase,
+                "error": outcome.as_ref().and_then(|value| value.as_ref().err()).map(|message| launch_failure(message.clone())),
                 "busy": busy,
                 "decision": decision,
                 "appearance": appearance,
@@ -734,8 +748,78 @@ mod manager {
         .map_err(|_| "Launcher status task failed")?
     }
 
+    // Keep diagnostic details in the original language and give the UI a stable
+    // identifier. The presentation layer translates on each locale change.
+    fn launch_failure(message: String) -> serde_json::Value {
+        let code = if message == "Expected one official Codex installation" {
+            "CODEX_NOT_INSTALLED"
+        } else if message.starts_with("Codex debug listener was not confirmed")
+            || message.starts_with("No trusted debug session found")
+        {
+            "CODEX_LISTENER_UNCONFIRMED"
+        } else if message == "Sign in before launching Shtabium"
+            || message == "Choose BYOK or sign in to Shtabium first"
+        {
+            "AUTH_REQUIRED"
+        } else if message.starts_with("A non-Codex composer is already open.") {
+            "CODEX_COMPOSER_UNSUPPORTED"
+        } else if message.starts_with("Connected ") && message.contains("Desktop was left open") {
+            "CODEX_ATTACH_INCOMPLETE"
+        } else if message == "Finish the active Shtabium response before updating Bridge" {
+            "BRIDGE_UPDATE_TURN_BUSY"
+        } else if message.starts_with("A different Bridge runtime owns the local store") {
+            "BRIDGE_RUNTIME_CONFLICT"
+        } else if message.starts_with("The previous Bridge process still holds the local store")
+            || message.starts_with("Previous runtime has not stopped")
+        {
+            "BRIDGE_RUNTIME_PENDING"
+        } else if message.contains("UI cleanup")
+            || message.starts_with("Previous Bridge UI is still closing")
+        {
+            "BRIDGE_CLEANUP_PENDING"
+        } else if message
+            .starts_with("Codex is connected, but Windows did not allow foreground focus")
+        {
+            "CODEX_FOCUS_DENIED"
+        } else if message.starts_with("Codex is opening.") {
+            "CODEX_WINDOW_PENDING"
+        } else if message.starts_with("Codex is waiting for a dialog") {
+            "CODEX_DIALOG_PENDING"
+        } else if message == "Packaged helper missing beside manager" {
+            "BRIDGE_PACKAGE_INCOMPLETE"
+        } else if message == "A Bridge operation is running; wait for its result" {
+            "BRIDGE_OPERATION_BUSY"
+        } else if message == "Invalid connection options" {
+            "INVALID_REQUEST"
+        } else {
+            "BRIDGE_STARTUP_FAILED"
+        };
+        serde_json::json!({"code": code, "message": message})
+    }
+
+    #[test]
+    fn launcher_window_pending_preserves_recovery_code() {
+        let message =
+            "Codex is opening. Keep this launcher open and try again when its window is ready.";
+        let failure = launch_failure(message.into());
+        assert_eq!(failure["code"], "CODEX_WINDOW_PENDING");
+        assert_eq!(failure["message"], message);
+    }
+
     #[tauri::command]
     async fn reconcile_startup(
+        window: tauri::WebviewWindow,
+        state: tauri::State<'_, LaunchState>,
+    ) -> Result<serde_json::Value, serde_json::Value> {
+        reconcile_startup_inner(window, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+
+    async fn reconcile_startup_inner(
         window: tauri::WebviewWindow,
         state: tauri::State<'_, LaunchState>,
     ) -> Result<serde_json::Value, String> {
@@ -833,6 +917,21 @@ mod manager {
     }
     #[tauri::command]
     async fn managed_startup(
+        options: Option<serde_json::Value>,
+        launch_id: Option<String>,
+        window: tauri::WebviewWindow,
+        app: tauri::AppHandle,
+        state: tauri::State<'_, LaunchState>,
+    ) -> Result<serde_json::Value, serde_json::Value> {
+        managed_startup_inner(options, launch_id, window, app, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+
+    async fn managed_startup_inner(
         options: Option<serde_json::Value>,
         launch_id: Option<String>,
         window: tauri::WebviewWindow,
@@ -976,6 +1075,20 @@ mod manager {
         action: String,
         options: Option<serde_json::Value>,
         state: tauri::State<'_, LaunchState>,
+    ) -> Result<String, serde_json::Value> {
+        tray_command_inner(window, app, action, options, state)
+            .await
+            .map_err(|message| {
+                record_startup_diagnostic(&message);
+                launch_failure(message)
+            })
+    }
+    async fn tray_command_inner(
+        window: tauri::WebviewWindow,
+        app: tauri::AppHandle,
+        action: String,
+        options: Option<serde_json::Value>,
+        state: tauri::State<'_, LaunchState>,
     ) -> Result<String, String> {
         guard_tray(&window)?;
         if action == "close" {
@@ -1045,7 +1158,7 @@ mod manager {
                     &installations[0],
                     data["primary_pid"].as_u64().map(|pid| pid as u32),
                 )?;
-                Ok(None)
+                Ok(Some(data))
             } else {
                 let base = base(false)?;
                 let response = ipc::call_with_timeout(
@@ -1078,17 +1191,21 @@ mod manager {
                 return Err(error);
             }
         };
-        if result.is_some() {
+        let needs_decision = result
+            .as_ref()
+            .is_some_and(|data| data["decision"].is_string());
+        *state
+            .outcome
+            .lock()
+            .map_err(|_| "Startup state unavailable")? =
+            Some(Ok(result.unwrap_or_else(|| serde_json::json!({}))));
+        if needs_decision {
             let _ = window.hide();
             if let Some(main) = app.get_webview_window("main") {
                 let _ = main.show();
                 sync_dock(&app);
                 let _ = main.set_focus();
             }
-            *state
-                .outcome
-                .lock()
-                .map_err(|_| "Startup state unavailable")? = Some(Ok(result.unwrap()));
             return Ok("launcher".into());
         }
         set_status(
@@ -1533,10 +1650,28 @@ mod manager {
         .await
         .map_err(|_| "Helper startup task failed")?
     }
+    fn record_startup_diagnostic(detail: &str) {
+        eprintln!("Bridge startup: {detail}");
+        if let Ok(directory) = base(false) {
+            let _ = bridge_helper::startup::record_launcher_error(&directory, detail);
+        }
+    }
     #[cfg(windows)]
-    fn startup_error(message: &str) {
-        let message: Vec<u16> = message.encode_utf16().chain(Some(0)).collect();
-        let title: Vec<u16> = "Shtabium Bridge — Startup blocked"
+    pub(super) fn startup_error(key: &str, detail: &str) {
+        // The privilege recovery path must not write into a potentially
+        // different administrator’s per-user storage.
+        if key == "native.startupElevation" {
+            eprintln!("{detail}");
+        } else {
+            record_startup_diagnostic(detail);
+        }
+        let directory = base(false).ok();
+        let text = |key| match directory.as_deref() {
+            Some(path) => bridge_helper::language::native_text(path, key),
+            None => bridge_helper::language::native_system_text(key),
+        };
+        let message: Vec<u16> = text(key).encode_utf16().chain(Some(0)).collect();
+        let title: Vec<u16> = text("native.startupTitle")
             .encode_utf16()
             .chain(Some(0))
             .collect();
@@ -1551,8 +1686,8 @@ mod manager {
         }
     }
     #[cfg(target_os = "macos")]
-    fn startup_error(message: &str) {
-        eprintln!("{message}");
+    pub(super) fn startup_error(_key: &str, detail: &str) {
+        record_startup_diagnostic(detail);
     }
     #[cfg(windows)]
     fn process_created(pid: u32) -> Option<u64> {
@@ -1600,6 +1735,13 @@ mod manager {
         let mutex = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
         #[cfg(windows)]
         if mutex.is_null() {
+            startup_error(
+                "native.startupFailed",
+                &format!(
+                    "Cannot acquire launcher singleton: {}",
+                    std::io::Error::last_os_error()
+                ),
+            );
             return;
         }
         #[cfg(windows)]
@@ -1629,12 +1771,16 @@ mod manager {
         };
         let Some(identity) = bridge_helper::startup::current_runtime_identity() else {
             startup_error(
+                "native.startupInvalidBundle",
                 "The executable or injection bundle could not be validated. Extract the complete ZIP into a new folder. No Codex windows were changed.",
             );
             return;
         };
         let Ok(launcher_base) = base(false) else {
-            startup_error("Launcher data directory is unavailable. This copy was not started.");
+            startup_error(
+                "native.startupDataUnavailable",
+                "Launcher data directory is unavailable. This copy was not started.",
+            );
             return;
         };
         if let Some(Link::Payment(link)) = &initial_link
@@ -1671,10 +1817,11 @@ mod manager {
                 if let Some(link) = initial_link
                     && let Err(error) = relay::forward(&launcher_base, pid, created, &link)
                 {
-                    startup_error(&error);
+                    startup_error("native.startupFailed", &error);
                 }
             } else {
                 startup_error(
+                    "native.startupDuplicate",
                     "Another Bridge launcher is running, but this copy cannot verify that it is the same build. This copy was NOT started. Use Quit in the old Bridge tray menu, close this message, then launch this copy again. Codex can stay open.",
                 );
             }
@@ -1688,7 +1835,10 @@ mod manager {
         }
         #[cfg(windows)]
         let Some(created) = process_created(std::process::id()) else {
-            startup_error("Cannot verify this launcher's process lifetime.");
+            startup_error(
+                "native.startupLifetime",
+                "Cannot verify this launcher's process lifetime.",
+            );
             return;
         };
         #[cfg(target_os = "macos")]
@@ -1702,7 +1852,7 @@ mod manager {
             created,
             &identity,
         ) {
-            startup_error(&error);
+            startup_error("native.startupFailed", &error);
             return;
         }
         let navigation = Navigation::default();
@@ -2046,7 +2196,7 @@ mod manager {
             ])
             .build(tauri::generate_context!())
             .unwrap_or_else(|error| {
-                startup_error(&format!("Manager startup failed: {error}"));
+                startup_error("native.startupFailed", &format!("Manager startup failed: {error}"));
                 std::process::exit(101);
             });
         #[cfg(target_os = "macos")]
@@ -2085,6 +2235,15 @@ fn main() {
             std::process::exit(1);
         }
         return;
+    }
+    #[cfg(windows)]
+    match bridge_platform::relaunch_without_elevation() {
+        Ok(true) => return,
+        Ok(false) => {}
+        Err(error) => {
+            manager::startup_error("native.startupElevation", &error);
+            std::process::exit(1);
+        }
     }
     #[cfg(any(windows, target_os = "macos"))]
     {

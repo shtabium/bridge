@@ -12,6 +12,7 @@ import {
   languages,
   catalogs,
 } from "../src/index.js";
+import { errorText } from "../src/errors.js";
 import { languageController } from "../src/controller.js";
 import { IntlMessageFormat } from "intl-messageformat";
 import { parse } from "@formatjs/icu-messageformat-parser";
@@ -190,5 +191,49 @@ test("idle preferences update independently of slow status work and dispose thei
     controller.dispose();
     set("en");
     w.happyDOM.abort();
+  }
+});
+
+test("runtime errors use localized guidance without exposing unknown diagnostics", () => {
+  const diagnostic = "Internal Windows activation detail";
+  try {
+    set("ru");
+    assert.equal(
+      errorText({ code: "CODEX_WINDOW_PENDING", message: diagnostic }),
+      "Codex открывается. Оставьте лаунчер открытым и повторите попытку, когда окно Codex будет готово.",
+    );
+    for (const { id } of languages) {
+      set(id);
+      assert.equal(
+        errorText({ code: "CODEX_WINDOW_PENDING", message: diagnostic }, () =>
+          t("errors.bridgeStartup"),
+        ),
+        t("errors.codexWindowPending"),
+      );
+    }
+    set("ru");
+    assert.match(
+      errorText({ code: "CODEX_COMPOSER_UNSUPPORTED", message: diagnostic }),
+      /рабочее пространство Codex/,
+    );
+    assert.equal(
+      errorText({ code: "CODEX_LISTENER_UNCONFIRMED", message: diagnostic }),
+      t("errors.codexListener"),
+    );
+    assert.equal(
+      errorText({ code: "UNKNOWN", message: diagnostic }),
+      t("message.the.operation.failed"),
+    );
+    assert.equal(
+      errorText({ code: "__proto__", message: diagnostic }),
+      t("message.the.operation.failed"),
+    );
+    set("fr");
+    assert.equal(
+      errorText({ code: "CODEX_LISTENER_UNCONFIRMED", message: diagnostic }),
+      t("errors.codexListener"),
+    );
+  } finally {
+    set("en");
   }
 });
