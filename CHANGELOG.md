@@ -27,6 +27,10 @@ Release notes follow the changes shipped in each public version.
 - Add localized Windows startup dialogs and actionable recovery guidance for invalid or incomplete packages, inaccessible data directories, duplicate launchers, unavailable ordinary-user sessions and process lifetime failures.
 - Improve connection failure messages for missing Codex installations, untrusted listeners, incomplete window attachment, pending cleanup, runtime conflicts and updates blocked by active responses. Preserve startup diagnostic details in local logs.
 
+### Security updates
+
+- Update `serde_json` to 1.0.157 in both Rust lockfiles to address three RustSec advisories.
+
 ### Internal updates
 
 - Add shared switch-readiness metadata and request tracking across the UI, helper, Codex adapter and gateway.
