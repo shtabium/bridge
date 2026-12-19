@@ -167,12 +167,14 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     // Queue/remote admission has its own cross-window regression fixture.
     // Keep these creation/history/quota assertions independent of its I/O.
     let syncFocus=async()=>{}, providerBlocked=false;
+    const switchReservations = new Set();
     w.__shtabiumInstallProviderAdmission=client=>({engineVersion:client.getAppServerVersion(),hasUnconfirmedRequest:()=>providerBlocked,
       switchBlocked:async()=>providerBlocked,
       runDirectSwitchResume:(_thread,_operation,_provider,_model,execute)=>execute(),
-      reserveSwitch:async(_thread,_operation,isIdle)=>{
+      reserveSwitch:async(_thread,operation,isIdle)=>{
         if(providerBlocked || !await isIdle())throw Object.assign(Error('Chat is busy'),{admissionBlocked:true});
-        return ()=>{};
+        switchReservations.add(operation);
+        return ()=>switchReservations.delete(operation);
       },syncFocus:async()=>syncFocus(),rememberThread:()=>{},dispose:()=>{},protocol:(_method,_params,options,execute)=>execute(options),operation:(_method,_params,execute)=>execute()});
     await w.eval(source);
     const capabilityReport = await w.__shtabiumNativeRoute.capabilities();
@@ -635,9 +637,20 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(mutations,3);
     await native.switchThread('same-id-lost',switchParams);
     assert.equal(mutations,3,'a missing reply cannot replay the mutation');
+    native.dispose();
+    assert.equal(switchReservations.has('same-id-lost'),true,'disposal retains a pending cross-window reservation');
+    assert.equal(w.__shtabiumNativeRoute,native,'the original receipt and RPC guards survive disposal');
+    const pendingSend=new w.Event('submit',{bubbles:true,cancelable:true});
+    visibleHost.dispatchEvent(pendingSend);
+    assert.equal(pendingSend.defaultPrevented,true);
+    await w.eval(source);
+    assert.equal(w.__shtabiumNativeRoute,native,'reattachment reuses the pending operation');
     lostRelease();await new Promise(resolve=>setTimeout(resolve,50));
     switched=await native.switchThreadStatus('same-id-lost');
-    assert.equal(switched.state,'committed');await native.finishSwitch('same-id-lost');
+    assert.equal(switched.state,'committed');
+    assert.equal(switchReservations.has('same-id-lost'),true,'a native response is not a helper commit');
+    await native.finishSwitch('same-id-lost');
+    assert.equal(switchReservations.has('same-id-lost'),false);
     for (const scenario of ['permission-drift','history-drift']) {
       effectiveProvider='openai';effectiveModel='native-model';switching=scenario;
       const id='same-id-'+scenario;
@@ -784,11 +797,15 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(switched.state,'committed',JSON.stringify(switched));
     assert.equal(mutations,beforeStalledVerification.mutations+1,'read recovery must not repeat the provider mutation');
     assert.equal(hydrations,beforeStalledVerification.hydrations+1,'read recovery must not repeat confirmed hydration');
+    native.dispose();
+    assert.equal(switchReservations.has('history-read-stalled-after-resume'),true,'disposal waits for helper-confirmed commit');
     await native.finishSwitch('history-read-stalled-after-resume');
+    assert.equal(switchReservations.has('history-read-stalled-after-resume'),false);
+    await new Promise(resolve=>setTimeout(resolve,10));
+    assert.equal(w.__shtabiumNativeRoute,undefined,'deferred disposal completes once the reservation is released');
     routeValue.pathname='/';routeValue.routeConversationId=null;routeValue.clientThreadId='draft';
     delete rpc.resumeThread;delete rpc.resumeConversation;delete rpc.unsubscribeInactiveConversation;delete rpc.interruptConversation;delete rpc.updateThreadPermissions;
     rpc.sendRequest=originalSend;rpc.getConversation=originalGet;
-    w.__shtabiumNativeRoute.dispose();
     assert.deepEqual(Object.getOwnPropertyDescriptor(NativeHandle.prototype,'startConversation'),originalDescriptor);assert.equal(rpc.startConversation,nativeStart);assert.equal(quota.resolve,originalResolve);assert.equal(quota.scope,globalToken);
     assert.equal(w.document.documentElement.dataset.shtabiumRoute,undefined);
     assert.equal(store.get(originalAtom),true,'subscription state was never modified');

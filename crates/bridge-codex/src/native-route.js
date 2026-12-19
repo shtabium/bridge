@@ -1,11 +1,15 @@
 // Bridge-owned adapter for the official Codex renderer.
 // Borrow native stores/RPC clients; never dispose app-owned objects or read drafts.
 (async () => {
-  if (globalThis.__shtabiumNativeRoute) return true;
+  if (globalThis.__shtabiumNativeRoute) {
+    globalThis.__shtabiumNativeRoute.reactivate?.();
+    return true;
+  }
   // Renderer-local receipts survive adapter disposal/reinjection; a pending
   // native mutation must retain its identity and submit barrier.
   const switchAttempts = globalThis.__shtabiumThreadSwitches ||= new Map();
   const nativeReturns = globalThis.__shtabiumDraftNativeReturns ||= new Map();
+  let disposalRequested = false;
   let fibersCache;
   let composerAncestorsCache;
   let scopeEntriesCache;
@@ -469,6 +473,7 @@
   const completedHandoff = (path, receipt = completed) => receipt &&
     threadAt(path) !== receipt.thread && onCreationRoute(path, receipt);
   const wantsExternal = () => {
+    if (disposalRequested) return false;
     try {
       const key = document.documentElement.dataset.shtabiumRoutingScope;
       try {
@@ -910,7 +915,7 @@
     pending.promise = new Promise((resolve, reject) => {
       pending.reject = reject;
       pending.ready = () => {
-        if (waitingSends.get(composerId) !== pending || pending.dispatching) return;
+        if (waitingSends.get(composerId) !== pending || pending.dispatching || disposalRequested) return;
         const path = globalScope().get(shared.routeAtom)?.pathname;
         if (draftAt(path)?.clientThreadId !== composerId && !isComposerPath(path, composerId)) {
           reject(Error('The draft is no longer selected; no message was sent.'));
@@ -958,6 +963,7 @@
     const clientId = options.clientThreadId;
     const pending = !preparedSend && waitingSends.get(clientId);
     if (pending) return pending.promise;
+    if (disposalRequested) return start(params, options);
     if (!selected || clientId !== selected.state.composerId) {
       let path, visibleDraft;
       try {
@@ -1211,11 +1217,19 @@
     if(previous!==signature)syncProviderFocus();
     previous = signature;
   });
-  const disposeRuntime = () => { alive = false; clearTimeout(timer); clearTimeout(identityTimer); observer.disconnect(); unwatch(); prepared.clear(); armAttempts.clear();
+  const disposeRuntime = () => {
+      if (!alive) return;
+      disposalRequested = true;
+      for (const wait of waitingSends.values()) {
+        if (!wait.dispatching) wait.reject(Error('Bridge detached before sending.'));
+      }
+      // A switch keeps its renderer admission, RPC wrappers and original
+      // receipt until rollback or helper-confirmed commit releases the guard.
+      // Reattachment can reuse the same runtime and reconcile that operation.
+      if ([...switchAttempts.values()].some(entry => entry.holdsThread)) return;
+      alive = false; clearTimeout(timer); clearTimeout(identityTimer); observer.disconnect(); unwatch(); prepared.clear(); armAttempts.clear();
       metadataRouting?.dispose();
       window.removeEventListener('message',freshRouteFailed);
-      for (const wait of waitingSends.values()) wait.reject(Error('Bridge detached before sending.'));
-      for (const entry of switchAttempts.values()) void entry.releaseSend?.();
       providerAdmission?.dispose();
       document.removeEventListener('pointerdown',recoverQuotaOnInput,true);
       document.removeEventListener('keydown',recoverQuotaOnInput,true);
@@ -1626,18 +1640,23 @@
           event.type === 'click' && target?.closest?.('button[type="submit"]');
         if (sending) { event.preventDefault(); event.stopImmediatePropagation(); }
       };
-      entry.releaseSend?.();
+      if (entry.removeSendGuard) entry.removeSendGuard();
+      else if (!entry.releaseReservation) entry.releaseSend?.();
       for (const kind of ['submit','keydown','click']) document.addEventListener(kind,blockSend,true);
       const releaseSend = () => {
         for (const kind of ['submit','keydown','click']) document.removeEventListener(kind,blockSend,true);
       };
       entry.holdsThread = true;
+      entry.removeSendGuard = releaseSend;
       entry.releaseSend = async () => {
         const releaseReservation = entry.releaseReservation;
         entry.releaseReservation = null;
         await releaseReservation?.();
         entry.holdsThread = false;
         releaseSend();
+        if (disposalRequested) setTimeout(() => {
+          if (disposalRequested && alive) disposeRuntime();
+        },0);
       };
       const digestHistory = async turns => {
         const bytes = new TextEncoder().encode(stable(turns));
@@ -2050,6 +2069,7 @@
       completed = {composerId:value.state.composerId, currentComposerId, thread};
       armed=null; prepared.delete(value.id); value.resolve?.(); syncRoute(); return true;
     },
+    reactivate() { disposalRequested = false; },
     dispose: disposeRuntime
   };
   setTimeout(syncProviderFocus,0);

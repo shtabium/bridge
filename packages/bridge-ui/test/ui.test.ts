@@ -7401,6 +7401,16 @@ test("a busy saved chat disables only the native switch and explains how to stop
     await x.ui.refresh();
     const route = () =>
       x.root.querySelector<HTMLButtonElement>(".route-switch")!;
+    const stylesheet = x.root.querySelector("style")!.textContent!;
+    assert.match(
+      stylesheet,
+      /\.utilities,\.route-actions\{display:flex;align-items:center;gap:4px;flex-wrap:wrap\}/,
+    );
+    assert.match(
+      stylesheet,
+      /\.route-busy-help\{display:inline-grid;place-items:center;width:22px;height:22px;/,
+    );
+    assert.doesNotMatch(stylesheet, /\.utilities,\.route-busy-help/);
     assert.equal(route().disabled, true);
     assert.equal(route().textContent, "Chat is busy");
     assert.equal(
