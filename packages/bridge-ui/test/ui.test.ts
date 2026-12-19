@@ -3939,7 +3939,7 @@ test("unresolved saved switches and draft preparation do not block another saved
   }
 });
 
-test("a saved switch retries when an earlier Codex request finishes", async () => {
+test("a saved switch requires a new user action after a busy refusal", async () => {
   const x = setup();
   try {
     await tick();
@@ -3948,7 +3948,8 @@ test("a saved switch retries when an earlier Codex request finishes", async () =
     x.client.invoke = async (request) => {
       if (request.command.command === "route_prepare") {
         prepares.push(request.operation_id);
-        if (prepares.length === 1)
+        if (prepares.length === 1) {
+          x.client.state.visible.switch_ready = false;
           return {
             api_version: 1,
             operation_id: request.operation_id,
@@ -3957,7 +3958,8 @@ test("a saved switch retries when an earlier Codex request finishes", async () =
             state: "failed",
             error: {
               code: "TURN_BUSY",
-              message: "An earlier Codex request is still being checked.",
+              message:
+                "The chat is busy. Stop the current turn before switching.",
               retryable: true,
               recovery: ["retry_read"],
             },
@@ -3966,14 +3968,25 @@ test("a saved switch retries when an earlier Codex request finishes", async () =
             checkout_id: null,
             payment: null,
           };
+        }
       }
       return original(request);
     };
     click(x.root, "Switch to Shtabium");
-    for (let n = 0; n < 80 && x.client.state.selected.route === "native"; n++) {
-      assert.equal(x.root.querySelector(".dialog"), null);
-      await tick();
-    }
+    await tick();
+    const route = () =>
+      x.root.querySelector<HTMLButtonElement>(".route-switch")!;
+    assert.equal(route().disabled, true);
+    assert.equal(route().textContent, "Chat is busy");
+    assert.equal(x.root.querySelector(".dialog"), null);
+    x.client.state.visible.switch_ready = true;
+    await x.ui.refresh();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    assert.equal(x.client.state.selected.route, "native");
+    assert.equal(prepares.length, 1);
+    assert.equal(route().disabled, false);
+    click(x.root, "Switch to Shtabium");
+    await tick();
     assert.equal(x.client.state.selected.route, "shtabium");
     assert.equal(prepares.length, 2);
     assert.notEqual(prepares[0], prepares[1]);
