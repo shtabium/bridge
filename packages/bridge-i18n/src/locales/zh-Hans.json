@@ -1037,6 +1037,7 @@
   "errors.auth": "请登录 Shtabium 后继续。",
   "errors.history": "此对话历史与所选模型不兼容。请查看可用的继续方式。",
   "errors.balance": "Shtabium 余额不足，请充值后继续。",
+  "errors.codexForkFailed": "Codex 未能创建聊天分支。请重新尝试切换聊天。",
   "errors.upstream": "无法连接服务。请检查网络，待服务恢复后重试。",
   "errors.pending": "结果尚未确认。Bridge 会检查原操作，不会重复执行。",
   "errors.conflict": "保存的设置已更改。请刷新并检查后重试。",

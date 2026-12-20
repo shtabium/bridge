@@ -22,6 +22,8 @@ function fixture(shared,focused){
   constructor(){this.hostId='local'}getAppServerVersion(){return shared.engineVersion??'behavior-only-fixture'}
   addRequestLifecycleListener(f){lifecycle.add(f);return()=>lifecycle.delete(f)}
   async enqueueRequest(method,params,options){
+   // Desktop's queue reads options.source before dispatch, including for internal reads.
+   if(method==='config/read'||method==='thread/read')assert.ok(options,'missing native queue options');
    if(method==='config/read'){
     shared.reads++;
     if(shared.configReadError) throw shared.configReadError;

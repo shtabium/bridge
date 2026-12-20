@@ -1621,6 +1621,7 @@ export interface MessageArguments {
   "errors.auth": Record<string, never>;
   "errors.history": Record<string, never>;
   "errors.balance": Record<string, never>;
+  "errors.codexForkFailed": Record<string, never>;
   "errors.upstream": Record<string, never>;
   "errors.pending": Record<string, never>;
   "errors.conflict": Record<string, never>;

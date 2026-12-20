@@ -571,7 +571,7 @@ impl Control {
                     ) {
                         Ok(child) => child,
                         Err(error) => {
-                            if error.code == ErrorCode::UpstreamUnavailable {
+                            if error.code == ErrorCode::CodexForkFailed {
                                 result.state = OperationState::Failed;
                             }
                             return Err(error);

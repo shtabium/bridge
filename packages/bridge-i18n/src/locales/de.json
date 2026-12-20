@@ -1037,6 +1037,7 @@
   "errors.auth": "Zum Fortfahren bei Shtabium anmelden.",
   "errors.history": "Dieser Gesprächsverlauf ist mit dem gewählten Modell nicht kompatibel. Verfügbare Fortsetzungsoptionen prüfen.",
   "errors.balance": "Das Shtabium-Guthaben reicht nicht aus. Zum Fortfahren aufladen.",
+  "errors.codexForkFailed": "Codex hat keine Kopie des Chats erstellt. Versuche erneut, den Chat zu wechseln.",
   "errors.upstream": "Dienst nicht erreichbar. Verbindung prüfen und erneut versuchen, sobald er verfügbar ist.",
   "errors.pending": "Das Ergebnis ist noch nicht bestätigt. Bridge prüft die ursprüngliche Aktion, ohne sie zu wiederholen.",
   "errors.conflict": "Die gespeicherten Einstellungen haben sich geändert. Vor einem erneuten Versuch aktualisieren und prüfen.",

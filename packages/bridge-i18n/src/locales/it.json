@@ -1037,6 +1037,7 @@
   "errors.auth": "Accedi a Shtabium per continuare.",
   "errors.history": "La cronologia di questa conversazione non è compatibile con il modello selezionato. Controlla le opzioni disponibili per continuare.",
   "errors.balance": "Il saldo Shtabium è insufficiente. Ricaricalo per continuare.",
+  "errors.codexForkFailed": "Codex non ha creato una copia della chat. Prova di nuovo a cambiare chat.",
   "errors.upstream": "Impossibile raggiungere il servizio. Controlla la connessione e riprova quando sarà disponibile.",
   "errors.pending": "L’esito non è ancora confermato. Bridge verificherà l’operazione originale senza ripeterla.",
   "errors.conflict": "Le impostazioni salvate sono cambiate. Aggiornale e controllale prima di riprovare.",

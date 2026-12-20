@@ -1037,6 +1037,7 @@
   "errors.auth": "Sign in to Shtabium to continue.",
   "errors.history": "This conversation history is not compatible with the selected model. Review the available continuation options.",
   "errors.balance": "Your Shtabium balance is insufficient. Top up to continue.",
+  "errors.codexForkFailed": "Codex did not create a fork. Try switching again.",
   "errors.upstream": "Could not reach the service. Check your connection and try again when it is available.",
   "errors.pending": "The outcome is not confirmed yet. Bridge will check the original operation without repeating it.",
   "errors.conflict": "The saved settings changed. Refresh and review them before trying again.",

@@ -545,7 +545,7 @@ impl<'a> NativeDesktopProbe<'a> {
             ProbeOutcome::Completed(reply) => reply,
             ProbeOutcome::NotSent | ProbeOutcome::Rejected => {
                 return Err(err(
-                    ErrorCode::UpstreamUnavailable,
+                    ErrorCode::CodexForkFailed,
                     "Codex did not create the fork. You can try switching again.",
                 ));
             }

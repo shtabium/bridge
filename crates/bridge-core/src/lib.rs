@@ -683,6 +683,7 @@ pub enum ErrorCode {
     PolicyExpired,
     InsufficientBalance,
     UpstreamUnavailable,
+    CodexForkFailed,
     OperationIndeterminate,
     OperationNotAccepted,
     ConfigConflict,

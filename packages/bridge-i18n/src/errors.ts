@@ -24,6 +24,7 @@ const codes: Record<string, keyof MessageArguments> = {
   HISTORY_INCOMPATIBLE: "errors.history",
   POLICY_EXPIRED: "errors.conflict",
   INSUFFICIENT_BALANCE: "errors.balance",
+  CODEX_FORK_FAILED: "errors.codexForkFailed",
   UPSTREAM_UNAVAILABLE: "errors.upstream",
   OPERATION_INDETERMINATE: "errors.pending",
   CONFIG_CONFLICT: "errors.conflict",

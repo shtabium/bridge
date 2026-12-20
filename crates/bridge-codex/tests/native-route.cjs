@@ -606,7 +606,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     const reply=()=>({...paged?{turnsBackwardsCursor:'older',initialTurnsPage:{data:structuredClone(history),nextCursor:'older'}}:{},thread:{id:'external',modelProvider:'openai',turns:paged?[]:structuredClone(history).reverse()},
       cwd:'C:/work',model:effectiveModel,modelProvider:effectiveProvider,approvalPolicy:'on-request',sandbox:structuredClone(sandbox),
       approvalsReviewer:'user',activePermissionProfile:null,runtimeWorkspaceRoots:['C:/work']});
-    rpc.getConversation=async()=>({resumeState,threadRuntimeStatus:{type:'idle'},latestThreadSettings:{...reply(),sandboxPolicy:structuredClone(sandbox)},currentPermissions:{approvalPolicy:'on-request',sandboxPolicy:structuredClone(historicalPermissions??sandbox),approvalsReviewer:'user',activePermissionProfile:null,runtimeWorkspaceRoots:['C:/work']}});
+    rpc.getConversation=async()=>({resumeState,threadRuntimeStatus:{type:'idle'},latestThreadSettings:{...reply(),modelProvider:undefined,sandboxPolicy:structuredClone(sandbox)},currentPermissions:{approvalPolicy:'on-request',sandboxPolicy:structuredClone(historicalPermissions??sandbox),approvalsReviewer:'user',activePermissionProfile:null,runtimeWorkspaceRoots:['C:/work']}});
     rpc.sendRequest=async(method,params)=>{
       if(method==='thread/turns/list'){
         assert.equal(params.threadId,'external');assert.equal(params.itemsView,'full');assert.equal(params.sortDirection,'asc');historyReads++;
@@ -614,7 +614,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
         return params.cursor===null?{data:[structuredClone(older)],nextCursor:'next'}:{data:structuredClone(history),nextCursor:switching==='cursor-loop'?'next':null};
       }
       assert.equal(method,'thread/read');
-      return {thread:{id:params.threadId,status:{type:'idle'}}};
+      return {thread:{id:params.threadId,modelProvider:effectiveProvider,status:{type:'idle'}}};
     };
     let stopsBeforeDetach=0;
     rpc.interruptConversation=async()=>{stopsBeforeDetach++;};

@@ -1037,6 +1037,7 @@
   "errors.auth": "Connectez-vous à Shtabium pour continuer.",
   "errors.history": "L’historique de cette conversation n’est pas compatible avec le modèle sélectionné. Consultez les options disponibles pour poursuivre.",
   "errors.balance": "Votre solde Shtabium est insuffisant. Rechargez-le pour continuer.",
+  "errors.codexForkFailed": "Codex n’a pas créé de copie de la discussion. Réessayez de changer de discussion.",
   "errors.upstream": "Le service est injoignable. Vérifiez votre connexion et réessayez lorsqu’il sera disponible.",
   "errors.pending": "Le résultat n’est pas encore confirmé. Bridge vérifiera l’opération initiale sans la répéter.",
   "errors.conflict": "Les paramètres enregistrés ont changé. Actualisez-les et vérifiez-les avant de réessayer.",

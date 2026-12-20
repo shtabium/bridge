@@ -101,7 +101,8 @@ globalThis.__shtabiumInstallProviderAdmission = function(client, focusedProvider
         timer = setTimeout(() => reject(Error(timeoutMessage)), 5000);
       });
       return await Promise.race([
-        native(receiver,method,params),
+        // Direct queue calls bypass sendRequest's default options.
+        native(receiver,method,params,{}),
         deadline,
       ]);
     } finally { clearTimeout(timer); }

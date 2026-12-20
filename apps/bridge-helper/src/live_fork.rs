@@ -164,7 +164,7 @@ impl Control {
             }
             Err(error) => {
                 result.state =
-                    if error.code == ErrorCode::UpstreamUnavailable && creation.child.is_none() {
+                    if error.code == ErrorCode::CodexForkFailed && creation.child.is_none() {
                         OperationState::Failed
                     } else {
                         OperationState::Indeterminate
@@ -220,7 +220,7 @@ impl Control {
                     })?,
                 ProbeOutcome::NotSent | ProbeOutcome::Rejected => {
                     return Err(SafeError {
-                        code: ErrorCode::UpstreamUnavailable,
+                        code: ErrorCode::CodexForkFailed,
                         message: "Codex did not create the fork. You can try switching again."
                             .into(),
                         retryable: true,

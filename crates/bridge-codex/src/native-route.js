@@ -1694,7 +1694,10 @@
         const permissions = {...local.currentPermissions,...latest};
         return {thread:{id:reply.thread?.id,projectId:reply.thread?.projectId,
           forkedFromId:reply.thread?.forkedFromId,parentThreadId:reply.thread?.parentThreadId},cwd:latest.cwd ?? reply.thread?.cwd,
-          model:latest.model,modelProvider:latest.modelProvider,
+          // Desktop can omit provider identity from its next-turn settings.
+          // Read it from the same thread, including after hydration.
+          model:latest.model ?? local.latestModel,
+          modelProvider:latest.modelProvider ?? reply.thread?.modelProvider,
           approvalPolicy:permissions.approvalPolicy,sandbox:permissions.sandboxPolicy,
           approvalsReviewer:permissions.approvalsReviewer,
           activePermissionProfile:permissions.activePermissionProfile,
