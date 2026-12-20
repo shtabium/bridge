@@ -1211,6 +1211,7 @@
   "native.startupLifetime": "Bridge could not verify its process lifetime. Close this message and try opening Bridge again.",
   "native.startupFailed": "Bridge could not start. Check the Bridge diagnostics and try again.",
   "errors.codexNotInstalled": "Bridge could not find a unique official Codex installation. Check that Codex Desktop is installed.",
+  "errors.codexRestartRequired": "Codex needs to restart. Save your work, quit Codex with ⌘Q, then try again in Bridge. Bridge will reopen Codex.",
   "errors.codexListener": "Bridge could not confirm a trusted Codex connection. Check that Codex is running and try again.",
   "errors.bridgeStartup": "Bridge could not complete startup. Check the connection status and try again.",
   "errors.codexComposer": "A non-Codex composer is open. Switch to a Codex workspace or close the other composer, then try again.",

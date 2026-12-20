@@ -223,6 +223,13 @@ pub fn connect_with_options(
     drop(reservation);
     phase(control, "launching");
     let activation = bridge_platform::launch(&installation, port);
+    // Codex can open between the initial inventory and the launch request.
+    #[cfg(target_os = "macos")]
+    if activation.as_ref().err().map(String::as_str)
+        == Some(bridge_platform::CODEX_RESTART_REQUIRED)
+    {
+        return Err(bridge_platform::CODEX_RESTART_REQUIRED.into());
+    }
     let deadline = connection_deadline;
     phase(control, "waiting");
     // Activation is sent once. Native listener verification does not spawn a shell.

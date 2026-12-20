@@ -1211,6 +1211,7 @@
   "native.startupLifetime": "Bridge non ha potuto verificare la durata del proprio processo. Chiudi questo messaggio e prova a riaprire Bridge.",
   "native.startupFailed": "Impossibile avviare Bridge. Controlla i dati diagnostici di Bridge e riprova.",
   "errors.codexNotInstalled": "Bridge non ha trovato un’unica installazione ufficiale di Codex. Verifica che Codex Desktop sia installato.",
+  "errors.codexRestartRequired": "È necessario riavviare Codex. Salva il lavoro, esci da Codex con ⌘Q e riprova in Bridge. Bridge riaprirà Codex.",
   "errors.codexListener": "Bridge non ha potuto confermare una connessione attendibile a Codex. Verifica che Codex sia in esecuzione e riprova.",
   "errors.bridgeStartup": "Bridge non ha completato l’avvio. Controlla lo stato della connessione e riprova.",
   "errors.codexComposer": "È aperto un altro editor di input. Passa a uno spazio di lavoro Codex o chiudi l’altro editor, quindi riprova.",

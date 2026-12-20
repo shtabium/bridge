@@ -1824,6 +1824,7 @@ export interface MessageArguments {
   "native.startupLifetime": Record<string, never>;
   "native.startupFailed": Record<string, never>;
   "errors.codexNotInstalled": Record<string, never>;
+  "errors.codexRestartRequired": Record<string, never>;
   "errors.codexListener": Record<string, never>;
   "errors.bridgeStartup": Record<string, never>;
   "errors.codexComposer": Record<string, never>;

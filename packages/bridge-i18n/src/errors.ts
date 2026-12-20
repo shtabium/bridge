@@ -2,6 +2,7 @@ import { currentLocale, t } from "./index.js";
 import type { MessageArguments } from "./messages.js";
 const codes: Record<string, keyof MessageArguments> = {
   CODEX_NOT_INSTALLED: "errors.codexNotInstalled",
+  CODEX_RESTART_REQUIRED: "errors.codexRestartRequired",
   CODEX_LISTENER_UNCONFIRMED: "errors.codexListener",
   CODEX_COMPOSER_UNSUPPORTED: "errors.codexComposer",
   CODEX_ATTACH_INCOMPLETE: "errors.codexAttachIncomplete",

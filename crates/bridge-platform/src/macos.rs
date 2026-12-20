@@ -246,17 +246,22 @@ pub fn verify_listener(
     Ok(listener)
 }
 
+pub const CODEX_RESTART_REQUIRED: &str = "Quit Codex after saving your work, then retry Bridge. Bridge will not stop it automatically on macOS";
+
 pub fn stop_for_managed_restart(installation: &DesktopInstallation) -> Result<bool, String> {
     if !running_pids(installation)?.is_empty() {
-        return Err("Quit Codex after saving your work, then retry Bridge. Bridge will not stop it automatically on macOS".into());
+        return Err(CODEX_RESTART_REQUIRED.into());
     }
     Ok(false)
 }
 
 pub fn launch(installation: &DesktopInstallation, port: u16) -> Result<u32, String> {
     installation.validate()?;
-    if port == 0 || !running_pids(installation)?.is_empty() {
-        return Err("Codex is running or the debugging port is invalid".into());
+    if port == 0 {
+        return Err("Invalid debugging port".into());
+    }
+    if !running_pids(installation)?.is_empty() {
+        return Err(CODEX_RESTART_REQUIRED.into());
     }
     let status = Command::new("/usr/bin/open")
         .args(["-n", "-a"])

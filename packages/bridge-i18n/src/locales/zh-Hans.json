@@ -1211,6 +1211,7 @@
   "native.startupLifetime": "Bridge 无法验证其进程生命周期。请关闭此消息并尝试重新打开 Bridge。",
   "native.startupFailed": "Bridge 无法启动。请查看 Bridge 诊断信息并重试。",
   "errors.codexNotInstalled": "Bridge 无法找到唯一的官方 Codex 安装。请确认已安装 Codex Desktop。",
+  "errors.codexRestartRequired": "需要重启 Codex。请保存工作，按 ⌘Q 退出 Codex，然后在 Bridge 中重试。Bridge 会重新打开 Codex。",
   "errors.codexListener": "Bridge 无法确认与 Codex 的可信连接。请确认 Codex 正在运行并重试。",
   "errors.bridgeStartup": "Bridge 无法完成启动。请检查连接状态并重试。",
   "errors.codexComposer": "另一个输入编辑器已打开。请切换到 Codex 工作区或关闭其他编辑器，然后重试。",

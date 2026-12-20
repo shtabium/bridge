@@ -80,8 +80,8 @@ impl DesktopInstallation {
 mod macos;
 #[cfg(target_os = "macos")]
 pub use macos::{
-    MacProcessLifetime, discover, find_existing_listener, launch, running_pids,
-    stop_for_managed_restart, verify_listener,
+    CODEX_RESTART_REQUIRED, MacProcessLifetime, discover, find_existing_listener, launch,
+    running_pids, stop_for_managed_restart, verify_listener,
 };
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EndpointAuthority {

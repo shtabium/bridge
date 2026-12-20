@@ -1572,6 +1572,39 @@ test("an already visible startup failure follows the selected language", async (
   }
 });
 
+test("macOS restart guidance tells the user to quit Codex and retry from Bridge", async () => {
+  const { applyLanguage } = await import(
+    "../../../packages/bridge-i18n/src/index.js"
+  );
+  const f = fixture(true, async () => {
+    throw {
+      code: "CODEX_RESTART_REQUIRED",
+      message: "Internal activation diagnostics",
+    };
+  });
+  try {
+    await tick();
+    f.finish();
+    await tick();
+    f.document.querySelector<HTMLButtonElement>("#go-to-shtabium")!.click();
+    await tick();
+    const language =
+      f.document.querySelector<HTMLElement>(".launcher-language")!;
+    language.querySelector<HTMLButtonElement>('[role="combobox"]')!.click();
+    language
+      .querySelector<HTMLButtonElement>('[role="option"][data-value="ru"]')!
+      .click();
+    await tick();
+    const text = f.document.querySelector("#error")!.textContent!;
+    assert.match(text, /перезапустить Codex.*⌘Q.*повторите запуск в Bridge/);
+    assert.doesNotMatch(text, /Internal activation diagnostics/);
+  } finally {
+    f.dispose();
+    applyLanguage({ preference: "en", system_languages: ["en"] });
+    await f.window.happyDOM.close();
+  }
+});
+
 test("a successful tray retry clears the previous snapshot failure", async () => {
   const f = fixture(true);
   try {

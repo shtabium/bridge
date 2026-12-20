@@ -751,6 +751,10 @@ mod manager {
     // Keep diagnostic details in the original language and give the UI a stable
     // identifier. The presentation layer translates on each locale change.
     fn launch_failure(message: String) -> serde_json::Value {
+        #[cfg(target_os = "macos")]
+        if message == bridge_platform::CODEX_RESTART_REQUIRED {
+            return serde_json::json!({"code": "CODEX_RESTART_REQUIRED", "message": message});
+        }
         let code = if message == "Expected one official Codex installation" {
             "CODEX_NOT_INSTALLED"
         } else if message.starts_with("Codex debug listener was not confirmed")
@@ -795,6 +799,19 @@ mod manager {
             "BRIDGE_STARTUP_FAILED"
         };
         serde_json::json!({"code": code, "message": message})
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn launcher_preserves_mac_restart_guidance() {
+        let message = bridge_platform::CODEX_RESTART_REQUIRED;
+        let failure = launch_failure(message.into());
+        assert_eq!(failure["code"], "CODEX_RESTART_REQUIRED");
+        assert_eq!(failure["message"], message);
+        assert_eq!(
+            launch_failure("Invalid debugging port".into())["code"],
+            "BRIDGE_STARTUP_FAILED"
+        );
     }
 
     #[test]
