@@ -490,6 +490,10 @@ pub enum Command {
         destination: Destination,
         #[serde(default)]
         cleanup: ForkCleanup,
+        /// Explicit consent for this one native response. Missing means keep running.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        stop_response: Option<String>,
     },
     ForkCommit {
         prepared_operation_id: OperationId,
@@ -671,6 +675,7 @@ pub struct MutationEnvelope {
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ErrorCode {
     UnsupportedBuild,
+    CodexRouteUnavailable,
     ContextChanged,
     TurnBusy,
     AuthRequired,
@@ -846,6 +851,13 @@ pub struct VisibleConversation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub switch_ready: Option<bool>,
+    /// Confirmed native work is distinct from an unknown or blocked switch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub turn_active: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub active_response: Option<String>,
     pub composer_id: Option<String>,
     pub context_tokens: Option<u32>,
     pub context_limit: Option<u32>,
@@ -1049,6 +1061,17 @@ pub fn validate_request(
         return Err(ErrorCode::RevisionConflict);
     }
     match &value.command {
+        Command::ForkPrepare {
+            stop_response: Some(id),
+            cleanup,
+            ..
+        } if *cleanup != ForkCleanup::Keep
+            || id.is_empty()
+            || id.len() > 256
+            || id.chars().any(char::is_control) =>
+        {
+            return Err(ErrorCode::InvalidRequest);
+        }
         Command::LanguageSet { preference, .. }
             if !matches!(
                 preference.as_str(),

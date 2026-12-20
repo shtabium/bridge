@@ -1159,6 +1159,10 @@ impl Store {
         }
         if ![
             "attach",
+            "route_attach",
+            "route_connection",
+            "route_discovery",
+            "route_selection",
             "detach",
             "restore",
             "migration",

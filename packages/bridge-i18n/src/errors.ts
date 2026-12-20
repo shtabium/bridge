@@ -16,6 +16,7 @@ const codes: Record<string, keyof MessageArguments> = {
   BRIDGE_OPERATION_BUSY: "operation.busy",
   BRIDGE_STARTUP_FAILED: "errors.bridgeStartup",
   UNSUPPORTED_BUILD: "errors.unsupportedBuild",
+  CODEX_ROUTE_UNAVAILABLE: "errors.routeUnavailable",
   CONTEXT_CHANGED: "errors.contextChanged",
   TURN_BUSY: "errors.turnBusy",
   AUTH_REQUIRED: "errors.auth",

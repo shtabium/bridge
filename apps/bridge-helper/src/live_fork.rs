@@ -26,6 +26,8 @@ pub(crate) struct ForkCreation {
     baseline: SessionSettings,
     destination: Destination,
     cleanup: ForkCleanup,
+    #[serde(default)]
+    pub(crate) stop_response: Option<String>,
     provider: String,
     model: String,
     #[serde(default)]
@@ -53,6 +55,7 @@ impl ForkCreation {
             baseline,
             destination,
             cleanup,
+            stop_response: None,
             provider,
             model,
             developer_credential_ref,
@@ -151,14 +154,8 @@ impl Control {
             return Ok(Some(self.current_result(result)));
         }
         let mut session = routes::session(self).map_err(|_| "Desktop unavailable")?;
-        let outcome = (|| {
-            let (_, gateway) = self
-                .gateway
-                .clone()
-                .ok_or_else(|| uncertain("Local gateway unavailable"))?;
-            let _pause = gateway.interrupt_thread(&creation.source).ok();
-            self.finish_recovered_fork(&mut session, &mut creation)
-        })();
+        // A receipt read must never interrupt the source, including a newer response.
+        let outcome = self.finish_recovered_fork(&mut session, &mut creation);
         self.routes.session = Some(session);
         match outcome {
             Ok(()) => {

@@ -605,6 +605,13 @@ export interface MessageArguments {
   "message.native.quota.may.still.be.limited": Record<string, never>;
   "message.why.a.fork": Record<string, never>;
   "message.create.fork": Record<string, never>;
+  "fork.busyAction": Record<string, never>;
+  "fork.busyExplanation": Record<string, never>;
+  "fork.continueResponse": Record<string, never>;
+  "fork.stopResponse": Record<string, never>;
+  "fork.stopWarning": Record<string, never>;
+  "errors.routeUnavailable": Record<string, never>;
+  "errors.refreshFailed": Record<string, never>;
   "fork.switchExplanation": Record<string, never>;
   "fork.createAndDelete": Record<string, never>;
   "message.restore.original.codex": Record<string, never>;

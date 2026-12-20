@@ -184,6 +184,46 @@ const mountedQuota = process.argv.includes('--mounted-quota');
           throw Error('Chat is busy');
         return execute();
       }});
+    if (!mountedQuota) {
+      // Current Codex uses memo hooks, direct factory calls and signals.
+      const currentGlobal=root.__reactContainer$test.stateNode.current;
+      const hidden=hiddenFiber.memoizedState;
+      hiddenFiber.memoizedState=null;
+      visibleFiber.memoizedState.memoizedState=[localScope,[]];
+      currentGlobal.memoizedState.memoizedState=[globalScope,[]];
+      const legacyFactory=runtime.m.quota;
+      runtime.m.quota=function(){throw Error('Factory must not execute');let quota=r.u(a.u,({get:read})=>{const account=read(auth),usage=read(rate);return account.authMethod==='chatgpt'&&account.authenticatedAccountId===usage.account_id&&account.userId===usage.user_id&&account.plan===usage.plan_type&&usage.rate_limit?.allowed!==!1;});};
+      Object.defineProperty(runtime.c.quota.exports,'nativeQuota',{configurable:true,get:()=>quota});
+      delete globalNode.store;
+      globalNode.graph={get:store.get};
+      await w.eval(source);
+      const current=w.__shtabiumNativeRoute;
+      assert.equal((await current.capabilities()).capabilities.read_route,true);
+      assert.equal((await current.metadata()).thread_id,'external');
+      const read=rpc.sendRequest, conversation=rpc.getConversation;
+      rpc.sendRequest=async()=>({thread:{id:'external',status:{type:'active'}}});
+      rpc.getConversation=async()=>({threadRuntimeStatus:{type:'active'},latestTurnStartMessageId:'running'});
+      assert.equal((await current.switchAvailability('external')).response,'running');
+      rpc.sendRequest=read;rpc.getConversation=conversation;
+      routeValue.pathname='/dots/new';routeValue.routeConversationId=null;
+      assert.equal((await current.metadata()).composer_id,'draft');
+      assert.equal((await current.prepare('signals','draft')).composer_id,'draft');
+      const arm=await current.arm('signals','shtabium_bridge_thread_'+'a'.repeat(64),{},'gpt-6-astra');
+      assert.equal(arm.creation,'deferred-until-submit');
+      assert.equal(w.document.documentElement.dataset.shtabiumRoute,'external');
+      await current.disarm('draft');
+      assert.equal(starts,0);
+      assert.equal(quota.resolve,originalResolve);
+      current.dispose();
+      assert.equal(reads,1);
+      reads=0;
+      routeValue.pathname='/local/external';routeValue.routeConversationId='external';
+      delete globalNode.graph;globalNode.store=store;
+      runtime.m.quota=legacyFactory;
+      hiddenFiber.memoizedState=hidden;
+      visibleFiber.memoizedState.memoizedState={current:localScope};
+      currentGlobal.memoizedState.memoizedState={current:globalScope};
+    }
     await w.eval(source);
     const capabilityReport = await w.__shtabiumNativeRoute.capabilities();
     assert.equal(capabilityReport.schema, 1);
@@ -268,7 +308,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
         : remote(value?.[key])});
       rpc.getConversation=thread=>remote(thread==='child'
         ? {cwd:'C:/work',latestModel:'native-model',latestThreadSettings:{model:'native-model',approvalPolicy:'on-request',sandboxPolicy:{type:'workspaceWrite'}}}
-        : {cwd:'C:/work',latestModel:'native-model',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
+        : {cwd:'C:/work',latestModel:'native-model',latestTurnStartMessageId:'response-1',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
       rpc.sendRequest=async(method,params)=>{
         assert.equal(method,'thread/read','fork must not manually resume/read/wait for source idle');
         assert.equal(params.threadId,'child'); childReads++;
@@ -287,8 +327,10 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       const stops=[()=>new Promise(()=>{}),()=>Promise.reject(Error('Stop refused')),()=>{throw Error('Stop failed')},null];
       for(const [index,stop] of stops.entries()) {
         rpc.interruptConversation=stop ? (thread,reason)=>{stopCalls++;assert.equal(thread,'external');assert.equal(reason,'user-stop');return stop();} : undefined;
-        assert.equal(w.__shtabiumNativeRoute.requestStopForFork('external','stop-'+index),true);
-        assert.equal(w.__shtabiumNativeRoute.requestStopForFork('external','stop-'+index),true);
+        assert.equal(await w.__shtabiumNativeRoute.requestStopForFork('external','stale','old-response'),false);
+        const accepted=await w.__shtabiumNativeRoute.requestStopForFork('external','stop-'+index,'response-1');
+        assert.equal(accepted,index<2);
+        if(accepted)assert.equal(await w.__shtabiumNativeRoute.requestStopForFork('external','stop-'+index,'response-1'),true);
         w.__shtabiumDesktopProbeOperations?.clear();
         for(let retry=0;retry<2;retry++) {
           const reply=await w.eval(process.env.BRIDGE_FORK_PROBE_SCRIPT);

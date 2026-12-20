@@ -16,6 +16,7 @@ use std::collections::HashMap;
 #[derive(Default)]
 pub struct Routes {
     pub(crate) session: Option<DesktopUiSession>,
+    last_read_failure: Option<&'static str>,
     pub(crate) prepared: HashMap<OperationId, Prepared>,
     fresh: HashMap<OperationId, (String, Destination, Option<String>, CredentialRef)>,
     pub(crate) children: HashMap<ThreadId, Destination>,
@@ -40,6 +41,7 @@ pub(crate) struct Prepared {
     pub(crate) baseline: SessionSettings,
     destination: Destination,
     cleanup: ForkCleanup,
+    stop_response: Option<String>,
     credential_ref: Option<CredentialRef>,
 }
 impl Routes {
@@ -61,6 +63,14 @@ fn error(code: ErrorCode, message: &str) -> SafeError {
         recovery: vec![Recovery::OfferFork],
     }
 }
+pub(crate) fn route_unavailable() -> SafeError {
+    SafeError {
+        code: ErrorCode::CodexRouteUnavailable,
+        message: "Codex could not read this chat. Reopen the panel and try again.".into(),
+        retryable: true,
+        recovery: vec![Recovery::RefreshContext],
+    }
+}
 fn runtime_fingerprint(context: &Context) -> String {
     format!(
         "installation:{}:host:{}:generation:{}",
@@ -78,10 +88,15 @@ fn selected_chat_matches(request: &MutationEnvelope, visible: &VisibleConversati
         }
 }
 pub(crate) fn session(control: &mut Control) -> Result<DesktopUiSession, SafeError> {
-    if let Some(session) = control.routes.session.take() {
-        session
-            .revalidate()
-            .map_err(|_| error(ErrorCode::ContextChanged, "Desktop session changed"))?;
+    // This connection is separate from the UI binding. Reattach a broken
+    // reader to the same attested renderer, never replay a failed mutation.
+    if let Some(session) = control
+        .routes
+        .session
+        .take()
+        .filter(|s| !s.needs_reconnect())
+    {
+        session.revalidate().map_err(|_| route_unavailable())?;
         return Ok(session);
     }
     let port = control
@@ -96,8 +111,8 @@ pub(crate) fn session(control: &mut Control) -> Result<DesktopUiSession, SafeErr
         ));
     }
     let installation = installations[0].clone();
-    let authority = bridge_platform::verify_listener(&installation, port)
-        .map_err(|_| error(ErrorCode::ContextChanged, "Desktop listener changed"))?;
+    let authority =
+        bridge_platform::verify_listener(&installation, port).map_err(|_| route_unavailable())?;
     let mut context = control.snapshot.context.clone();
     context.thread_id = None;
     DesktopUiSession::attach(installation, authority, context).map_err(|_| {
@@ -121,22 +136,36 @@ impl Control {
                             .gateway
                             .as_ref()
                             .is_some_and(|(_, gateway)| gateway.thread_has_requests(&context));
-                        visible.switch_ready = Some(
-                            !gateway_busy
-                                && session.saved_thread_switch_ready(thread).unwrap_or(false),
-                        );
+                        let status = session.switch_availability(thread).unwrap_or_default();
+                        visible.switch_ready = Some(!gateway_busy && status.ready);
+                        visible.turn_active = Some(status.active);
+                        visible.active_response = status.response;
                     }
                     (visible, provider, parent)
                 })
-                .map_err(|_| error(ErrorCode::ContextChanged, "Selected route unavailable"));
+                .map_err(|_| route_unavailable());
             self.routes.session = Some(session);
             metadata
         });
         let Ok((visible, provider, parent)) = metadata else {
+            // Record one event per failure stage, never renderer exception text.
+            let stage = match self.routes.session.as_ref() {
+                None => "route_attach",
+                Some(session) if session.needs_reconnect() => "route_connection",
+                Some(session) if !session.capabilities().route_marker => "route_discovery",
+                Some(_) => "route_selection",
+            };
+            if self.routes.last_read_failure != Some(stage) {
+                let _ = self
+                    .store
+                    .diagnostic(stage, "UNAVAILABLE", crate::control::unix_now());
+                self.routes.last_read_failure = Some(stage);
+            }
             self.snapshot.visible = VisibleConversation::default();
             self.snapshot.engine_acknowledged = false;
             return;
         };
+        self.routes.last_read_failure = None;
         let selected = visible.thread_id.clone();
         let mut context = self.snapshot.context.clone();
         context.thread_id = selected.clone();
@@ -252,18 +281,80 @@ impl Control {
         self.routes.session = Some(session);
         outcome
     }
+    pub(crate) fn route_baseline(
+        &self,
+        session: &mut DesktopUiSession,
+        source: &Context,
+        destination: &Destination,
+    ) -> Result<SessionSettings, SafeError> {
+        if destination.route == Route::Shtabium {
+            self.validate_hosted(destination)?;
+        }
+        if destination.route == Route::Development
+            && PlatformVault::default()
+                .get(&self.developer_credential_ref.0)
+                .is_err()
+        {
+            return Err(error(
+                ErrorCode::AuthRequired,
+                "Add your Shtabium API access key in Bridge diagnostics first",
+            ));
+        }
+        if destination.route == Route::Byok {
+            let model_ref = destination
+                .model_ref
+                .as_ref()
+                .ok_or_else(|| error(ErrorCode::InvalidRequest, "Choose a BYOK model"))?;
+            let provider_id = destination
+                .provider_id
+                .as_ref()
+                .unwrap_or(&model_ref.provider_id);
+            let provider = self
+                .snapshot
+                .byok
+                .as_ref()
+                .and_then(|profile| profile.providers.iter().find(|p| &p.id == provider_id))
+                .ok_or_else(|| {
+                    error(
+                        ErrorCode::ByokProviderUnavailable,
+                        "BYOK provider is unavailable",
+                    )
+                })?;
+            if !provider.enabled || !provider.credential_available() {
+                return Err(error(
+                    ErrorCode::ByokCredentialMissing,
+                    "Add this provider key in Models before routing",
+                ));
+            }
+            if !provider.models.iter().any(|m| {
+                m.id == model_ref.model_id
+                    && m.enabled
+                    && !matches!(
+                        m.lifecycle,
+                        ModelLifecycle::Retired | ModelLifecycle::Deprecated
+                    )
+            }) {
+                return Err(error(
+                    ErrorCode::ByokModelUnpriced,
+                    "Choose an enabled BYOK model",
+                ));
+            }
+        }
+        NativeDesktopProbe::new(session, source.clone())?.fork_baseline()
+    }
     pub(crate) fn route_command_in_session(
         &mut self,
         request: &MutationEnvelope,
         result: &mut OperationResult,
         session: &mut DesktopUiSession,
     ) -> Result<(), SafeError> {
-        let (visible, _, _) = session.visible_conversation().map_err(|reason| {
-            error(
-                ErrorCode::ContextChanged,
-                &format!("Selected local composer unavailable: {reason}"),
-            )
-        })?;
+        let (visible, _, _) = session
+            .visible_conversation()
+            .map_err(|_| route_unavailable())?;
+        if request.expected_visible_thread.is_none() && request.expected_visible_composer.is_none()
+        {
+            return Err(route_unavailable());
+        }
         if !selected_chat_matches(request, &visible) {
             self.refresh_route_selection();
             return Err(error(
@@ -343,61 +434,9 @@ impl Control {
             Command::ForkPrepare {
                 destination,
                 cleanup,
+                stop_response,
             } => {
-                if destination.route == Route::Shtabium {
-                    self.validate_hosted(destination)?;
-                }
-                if destination.route == Route::Development
-                    && PlatformVault::default()
-                        .get(&self.developer_credential_ref.0)
-                        .is_err()
-                {
-                    return Err(error(
-                        ErrorCode::AuthRequired,
-                        "Add your Shtabium API access key in Bridge diagnostics first",
-                    ));
-                }
-                if destination.route == Route::Byok {
-                    let model_ref = destination
-                        .model_ref
-                        .as_ref()
-                        .ok_or_else(|| error(ErrorCode::InvalidRequest, "Choose a BYOK model"))?;
-                    let provider_id = destination
-                        .provider_id
-                        .as_ref()
-                        .unwrap_or(&model_ref.provider_id);
-                    let provider = self
-                        .snapshot
-                        .byok
-                        .as_ref()
-                        .and_then(|profile| profile.providers.iter().find(|p| &p.id == provider_id))
-                        .ok_or_else(|| {
-                            error(
-                                ErrorCode::ByokProviderUnavailable,
-                                "BYOK provider is unavailable",
-                            )
-                        })?;
-                    if !provider.enabled || !provider.credential_available() {
-                        return Err(error(
-                            ErrorCode::ByokCredentialMissing,
-                            "Add this provider key in Models before routing",
-                        ));
-                    }
-                    if !provider.models.iter().any(|m| {
-                        m.id == model_ref.model_id
-                            && m.enabled
-                            && !matches!(
-                                m.lifecycle,
-                                ModelLifecycle::Retired | ModelLifecycle::Deprecated
-                            )
-                    }) {
-                        return Err(error(
-                            ErrorCode::ByokModelUnpriced,
-                            "Choose an enabled BYOK model",
-                        ));
-                    }
-                }
-                let baseline = NativeDesktopProbe::new(session, source.clone())?.fork_baseline()?;
+                let baseline = self.route_baseline(session, &source, destination)?;
                 self.routes.prepared.insert(
                     request.operation_id.clone(),
                     Prepared {
@@ -405,6 +444,7 @@ impl Control {
                         baseline,
                         destination: destination.clone(),
                         cleanup: *cleanup,
+                        stop_response: stop_response.clone(),
                         credential_ref: (destination.route == Route::Development)
                             .then(|| self.developer_credential_ref.clone()),
                     },
@@ -439,18 +479,11 @@ impl Control {
                         "Conversation changed after preview; source preserved",
                     ));
                 }
-                let (address, gateway) = self
+                let (address, _) = self
                     .gateway
                     .as_ref()
                     .ok_or_else(|| error(ErrorCode::UpstreamUnavailable, "Gateway unavailable"))?
                     .clone();
-                // Cancel only the source request. Admission/drain/stop replies
-                // are not prerequisites for a native fork with a new identity.
-                let _pause = gateway.interrupt_thread(&source).ok();
-                {
-                    let mut probe = NativeDesktopProbe::new(session, source.clone())?;
-                    probe.request_stop_for_fork(&request.operation_id);
-                }
                 // Each fork has its own provider/vault identity even when it shares a source.
                 source.session_id = Some(SessionId(request.operation_id.0.clone()));
                 {
@@ -508,6 +541,20 @@ impl Control {
                         model.clone(),
                         prepared.credential_ref.clone(),
                     );
+                    // The stop choice is scoped to the exact response seen in
+                    // the dialog. Never cancel all gateway requests for a thread.
+                    if let Some(response) = prepared.stop_response {
+                        if !session
+                            .request_stop_for_fork(&thread, &request.operation_id, &response)
+                            .map_err(|_| route_unavailable())?
+                        {
+                            return Err(error(
+                                ErrorCode::OperationConflict,
+                                "The response changed. Review the chat before stopping it.",
+                            ));
+                        }
+                        creation.stop_response = Some(response);
+                    }
                     self.save_fork_creation(&creation)?;
                     result.state = OperationState::Applying;
                     self.store.store(result)?;
@@ -1365,12 +1412,7 @@ impl Control {
                 })?;
                 let (identity, native_model) = session
                     .prepare_empty_chat(&request.operation_id, composer)
-                    .map_err(|_| {
-                        error(
-                            ErrorCode::ContextChanged,
-                            "Local composer settings are not ready; draft preserved",
-                        )
-                    })?;
+                    .map_err(|_| route_unavailable())?;
                 self.routes.fresh.clear();
                 self.routes.fresh.insert(
                     request.operation_id.clone(),

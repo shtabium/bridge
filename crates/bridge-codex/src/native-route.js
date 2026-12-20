@@ -164,11 +164,18 @@
     candidate && typeof candidate === 'object');
   const moduleFunctions = value => [...new Set(moduleValues(value).filter(candidate =>
     typeof candidate === 'function'))];
+  // The current Desktop memoizes the scope in a React [value, deps] hook.
+  // Older builds retain it in a ref. Never infer a chat from DOM text.
+  function hookScope(hook) {
+    const state = hook.memoizedState;
+    const value = Array.isArray(state) && state.length === 2 ? state[0] : state?.current;
+    return value?.scope && typeof value.get === 'function' ? value : undefined;
+  }
   const scopeEntries = () => scopeEntriesCache ||= fibers().flatMap(f => {
     const result = []; let hook = f.memoizedState;
     for (let n = 0; hook && n < 100; n++, hook = hook.next) {
-      const current = hook.memoizedState?.current;
-      if (current?.scope && typeof current.get === 'function') result.push({entry: current, fiber: f});
+      const current = hookScope(hook);
+      if (current) result.push({entry: current, fiber: f});
     }
     return result;
   });
@@ -218,7 +225,8 @@
     if (!rpcCandidates.length) throw Error('No host-client boundary in module');
     const objects = moduleObjects(module);
     const entries = scopeEntries();
-    const submissionEntries = entries.filter(candidate => composerAncestors().includes(candidate.fiber) &&
+    const ancestors = new Set(composerAncestors());
+    const submissionEntries = entries.filter(candidate => ancestors.has(candidate.fiber) &&
       typeof candidate.fiber.memoizedProps?.onSubmitLocal === 'function');
     const localEntry = first(submissionEntries.concat(entries), candidate => {
       const value = candidate.entry.value;
@@ -296,7 +304,7 @@
     // Match the subscription-exhausted selector itself, not every export of a
     // module that happens to mention account/usage fields. Current Rspack can
     // expose several unrelated quota/status selectors in the same runtime.
-    const constructors = /\b([\w$]+)\s*=\s*(?:[\w$]+|\(0,\s*[\w$]+\.[\w$]+\))\(\s*[\w$.]+\s*,\s*\(\{\s*get\s*:\s*[\w$]+\s*\}\)\s*=>\s*\{/g;
+    const constructors = /\b([\w$]+)\s*=\s*(?:[\w$]+(?:\.[\w$]+)?|\(0,\s*[\w$]+\.[\w$]+\))\(\s*[\w$.]+\s*,\s*\(\{\s*get\s*:\s*[\w$]+\s*\}\)\s*=>\s*\{/g;
     for (const match of source.matchAll(constructors)) {
       const body = callbackBody(source, match.index + match[0].length);
       if (!body || !['rate_limit', 'allowed', 'authenticatedAccountId', 'authMethod', 'user_id', 'plan_type']
@@ -616,7 +624,7 @@
       for (const f of fibers()) {
         let hook = f.memoizedState;
         for (let n = 0; hook && n < 100; n++, hook = hook.next) {
-          const current = hook.memoizedState?.current;
+          const current = hookScope(hook);
           const node = current?.node;
           if ((current?.scope === shared.localScopeAtom || current?.scope === shared.globalScopeAtom) &&
             node?.contextVersionAtom) nodes.add(node);
@@ -648,6 +656,7 @@
     } catch { /* The previous root may already have been destroyed. */ }
   };
   const refreshQuota = () => {
+    if (signalGraph) return;
     if (atomGraphs) {
       if (!quotaInstalled) return;
       const scope = globalScope();
@@ -668,9 +677,9 @@
     for (const store of stores) store.set(routeRevision, store.get(routeRevision) + 1);
     refreshQuotaSubscribers();
   };
-  const ownsQuotaReader = () => atomGraphs
+  const ownsQuotaReader = () => signalGraph || (atomGraphs
     ? !!activeQuota && activeQuota.atom.read === quotaReaders.get(activeQuota.atom)?.read
-    : primary.quotaAtom.resolve === adaptedResolve;
+    : primary.quotaAtom.resolve === adaptedResolve);
   const quotaRecoveredControls = new WeakSet();
   const recoverExternalQuota = (target, automatic = false) => {
     try {
@@ -801,7 +810,7 @@
     const result = new Set();
     let hook = f.memoizedState;
     for (let n = 0; hook && n < 100; n++, hook = hook.next) {
-      const v = hook.memoizedState?.current;
+      const v = hookScope(hook);
       if (v?.scope === kind && typeof v.get === 'function') result.add(v);
     }
     return [...result];
@@ -1203,7 +1212,24 @@
     if (rpc.startConversation !== wrapped) throw Error('Native creation interception unacknowledged');
     wrappedClients.set(target,{descriptor,wrapped,method:'startConversation'});
   }
+  function responseIdentity(local) {
+    const id = local?.latestTurnStartMessageId ?? local?.turns?.at?.(-1)?.id;
+    return typeof id === 'string' && id.length > 0 && id.length <= 256 ? id : undefined;
+  }
+  function switchAvailability(thread, local) {
+    const active = thread?.status?.type === 'active';
+    const localStatus = local?.threadRuntimeStatus?.type;
+    return {
+      ready: ['idle', 'notLoaded'].includes(thread?.status?.type) && (!localStatus || localStatus === 'idle'),
+      active,
+      response: active && localStatus === 'active' ? responseIdentity(local) : undefined
+    };
+  }
   const owner = globalScope(); let sequence = 0, timer, alive = true, previous;
+  // Desktop moved some installations from Jotai stores to a signal graph.
+  // Routing uses the scope API on both. Never install a Jotai reader into
+  // a signal graph or change the native graph's subscription controls.
+  const signalGraph = !owner.node?.store && typeof owner.node?.graph?.get === 'function';
   const signal = (immediate=false) => {
     clearTimeout(timer);
     const dispatch=()=>{if(alive)window.postMessage({type:'shtabium-bridge-navigation',sequence:++sequence},location.origin);};
@@ -1277,10 +1303,10 @@
   const unwatch = owner.watch(({get}) => {
     invalidateFiberIndex();
     const route = get(shared.routeAtom);
-    const quota = atomGraphs ? undefined : get(nativeQuota);
+    const quota = signalGraph || atomGraphs ? undefined : get(nativeQuota);
     const signature = route?.pathname;
     syncRoute(signature);
-    if (!atomGraphs && quota !== previousQuota) {
+    if (!signalGraph && !atomGraphs && quota !== previousQuota) {
       previousQuota = quota;
       refreshQuota();
     }
@@ -1327,7 +1353,7 @@
       notifyQuotaReaders();
       quotaReaders.clear();
       quotaStores.clear();
-      if (!atomGraphs) {
+      if (!signalGraph && !atomGraphs) {
         owner.node.store.set(routeRevision, owner.node.store.get(routeRevision) + 1);
         refreshQuotaSubscribers();
       }
@@ -1392,10 +1418,10 @@
     if (String(providerAdmission?.engineVersion).includes('0.166.0-alpha.6') && !metadataRouting?.available)
       throw Error('Native metadata routing is unavailable; external mutations are disabled');
     installSubmitInterceptor(composer().scope);
-    if (atomGraphs) {
+    if (!signalGraph && atomGraphs) {
       quotaInstalled = true;
       refreshQuota();
-    } else {
+    } else if (!signalGraph) {
       primary.quotaAtom.resolve = adaptedResolve;
       document.addEventListener('pointerdown',recoverQuotaOnInput,true);
       document.addEventListener('keydown',recoverQuotaOnInput,true);
@@ -1412,7 +1438,7 @@
       let composerReady = false;
       try { composerReady = !!composer()?.scope; } catch { /* The composer may be between trees. */ }
       const hostRpc = typeof shared.rpcGetter === 'function';
-      const routeStore = !!globalScope()?.node?.store && typeof globalScope()?.get === 'function';
+      const routeStore = (signalGraph || !!globalScope()?.node?.store) && typeof globalScope()?.get === 'function';
       return {
         schema: 1,
         renderer_generation: globalThis.__shtabiumRendererGeneration || null,
@@ -1468,7 +1494,7 @@
           local_scope_has_route: typeof local?.pathname === 'string',
           local_scope_route_matches: typeof local?.pathname === 'string' && local.pathname === path,
           confirmed_external_thread: !!thread && knownProviders.get(thread)?.startsWith('shtabium_bridge_thread_') === true,
-          quota_selector_installed: ownsQuotaReader(),
+          quota_selector_installed: !signalGraph && ownsQuotaReader(),
           effective_quota_block: typeof quota === 'boolean' ? quota : null
         };
       } catch {
@@ -1508,8 +1534,9 @@
         publishProvider(thread, provider);
       }
       const usage = await usageAt(rpc, thread);
-      if (globalScope().get(shared.routeAtom)?.pathname !== path || threadAt(path) !== thread) throw Error('Selected chat changed');
-      syncRoute(path);
+      const currentPath = globalScope().get(shared.routeAtom)?.pathname;
+      if (threadAt(currentPath) !== thread) throw Error('Selected chat changed');
+      syncRoute(currentPath);
       const number = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
       return {thread_id: thread, composer_id: null, provider,
         context_tokens: number(usage?.last?.totalTokens), context_limit: number(usage?.modelContextWindow),
@@ -1562,30 +1589,37 @@
         throw Error('Native deletion was not acknowledged');
       return {thread:{id:thread}};
     },
-    requestStopForFork(thread, operation) {
-      const scope = globalScope();
-      if (threadAt(scope.get(shared.routeAtom)?.pathname) !== thread) return false;
+    async requestStopForFork(thread, operation, response) {
+      if (!response || threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) return false;
       const stops = this.forkStops ??= new Set();
       if (stops.has(operation)) return true;
+      const rpc = shared.rpcGetter(globalScope(), 'local');
+      const current = await rpc.getConversation(thread);
+      if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread ||
+          current?.threadRuntimeStatus?.type !== 'active' || responseIdentity(current) !== response ||
+          typeof rpc.interruptConversation !== 'function') return false;
+      if (stops.has(operation)) return true;
       stops.add(operation);
-      const rpc = shared.rpcGetter(scope, 'local');
-      // Do not return/await this promise: native Stop may never acknowledge.
-      Promise.resolve().then(() => rpc.interruptConversation(thread, 'user-stop')).catch(() => {});
+      // Dispatch once. Native Stop can remain unacknowledged. Never retry it
+      // during fork reconciliation, which may run after a new turn starts.
+      try { Promise.resolve(rpc.interruptConversation(thread, 'user-stop')).catch(() => {}); }
+      catch { return false; }
       return true;
     },
     switchAdmissionBlocked() {
       return providerAdmission?.hasUnconfirmedRequest?.() === true;
     },
-    async switchReady(thread) {
-      if (!providerAdmission || await providerAdmission.switchBlocked(thread)) return false;
+    async switchAvailability(thread) {
+      const unavailable = {ready:false, active:false};
+      if (!providerAdmission || await providerAdmission.switchBlocked(thread)) return unavailable;
       const rpc = shared.rpcGetter(globalScope(), 'local');
       const [native, local] = await Promise.all([
         rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false}),
         rpc.getConversation(thread)
       ]);
-      return native?.thread?.id === thread &&
-        ['idle','notLoaded'].includes(native.thread.status?.type) &&
-        (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
+      if (native?.thread?.id !== thread || threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread)
+        return unavailable;
+      return switchAvailability(native.thread, local);
     },
     async switchThread(operation, params) {
       const attempts = switchAttempts;
@@ -1877,9 +1911,11 @@
             const native = await readThread();
             const local = await readConversation();
             requireSelected();
-            return native?.thread?.id === params.threadId &&
-              ['idle','notLoaded'].includes(native.thread.status?.type) &&
-              (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
+            if (native?.thread?.id !== params.threadId) return false;
+            const availability = switchAvailability(native.thread, local);
+            entry.activeTurn = availability.active;
+            entry.activeResponse = availability.response;
+            return availability.ready;
           });
           entry.phase = 'baseline';
           const before = await readSettings();
@@ -1964,6 +2000,8 @@
       const receipt = {state:entry.state, phase:entry.phase, baseline:entry.baseline ?? null,
         effective:entry.effective ?? null, reason:entry.reason ?? null,
         selectionChanged:entry.state === 'refused' && entry.selectionChanged === true,
+        activeResponse:entry.state === 'refused' ? entry.activeResponse : undefined,
+        activeTurn:entry.state === 'refused' && entry.activeTurn === true,
         admissionBlocked:entry.state === 'refused' && entry.admissionBlocked === true,
         notSent:entry.state === 'refused' && entry.notSent === true,
         readTimedOut:entry.state === 'refused' && entry.readTimedOut === true,

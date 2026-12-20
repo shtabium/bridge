@@ -100,6 +100,27 @@ test("all deterministic UI fixture shapes validate without production money", as
   }
 });
 
+test("stop consent is valid only for a named response with source retention", () => {
+  const snapshot = mockSnapshot();
+  const validate = (cleanup: string, stop_response?: string) =>
+    validateEnvelope(
+      {
+        ...request("fork"),
+        expected_visible_thread: "source",
+        command: {
+          command: "fork_prepare",
+          payload: { destination: snapshot.selected, cleanup, stop_response },
+        },
+      },
+      MOCK_CONTEXT,
+      0,
+    );
+  assert.equal(validate("keep", "response-1"), null);
+  assert.equal(validate("keep", ""), "INVALID_REQUEST");
+  assert.equal(validate("delete", "response-1"), "INVALID_REQUEST");
+  assert.equal(validate("archive", "response-1"), "INVALID_REQUEST");
+});
+
 test("Rust-serialized fixture validates in TypeScript", async () => {
   const { default: fixture } = await import("../src/request-fixture.json", {
     with: { type: "json" },
