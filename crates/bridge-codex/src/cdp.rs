@@ -332,6 +332,13 @@ impl CdpConnection {
         }
         Ok(())
     }
+    pub(crate) fn disable_script_discovery(&mut self) -> Result<(), String> {
+        if self.debugger_enabled {
+            self.command("Debugger.disable", json!({}))?;
+            self.debugger_enabled = false;
+        }
+        Ok(())
+    }
     pub fn bring_to_front(&mut self) -> Result<(), String> {
         self.command("Page.bringToFront", json!({})).map(|_| ())
     }
@@ -715,6 +722,35 @@ mod tests {
         let mut c = CdpConnection::connect(&t, &a).unwrap();
         assert_eq!(c.command("Runtime.enable", json!({})).unwrap()["ok"], true);
         assert_eq!(c.next_event().unwrap()["method"], "Runtime.bindingCalled");
+        server.join().unwrap();
+    }
+    #[test]
+    fn script_discovery_disables_debugger_after_collecting_urls() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut ws = tungstenite::accept(stream).unwrap();
+            for method in ["Debugger.enable", "Debugger.disable"] {
+                let request: Value =
+                    serde_json::from_str(ws.read().unwrap().to_text().unwrap()).unwrap();
+                assert_eq!(request["method"], method);
+                ws.send(Message::Text(
+                    json!({"id":request["id"],"result":{}}).to_string().into(),
+                ))
+                .unwrap();
+            }
+        });
+        let mut a = authority();
+        a.address = addr;
+        let mut t = target("app://-/index.html");
+        t.websocket_url = Some(format!("ws://{addr}/devtools/page/main"));
+        let mut connection = CdpConnection::connect(&t, &a).unwrap();
+        connection.enable_script_discovery().unwrap();
+        connection.enable_script_discovery().unwrap();
+        connection.disable_script_discovery().unwrap();
+        connection.disable_script_discovery().unwrap();
+        assert!(!connection.debugger_enabled);
         server.join().unwrap();
     }
     #[test]

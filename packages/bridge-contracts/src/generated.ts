@@ -288,7 +288,14 @@ export type Command =
   | { command: "return_native" }
   | {
       command: "fork_prepare";
-      payload: { destination: Destination; cleanup: ForkCleanup };
+      payload: {
+        destination: Destination;
+        cleanup: ForkCleanup;
+        /**
+         * Explicit consent for this one native response. Missing means keep running.
+         */
+        stop_response?: string;
+      };
     }
   | { command: "fork_commit"; payload: { prepared_operation_id: OperationId } }
   | { command: "summary_prepare" }
@@ -420,6 +427,7 @@ export type MutationEnvelope = {
 };
 export type ErrorCode =
   | "UNSUPPORTED_BUILD"
+  | "CODEX_ROUTE_UNAVAILABLE"
   | "CONTEXT_CHANGED"
   | "TURN_BUSY"
   | "AUTH_REQUIRED"
@@ -427,6 +435,7 @@ export type ErrorCode =
   | "POLICY_EXPIRED"
   | "INSUFFICIENT_BALANCE"
   | "UPSTREAM_UNAVAILABLE"
+  | "CODEX_FORK_FAILED"
   | "OPERATION_INDETERMINATE"
   | "OPERATION_NOT_ACCEPTED"
   | "CONFIG_CONFLICT"
@@ -1095,6 +1104,11 @@ export type VisibleConversation = {
    * Observed availability of a native provider switch for this saved chat.
    */
   switch_ready?: boolean;
+  /**
+   * Confirmed native work is distinct from an unknown or blocked switch.
+   */
+  turn_active?: boolean;
+  active_response?: string;
   composer_id: string | null;
   context_tokens: number | null;
   context_limit: number | null;

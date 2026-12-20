@@ -3940,6 +3940,170 @@ test("unresolved saved switches and draft preparation do not block another saved
   }
 });
 
+test("confirmed active response offers a fork and never inherits source cleanup", async () => {
+  for (const stop of [false, true]) {
+    const x = setup();
+    try {
+      await tick();
+      const original = x.client.invoke.bind(x.client);
+      const writes: Command[] = [];
+      x.client.invoke = async (request) => {
+        writes.push(request.command);
+        return original(request);
+      };
+      Object.assign(x.client.state.visible, {
+        switch_ready: false,
+        turn_active: true,
+        active_response: "turn-a",
+      });
+      await x.ui.refresh();
+      click(x.root, "Continue in a fork…");
+      assert.equal(
+        x.root.querySelector<HTMLInputElement>(".fork-review input:checked")
+          ?.value,
+        "continue",
+      );
+      assert.equal(
+        x.root.querySelector(".fork-review input[value=delete]"),
+        null,
+      );
+      click(x.root, "Cancel");
+      assert.equal(writes.length, 0);
+      click(x.root, "Continue in a fork…");
+      if (stop)
+        x.root
+          .querySelector<HTMLInputElement>(".fork-review input[value=stop]")!
+          .click();
+      click(x.root, "Create fork");
+      await tick();
+      assert.deepEqual(
+        writes.map((c) => c.command),
+        ["fork_prepare", "fork_commit"],
+      );
+      const first = writes[0];
+      assert.ok(first?.command === "fork_prepare");
+      assert.equal(first.payload.cleanup, "keep");
+      assert.equal(first.payload.stop_response, stop ? "turn-a" : undefined);
+      assert.equal(first.payload.destination.route, "shtabium");
+    } finally {
+      x.ui.dispose();
+      x.window.happyDOM.abort();
+    }
+  }
+});
+
+test("a switch refused by a newly active turn offers the response choice", async () => {
+  const x = setup("history_incompatible");
+  try {
+    await tick();
+    const original = x.client.invoke.bind(x.client);
+    x.client.invoke = async (request) => {
+      const result = await original(request);
+      if (
+        request.command.command === "route_prepare" &&
+        result.error &&
+        result.snapshot
+      ) {
+        result.error.code = "TURN_BUSY";
+        Object.assign(result.snapshot.visible, {
+          switch_ready: false,
+          turn_active: true,
+          active_response: "turn-b",
+        });
+      }
+      return result;
+    };
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    assert.ok(x.root.querySelector(".fork-review input[value=stop]"));
+    assert.equal(x.client.state.selected.route, "native");
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
+test("an unreadable route and a failed refresh never claim a chat change or write to another chat", async () => {
+  const x = setup();
+  try {
+    await tick();
+    let writes = 0;
+    const original = x.client.invoke.bind(x.client);
+    x.client.invoke = async (request) => {
+      writes++;
+      return original(request);
+    };
+    x.client.state.visible.thread_id = null;
+    x.client.state.visible.composer_id = null;
+    await x.ui.refresh();
+    x.client.snapshot = async () => {
+      throw Error("INVALID_SNAPSHOT");
+    };
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    assert.equal(writes, 0);
+    assert.match(
+      x.root.querySelector(".status")!.textContent!,
+      /Codex could not read/,
+    );
+    await x.ui.refresh();
+    assert.match(
+      x.root.querySelector(".status")!.textContent!,
+      /Could not refresh Bridge status/,
+    );
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
+test("reconnecting during switch preparation cannot retarget the switch or leave a stale progress label", async () => {
+  const x = setup();
+  try {
+    await tick();
+    const writes: string[] = [];
+    const original = x.client.invoke.bind(x.client);
+    x.client.invoke = async (request) => {
+      if (request.command.command !== "route_prepare") return original(request);
+      writes.push(request.operation_id);
+      const snapshot = structuredClone(x.client.state);
+      x.client.state.visible.thread_id = "different-thread";
+      return {
+        api_version: 1,
+        operation_id: request.operation_id,
+        context: request.context,
+        revision: request.expected_revision,
+        state: "failed",
+        error: {
+          code: "OPERATION_NOT_ACCEPTED",
+          message: "Request closed",
+          retryable: true,
+          recovery: ["refresh_context"],
+        },
+        snapshot,
+        preview: null,
+        checkout_id: null,
+        payment: null,
+      };
+    };
+    click(x.root, "Switch to Shtabium");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    assert.equal(writes.length, 1);
+    assert.equal(x.client.state.selected.route, "native");
+    assert.doesNotMatch(
+      x.root.querySelector(".status")?.textContent ?? "",
+      /Preparing your switch/,
+    );
+    assert.equal(
+      x.root.querySelector<HTMLButtonElement>(".route-switch")!.disabled,
+      false,
+    );
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
 test("a saved switch requires a new user action after a busy refusal", async () => {
   const x = setup();
   try {

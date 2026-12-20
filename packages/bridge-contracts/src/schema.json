@@ -770,6 +770,10 @@
                   },
                   "destination": {
                     "$ref": "#/$defs/Destination"
+                  },
+                  "stop_response": {
+                    "description": "Explicit consent for this one native response. Missing means keep running.",
+                    "type": ["string", "null"]
                   }
                 },
                 "required": ["destination"],
@@ -1841,6 +1845,7 @@
       "ErrorCode": {
         "enum": [
           "UNSUPPORTED_BUILD",
+          "CODEX_ROUTE_UNAVAILABLE",
           "CONTEXT_CHANGED",
           "TURN_BUSY",
           "AUTH_REQUIRED",
@@ -1848,6 +1853,7 @@
           "POLICY_EXPIRED",
           "INSUFFICIENT_BALANCE",
           "UPSTREAM_UNAVAILABLE",
+          "CODEX_FORK_FAILED",
           "OPERATION_INDETERMINATE",
           "OPERATION_NOT_ACCEPTED",
           "CONFIG_CONFLICT",
@@ -3364,6 +3370,7 @@
       "ErrorCode": {
         "enum": [
           "UNSUPPORTED_BUILD",
+          "CODEX_ROUTE_UNAVAILABLE",
           "CONTEXT_CHANGED",
           "TURN_BUSY",
           "AUTH_REQUIRED",
@@ -3371,6 +3378,7 @@
           "POLICY_EXPIRED",
           "INSUFFICIENT_BALANCE",
           "UPSTREAM_UNAVAILABLE",
+          "CODEX_FORK_FAILED",
           "OPERATION_INDETERMINATE",
           "OPERATION_NOT_ACCEPTED",
           "CONFIG_CONFLICT",
@@ -4638,6 +4646,9 @@
       "VisibleConversation": {
         "description": "Visible selection is metadata, separate from the renderer's fixed request authority.",
         "properties": {
+          "active_response": {
+            "type": ["string", "null"]
+          },
           "composer_id": {
             "type": ["string", "null"]
           },
@@ -4664,6 +4675,10 @@
                 "type": "null"
               }
             ]
+          },
+          "turn_active": {
+            "description": "Confirmed native work is distinct from an unknown or blocked switch.",
+            "type": ["boolean", "null"]
           }
         },
         "type": "object"
@@ -5752,6 +5767,7 @@
       "ErrorCode": {
         "enum": [
           "UNSUPPORTED_BUILD",
+          "CODEX_ROUTE_UNAVAILABLE",
           "CONTEXT_CHANGED",
           "TURN_BUSY",
           "AUTH_REQUIRED",
@@ -5759,6 +5775,7 @@
           "POLICY_EXPIRED",
           "INSUFFICIENT_BALANCE",
           "UPSTREAM_UNAVAILABLE",
+          "CODEX_FORK_FAILED",
           "OPERATION_INDETERMINATE",
           "OPERATION_NOT_ACCEPTED",
           "CONFIG_CONFLICT",
@@ -6738,6 +6755,9 @@
       "VisibleConversation": {
         "description": "Visible selection is metadata, separate from the renderer's fixed request authority.",
         "properties": {
+          "active_response": {
+            "type": ["string", "null"]
+          },
           "composer_id": {
             "type": ["string", "null"]
           },
@@ -6764,6 +6784,10 @@
                 "type": "null"
               }
             ]
+          },
+          "turn_active": {
+            "description": "Confirmed native work is distinct from an unknown or blocked switch.",
+            "type": ["boolean", "null"]
           }
         },
         "type": "object"

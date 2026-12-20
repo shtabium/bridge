@@ -245,13 +245,6 @@ impl<'a> NativeDesktopProbe<'a> {
         let value = self.read_thread_state(&OperationId(format!("{}_boundary", id.0)))?;
         validate_idle_thread(&value)
     }
-    /// Fire the native Stop action without waiting for its promise or idle state.
-    /// A failed/unconfirmed stop must not prevent an independent native fork.
-    pub fn request_stop_for_fork(&mut self, operation: &OperationId) {
-        if let Some(thread) = &self.context.thread_id {
-            let _ = self.session.request_stop_for_fork(thread, operation);
-        }
-    }
     /// Snapshot native metadata only. No source resume or turn-status preflight.
     pub fn fork_baseline(&mut self) -> Result<SessionSettings, SafeError> {
         let thread = self
@@ -259,10 +252,12 @@ impl<'a> NativeDesktopProbe<'a> {
             .thread_id
             .as_ref()
             .ok_or_else(|| err(ErrorCode::InvalidRequest, "No source thread"))?;
-        let value = self
-            .session
-            .native_fork_context(thread)
-            .map_err(|_| err(ErrorCode::ContextChanged, "Selected source chat changed"))?;
+        let value = self.session.native_fork_context(thread).map_err(|_| {
+            err(
+                ErrorCode::CodexRouteUnavailable,
+                "Codex could not read this chat. Try again.",
+            )
+        })?;
         Ok(SessionSettings {
             thread_id: thread.clone(),
             cwd: value["cwd"].as_str().unwrap_or_default().into(),
@@ -550,7 +545,7 @@ impl<'a> NativeDesktopProbe<'a> {
             ProbeOutcome::Completed(reply) => reply,
             ProbeOutcome::NotSent | ProbeOutcome::Rejected => {
                 return Err(err(
-                    ErrorCode::UpstreamUnavailable,
+                    ErrorCode::CodexForkFailed,
                     "Codex did not create the fork. You can try switching again.",
                 ));
             }

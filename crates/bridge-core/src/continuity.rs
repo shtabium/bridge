@@ -752,7 +752,26 @@ mod tests {
             Command::ForkPrepare {
                 destination: s.selected.clone(),
                 cleanup: ForkCleanup::Keep,
+                stop_response: None,
             },
+        );
+        let mut unsafe_stop = prepare_request.clone();
+        if let Command::ForkPrepare {
+            stop_response,
+            cleanup,
+            ..
+        } = &mut unsafe_stop.command
+        {
+            *stop_response = Some("response-1".into());
+            *cleanup = ForkCleanup::Delete;
+        }
+        assert_eq!(
+            crate::validate_request(
+                &serde_json::to_vec(&unsafe_stop).unwrap(),
+                &unsafe_stop.context,
+                unsafe_stop.expected_revision
+            ),
+            Err(ErrorCode::InvalidRequest)
         );
         prepare(&mut repository, &engine, &prepare_request, &s).unwrap();
         let request = req(

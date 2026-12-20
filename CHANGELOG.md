@@ -2,6 +2,16 @@
 
 Release notes follow the changes shipped in each public version.
 
+## 0.1.2
+
+### Hotfix
+
+- **Saved chats.** Bridge can find the selected chat in updated Codex Desktop builds and read its provider from the same chat’s metadata when the next-turn settings omit it. This fixes false “chat changed” errors when switching an idle chat.
+- **New chats and forks.** Fixed a provider check that could fail before Codex received the request. A confirmed fork failure now has its own message. Bridge limits how long it retries switch preparation and stops retrying if you select another chat.
+- **Active responses.** You can continue in a fork while the original response runs. When Bridge can identify the response, you can also choose to stop it. The original chat is kept, and checking a previous fork never stops a newer response.
+- **macOS startup.** Bridge again prompts you to restart Codex when the running app cannot accept a connection.
+- **Stability.** Limited background work and queued local requests to keep Bridge responsive during repeated switches and reconnects.
+
 ## 0.1.1
 
 ### Major fixes

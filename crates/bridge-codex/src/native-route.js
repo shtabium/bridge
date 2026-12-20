@@ -13,6 +13,7 @@
   let fibersCache;
   let composerAncestorsCache;
   let scopeEntriesCache;
+  let fiberScans = 0;
   const sharedResolutions = new WeakMap();
   const primaryResolutions = new WeakMap();
   const runtimeExports = new WeakMap();
@@ -163,11 +164,18 @@
     candidate && typeof candidate === 'object');
   const moduleFunctions = value => [...new Set(moduleValues(value).filter(candidate =>
     typeof candidate === 'function'))];
+  // The current Desktop memoizes the scope in a React [value, deps] hook.
+  // Older builds retain it in a ref. Never infer a chat from DOM text.
+  function hookScope(hook) {
+    const state = hook.memoizedState;
+    const value = Array.isArray(state) && state.length === 2 ? state[0] : state?.current;
+    return value?.scope && typeof value.get === 'function' ? value : undefined;
+  }
   const scopeEntries = () => scopeEntriesCache ||= fibers().flatMap(f => {
     const result = []; let hook = f.memoizedState;
     for (let n = 0; hook && n < 100; n++, hook = hook.next) {
-      const current = hook.memoizedState?.current;
-      if (current?.scope && typeof current.get === 'function') result.push({entry: current, fiber: f});
+      const current = hookScope(hook);
+      if (current) result.push({entry: current, fiber: f});
     }
     return result;
   });
@@ -217,7 +225,8 @@
     if (!rpcCandidates.length) throw Error('No host-client boundary in module');
     const objects = moduleObjects(module);
     const entries = scopeEntries();
-    const submissionEntries = entries.filter(candidate => composerAncestors().includes(candidate.fiber) &&
+    const ancestors = new Set(composerAncestors());
+    const submissionEntries = entries.filter(candidate => ancestors.has(candidate.fiber) &&
       typeof candidate.fiber.memoizedProps?.onSubmitLocal === 'function');
     const localEntry = first(submissionEntries.concat(entries), candidate => {
       const value = candidate.entry.value;
@@ -295,7 +304,7 @@
     // Match the subscription-exhausted selector itself, not every export of a
     // module that happens to mention account/usage fields. Current Rspack can
     // expose several unrelated quota/status selectors in the same runtime.
-    const constructors = /\b([\w$]+)\s*=\s*(?:[\w$]+|\(0,\s*[\w$]+\.[\w$]+\))\(\s*[\w$.]+\s*,\s*\(\{\s*get\s*:\s*[\w$]+\s*\}\)\s*=>\s*\{/g;
+    const constructors = /\b([\w$]+)\s*=\s*(?:[\w$]+(?:\.[\w$]+)?|\(0,\s*[\w$]+\.[\w$]+\))\(\s*[\w$.]+\s*,\s*\(\{\s*get\s*:\s*[\w$]+\s*\}\)\s*=>\s*\{/g;
     for (const match of source.matchAll(constructors)) {
       const body = callbackBody(source, match.index + match[0].length);
       if (!body || !['rate_limit', 'allowed', 'authenticatedAccountId', 'authMethod', 'user_id', 'plan_type']
@@ -405,6 +414,11 @@
   }
   const knownProviders = new Map();
   const knownParents = new Map();
+  const rememberMetadata = (map, key, value) => {
+    map.delete(key);
+    map.set(key, value);
+    if (map.size > 512) map.delete(map.keys().next().value);
+  };
   // Only this build's subscription-quota predicate is adapted. Native turn,
   // permission, workspace and sandbox checks remain in the original submit path.
   const nativeQuota = {...primary.quotaAtom};
@@ -610,7 +624,7 @@
       for (const f of fibers()) {
         let hook = f.memoizedState;
         for (let n = 0; hook && n < 100; n++, hook = hook.next) {
-          const current = hook.memoizedState?.current;
+          const current = hookScope(hook);
           const node = current?.node;
           if ((current?.scope === shared.localScopeAtom || current?.scope === shared.globalScopeAtom) &&
             node?.contextVersionAtom) nodes.add(node);
@@ -629,10 +643,30 @@
       } catch { /* A retiring root must not stop other quota readers or navigation. */ }
     }
   };
+  const retireQuota = ({atom, store}) => {
+    const reader = quotaReaders.get(atom);
+    if (!reader) return;
+    if (atom.read === reader.read) Object.defineProperty(atom, 'read', reader.descriptor);
+    quotaReaders.delete(atom);
+    quotaStores.delete(store);
+    // Recompute the native atom before dropping the previous root's ownership.
+    try {
+      store.set(quotaScope, null);
+      store.set(routeRevision, store.get(routeRevision) + 1);
+    } catch { /* The previous root may already have been destroyed. */ }
+  };
   const refreshQuota = () => {
+    if (signalGraph) return;
     if (atomGraphs) {
       if (!quotaInstalled) return;
       const scope = globalScope();
+      const atom = quotaResolve(scope.node, scope.chain);
+      // A replacement root must not retain or invalidate the previous store.
+      if (activeQuota && (activeQuota.store !== scope.node.store || activeQuota.atom !== atom)) {
+        const previous = activeQuota;
+        activeQuota = undefined;
+        retireQuota(previous);
+      }
       activeQuota = bindNativeQuota(scope);
       notifyQuotaReaders();
       return;
@@ -643,9 +677,9 @@
     for (const store of stores) store.set(routeRevision, store.get(routeRevision) + 1);
     refreshQuotaSubscribers();
   };
-  const ownsQuotaReader = () => atomGraphs
+  const ownsQuotaReader = () => signalGraph || (atomGraphs
     ? !!activeQuota && activeQuota.atom.read === quotaReaders.get(activeQuota.atom)?.read
-    : primary.quotaAtom.resolve === adaptedResolve;
+    : primary.quotaAtom.resolve === adaptedResolve);
   const quotaRecoveredControls = new WeakSet();
   const recoverExternalQuota = (target, automatic = false) => {
     try {
@@ -681,7 +715,7 @@
   };
   const publishProvider = (thread, provider) => {
     if (knownProviders.get(thread) === provider) return;
-    knownProviders.set(thread, provider);
+    rememberMetadata(knownProviders, thread, provider);
     providerAdmission?.rememberThread(thread,provider);
     try { refreshQuota(); }
     catch { /* The next verified Codex scope refreshes the route. */ }
@@ -727,9 +761,10 @@
       // or clear the last stable route: doing so makes the native selector
       // flash during an otherwise harmless React composer replacement.
       if (activeQuota) {
+        const previous = activeQuota;
         activeQuota = undefined;
         quotaIdentity = quotaComposer = undefined;
-        notifyQuotaReaders();
+        retireQuota(previous);
       }
     }
   };
@@ -758,6 +793,7 @@
   }
   function fibers() {
     if (fibersCache) return fibersCache;
+    fiberScans++;
     const root = document.getElementById('root');
     const key = root && Object.keys(root).find(k => k.startsWith('__reactContainer$'));
     const stack = [root?.[key]?.stateNode?.current ?? root?.[key]];
@@ -774,7 +810,7 @@
     const result = new Set();
     let hook = f.memoizedState;
     for (let n = 0; hook && n < 100; n++, hook = hook.next) {
-      const v = hook.memoizedState?.current;
+      const v = hookScope(hook);
       if (v?.scope === kind && typeof v.get === 'function') result.add(v);
     }
     return [...result];
@@ -807,7 +843,7 @@
     return paths.size === 1 ? [...paths][0] : null;
   }
   function globalScope() {
-    const result = new Set(fibers().flatMap(f => scopes(f, shared.globalScopeAtom)));
+    const result = new Set(scopeEntries().filter(({entry}) => entry.scope === shared.globalScopeAtom).map(({entry}) => entry));
     const paths = new Set([...result].map(scope => scope.get(shared.routeAtom)?.pathname));
     const active = activeComposerPath();
     if (active) {
@@ -902,8 +938,38 @@
     armed = null; completed = null; prepared.clear();
     return {state:'committed', released_arm};
   }
-  const wrappedClients = new Map();
-  const wrappedServices = new Map();
+  // Native services may be replaced as chats or roots are released. The
+  // restoration registry must not extend their lifetime.
+  const ownedWrappers = () => {
+    const entries = new WeakMap(), targets = new Set();
+    const collected = new FinalizationRegistry(ref => targets.delete(ref));
+    return {
+      get: target => entries.get(target),
+      has: target => entries.has(target),
+      set(target, value) {
+        if (!entries.has(target)) {
+          const ref = new WeakRef(target);
+          targets.add(ref);
+          collected.register(target, ref);
+        }
+        entries.set(target, value);
+      },
+      get size() { return targets.size; },
+      *[Symbol.iterator]() {
+        for (const ref of targets) {
+          const target = ref.deref();
+          if (target) yield [target, entries.get(target)];
+          else targets.delete(ref);
+        }
+      },
+      clear() {
+        for (const [target] of this) entries.delete(target);
+        targets.clear();
+      }
+    };
+  };
+  const wrappedClients = ownedWrappers();
+  const wrappedServices = ownedWrappers();
   const wrappedRpcs = new WeakMap();
   const rpcFacades = new WeakSet();
   const waitingSends = new Map();
@@ -1146,7 +1212,24 @@
     if (rpc.startConversation !== wrapped) throw Error('Native creation interception unacknowledged');
     wrappedClients.set(target,{descriptor,wrapped,method:'startConversation'});
   }
+  function responseIdentity(local) {
+    const id = local?.latestTurnStartMessageId ?? local?.turns?.at?.(-1)?.id;
+    return typeof id === 'string' && id.length > 0 && id.length <= 256 ? id : undefined;
+  }
+  function switchAvailability(thread, local) {
+    const active = thread?.status?.type === 'active';
+    const localStatus = local?.threadRuntimeStatus?.type;
+    return {
+      ready: ['idle', 'notLoaded'].includes(thread?.status?.type) && (!localStatus || localStatus === 'idle'),
+      active,
+      response: active && localStatus === 'active' ? responseIdentity(local) : undefined
+    };
+  }
   const owner = globalScope(); let sequence = 0, timer, alive = true, previous;
+  // Desktop moved some installations from Jotai stores to a signal graph.
+  // Routing uses the scope API on both. Never install a Jotai reader into
+  // a signal graph or change the native graph's subscription controls.
+  const signalGraph = !owner.node?.store && typeof owner.node?.graph?.get === 'function';
   const signal = (immediate=false) => {
     clearTimeout(timer);
     const dispatch=()=>{if(alive)window.postMessage({type:'shtabium-bridge-navigation',sequence:++sequence},location.origin);};
@@ -1220,10 +1303,10 @@
   const unwatch = owner.watch(({get}) => {
     invalidateFiberIndex();
     const route = get(shared.routeAtom);
-    const quota = atomGraphs ? undefined : get(nativeQuota);
+    const quota = signalGraph || atomGraphs ? undefined : get(nativeQuota);
     const signature = route?.pathname;
     syncRoute(signature);
-    if (!atomGraphs && quota !== previousQuota) {
+    if (!signalGraph && !atomGraphs && quota !== previousQuota) {
       previousQuota = quota;
       refreshQuota();
     }
@@ -1270,7 +1353,7 @@
       notifyQuotaReaders();
       quotaReaders.clear();
       quotaStores.clear();
-      if (!atomGraphs) {
+      if (!signalGraph && !atomGraphs) {
         owner.node.store.set(routeRevision, owner.node.store.get(routeRevision) + 1);
         refreshQuotaSubscribers();
       }
@@ -1335,21 +1418,27 @@
     if (String(providerAdmission?.engineVersion).includes('0.166.0-alpha.6') && !metadataRouting?.available)
       throw Error('Native metadata routing is unavailable; external mutations are disabled');
     installSubmitInterceptor(composer().scope);
-    if (atomGraphs) {
+    if (!signalGraph && atomGraphs) {
       quotaInstalled = true;
       refreshQuota();
-    } else {
+    } else if (!signalGraph) {
       primary.quotaAtom.resolve = adaptedResolve;
       document.addEventListener('pointerdown',recoverQuotaOnInput,true);
       document.addEventListener('keydown',recoverQuotaOnInput,true);
     }
   } catch (error) { disposeRuntime(); throw error; }
   globalThis.__shtabiumNativeRoute = {
+    performanceDiagnostics() {
+      return {fiberScans, quotaStores:quotaStores.size, quotaReaders:quotaReaders.size,
+        switchReceipts:switchAttempts.size, nativeReturnReceipts:nativeReturns.size,
+        knownProviders:knownProviders.size, knownParents:knownParents.size,
+        wrappedClients:wrappedClients.size, wrappedServices:wrappedServices.size};
+    },
     async capabilities() {
       let composerReady = false;
       try { composerReady = !!composer()?.scope; } catch { /* The composer may be between trees. */ }
       const hostRpc = typeof shared.rpcGetter === 'function';
-      const routeStore = !!globalScope()?.node?.store && typeof globalScope()?.get === 'function';
+      const routeStore = (signalGraph || !!globalScope()?.node?.store) && typeof globalScope()?.get === 'function';
       return {
         schema: 1,
         renderer_generation: globalThis.__shtabiumRendererGeneration || null,
@@ -1405,7 +1494,7 @@
           local_scope_has_route: typeof local?.pathname === 'string',
           local_scope_route_matches: typeof local?.pathname === 'string' && local.pathname === path,
           confirmed_external_thread: !!thread && knownProviders.get(thread)?.startsWith('shtabium_bridge_thread_') === true,
-          quota_selector_installed: ownsQuotaReader(),
+          quota_selector_installed: !signalGraph && ownsQuotaReader(),
           effective_quota_block: typeof quota === 'boolean' ? quota : null
         };
       } catch {
@@ -1441,12 +1530,13 @@
         if (info?.thread?.id !== thread || typeof info.thread.modelProvider !== 'string') throw Error('Provider unavailable');
         provider = info.thread.modelProvider;
         parent = info.thread.forkedFromId ?? parent;
-        knownParents.set(thread, parent);
+        rememberMetadata(knownParents, thread, parent);
         publishProvider(thread, provider);
       }
       const usage = await usageAt(rpc, thread);
-      if (globalScope().get(shared.routeAtom)?.pathname !== path || threadAt(path) !== thread) throw Error('Selected chat changed');
-      syncRoute(path);
+      const currentPath = globalScope().get(shared.routeAtom)?.pathname;
+      if (threadAt(currentPath) !== thread) throw Error('Selected chat changed');
+      syncRoute(currentPath);
       const number = v => Number.isSafeInteger(v) && v >= 0 ? v : null;
       return {thread_id: thread, composer_id: null, provider,
         context_tokens: number(usage?.last?.totalTokens), context_limit: number(usage?.modelContextWindow),
@@ -1499,30 +1589,37 @@
         throw Error('Native deletion was not acknowledged');
       return {thread:{id:thread}};
     },
-    requestStopForFork(thread, operation) {
-      const scope = globalScope();
-      if (threadAt(scope.get(shared.routeAtom)?.pathname) !== thread) return false;
+    async requestStopForFork(thread, operation, response) {
+      if (!response || threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) return false;
       const stops = this.forkStops ??= new Set();
       if (stops.has(operation)) return true;
+      const rpc = shared.rpcGetter(globalScope(), 'local');
+      const current = await rpc.getConversation(thread);
+      if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread ||
+          current?.threadRuntimeStatus?.type !== 'active' || responseIdentity(current) !== response ||
+          typeof rpc.interruptConversation !== 'function') return false;
+      if (stops.has(operation)) return true;
       stops.add(operation);
-      const rpc = shared.rpcGetter(scope, 'local');
-      // Do not return/await this promise: native Stop may never acknowledge.
-      Promise.resolve().then(() => rpc.interruptConversation(thread, 'user-stop')).catch(() => {});
+      // Dispatch once. Native Stop can remain unacknowledged. Never retry it
+      // during fork reconciliation, which may run after a new turn starts.
+      try { Promise.resolve(rpc.interruptConversation(thread, 'user-stop')).catch(() => {}); }
+      catch { return false; }
       return true;
     },
     switchAdmissionBlocked() {
       return providerAdmission?.hasUnconfirmedRequest?.() === true;
     },
-    async switchReady(thread) {
-      if (!providerAdmission || await providerAdmission.switchBlocked(thread)) return false;
+    async switchAvailability(thread) {
+      const unavailable = {ready:false, active:false};
+      if (!providerAdmission || await providerAdmission.switchBlocked(thread)) return unavailable;
       const rpc = shared.rpcGetter(globalScope(), 'local');
       const [native, local] = await Promise.all([
         rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false}),
         rpc.getConversation(thread)
       ]);
-      return native?.thread?.id === thread &&
-        ['idle','notLoaded'].includes(native.thread.status?.type) &&
-        (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
+      if (native?.thread?.id !== thread || threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread)
+        return unavailable;
+      return switchAvailability(native.thread, local);
     },
     async switchThread(operation, params) {
       const attempts = switchAttempts;
@@ -1533,10 +1630,12 @@
         if (prior.reconcileVersion === 7 || prior.task || prior.reconciling ||
             !['uncertain', 'blocked_permissions'].includes(prior.state)) return this.switchThreadStatus(operation);
       }
-      if (!prior && attempts.size >= 128 &&
-          [...attempts.values()].filter(entry =>
-            entry.holdsThread || !['committed', 'refused'].includes(entry.state)).length >= 128) {
-        attempts.set(operation, {identity, state:'refused', phase:'settled', capacityReached:true});
+      if (!prior && attempts.size >= 1024) {
+        return {state:'refused', phase:'settled', capacityReached:true};
+      }
+      if (!prior && attempts.size >= 128 && [...attempts.values()].filter(entry =>
+          entry.holdsThread || !['committed','refused'].includes(entry.state)).length >= 128) {
+        attempts.set(operation,{identity,state:'refused',phase:'settled',capacityReached:true});
         return this.switchThreadStatus(operation);
       }
       const rpc = shared.rpcGetter(globalScope(), 'local');
@@ -1595,7 +1694,10 @@
         const permissions = {...local.currentPermissions,...latest};
         return {thread:{id:reply.thread?.id,projectId:reply.thread?.projectId,
           forkedFromId:reply.thread?.forkedFromId,parentThreadId:reply.thread?.parentThreadId},cwd:latest.cwd ?? reply.thread?.cwd,
-          model:latest.model,modelProvider:latest.modelProvider,
+          // Desktop can omit provider identity from its next-turn settings.
+          // Read it from the same thread, including after hydration.
+          model:latest.model ?? local.latestModel,
+          modelProvider:latest.modelProvider ?? reply.thread?.modelProvider,
           approvalPolicy:permissions.approvalPolicy,sandbox:permissions.sandboxPolicy,
           approvalsReviewer:permissions.approvalsReviewer,
           activePermissionProfile:permissions.activePermissionProfile,
@@ -1812,9 +1914,11 @@
             const native = await readThread();
             const local = await readConversation();
             requireSelected();
-            return native?.thread?.id === params.threadId &&
-              ['idle','notLoaded'].includes(native.thread.status?.type) &&
-              (!local?.threadRuntimeStatus || local.threadRuntimeStatus.type === 'idle');
+            if (native?.thread?.id !== params.threadId) return false;
+            const availability = switchAvailability(native.thread, local);
+            entry.activeTurn = availability.active;
+            entry.activeResponse = availability.response;
+            return availability.ready;
           });
           entry.phase = 'baseline';
           const before = await readSettings();
@@ -1896,13 +2000,21 @@
         if (entry.reconcileVersion !== 7) return this.switchThread(operation,entry.params);
         await Promise.race([entry.reconcile(),new Promise(resolve=>setTimeout(resolve,500))]);
       }
-      return {state:entry.state, phase:entry.phase, baseline:entry.baseline ?? null,
+      const receipt = {state:entry.state, phase:entry.phase, baseline:entry.baseline ?? null,
         effective:entry.effective ?? null, reason:entry.reason ?? null,
         selectionChanged:entry.state === 'refused' && entry.selectionChanged === true,
+        activeResponse:entry.state === 'refused' ? entry.activeResponse : undefined,
+        activeTurn:entry.state === 'refused' && entry.activeTurn === true,
         admissionBlocked:entry.state === 'refused' && entry.admissionBlocked === true,
         notSent:entry.state === 'refused' && entry.notSent === true,
         readTimedOut:entry.state === 'refused' && entry.readTimedOut === true,
         capacityReached:entry.capacityReached === true};
+      if (!entry.holdsThread && !entry.task && !entry.reconciling && ['committed','refused'].includes(entry.state)) {
+        // Keep the terminal evidence until helper retirement without retaining
+        // the route runtime, RPC facades or submit listeners in its closures.
+        switchAttempts.set(operation,{...receipt,identity:entry.identity,reconcileVersion:entry.reconcileVersion});
+      }
+      return receipt;
     },
     async finishSwitch(operation) {
       const entry = switchAttempts.get(operation);
@@ -2042,6 +2154,7 @@
       if (prior) return nativeReturnReceipt(operation, expectedComposer);
       // The local mutation and its receipt are written in one renderer turn.
       // Updating focused configuration is independent of this receipt.
+      if (nativeReturns.size >= 1024) throw Error('Native return receipt capacity reached; reconcile or reload before another change');
       const receipt = disarmComposer(expectedComposer);
       nativeReturns.set(operation, {composer:expectedComposer, receipt});
       if (receipt.state === 'committed') {
@@ -2052,11 +2165,17 @@
     },
     async disarmStatus(expectedComposer, operation) {
       if (!nativeReturns.has(operation)) {
+        if (nativeReturns.size >= 1024) throw Error('Native return receipt capacity reached; reconcile before another change');
         // The original evaluation can still arrive. Close this ID before
         // returning proof that it did not change a composer.
         nativeReturns.set(operation, {composer:expectedComposer, receipt:{state:'not_started'}});
       }
       return nativeReturnReceipt(operation, expectedComposer);
+    },
+    retireNativeReturn(operation) {
+      const entry = nativeReturns.get(operation);
+      if (entry?.receipt.state === 'committed') nativeReturns.delete(operation);
+      return !nativeReturns.has(operation);
     },
     async armedStatus(id) {
       if (armed?.id === id) return {operation_id:armed.id, state:'committed', composer_id:armed.state.composerId, provider_id:armed.provider, model:armed.model};

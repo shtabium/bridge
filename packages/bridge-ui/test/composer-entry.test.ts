@@ -337,3 +337,52 @@ test("the external pill replaces responsive selectors in its own composer only",
     await w.happyDOM.close();
   }
 });
+
+test("navigation bursts share one in-flight snapshot and one follow-up", async () => {
+  const w = new Window();
+  const client = new DevelopmentClient();
+  const snapshot = client.snapshot.bind(client);
+  let notify: Parameters<DevelopmentClient["subscribe"]>[0] | undefined;
+  client.subscribe = (listener) => {
+    notify = listener;
+    return () => {
+      const subscribed = notify !== undefined;
+      notify = undefined;
+      return subscribed;
+    };
+  };
+  const ui = mountBridgeUI(
+    w.document.body as unknown as HTMLElement,
+    client,
+    MOCK_CONTEXT,
+  );
+  let release!: () => void;
+  try {
+    await tick();
+    let calls = 0;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    client.snapshot = async (context) => {
+      if (++calls === 1) await gate;
+      return snapshot(context);
+    };
+    for (let n = 0; n < 100; n++) {
+      notify!({
+        event_id: `navigation-${n}`,
+        context: MOCK_CONTEXT,
+        revision: 1,
+        timestamp: String(Date.now()),
+        operation_id: null,
+      });
+    }
+    assert.equal(calls, 1);
+    release();
+    await tick();
+    assert.equal(calls, 2);
+  } finally {
+    release?.();
+    ui.dispose();
+    await w.happyDOM.close();
+  }
+});

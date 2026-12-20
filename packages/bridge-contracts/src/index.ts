@@ -229,6 +229,15 @@ export function validateEnvelope(
     !validMoney(command.payload.amount)
   )
     return "INVALID_REQUEST";
+  if (
+    command.command === "fork_prepare" &&
+    command.payload.stop_response !== undefined &&
+    (command.payload.cleanup !== "keep" ||
+      !command.payload.stop_response ||
+      command.payload.stop_response.length > 256 ||
+      /\p{Cc}/u.test(command.payload.stop_response))
+  )
+    return "INVALID_REQUEST";
   if (command.command === "policy_set" && !validPolicy(command.payload.policy))
     return "INVALID_REQUEST";
   if (

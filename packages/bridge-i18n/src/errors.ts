@@ -2,6 +2,7 @@ import { currentLocale, t } from "./index.js";
 import type { MessageArguments } from "./messages.js";
 const codes: Record<string, keyof MessageArguments> = {
   CODEX_NOT_INSTALLED: "errors.codexNotInstalled",
+  CODEX_RESTART_REQUIRED: "errors.codexRestartRequired",
   CODEX_LISTENER_UNCONFIRMED: "errors.codexListener",
   CODEX_COMPOSER_UNSUPPORTED: "errors.codexComposer",
   CODEX_ATTACH_INCOMPLETE: "errors.codexAttachIncomplete",
@@ -16,12 +17,14 @@ const codes: Record<string, keyof MessageArguments> = {
   BRIDGE_OPERATION_BUSY: "operation.busy",
   BRIDGE_STARTUP_FAILED: "errors.bridgeStartup",
   UNSUPPORTED_BUILD: "errors.unsupportedBuild",
+  CODEX_ROUTE_UNAVAILABLE: "errors.routeUnavailable",
   CONTEXT_CHANGED: "errors.contextChanged",
   TURN_BUSY: "errors.turnBusy",
   AUTH_REQUIRED: "errors.auth",
   HISTORY_INCOMPATIBLE: "errors.history",
   POLICY_EXPIRED: "errors.conflict",
   INSUFFICIENT_BALANCE: "errors.balance",
+  CODEX_FORK_FAILED: "errors.codexForkFailed",
   UPSTREAM_UNAVAILABLE: "errors.upstream",
   OPERATION_INDETERMINATE: "errors.pending",
   CONFIG_CONFLICT: "errors.conflict",

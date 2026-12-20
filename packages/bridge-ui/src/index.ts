@@ -3688,6 +3688,7 @@ export function mountBridgeUI(
   }
   type PendingSwitch = {
     operation: string;
+    retryUntil: number;
     target: Destination;
     composer?: string;
   };
@@ -4289,6 +4290,24 @@ export function mountBridgeUI(
       }
     }
   }
+  // Reads may time out. Never race a mutation against a local timer or
+  // repeat a write whose result has not been reconciled.
+  async function readSelection(captured: Context, remaining = 4000) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        client.snapshot(captured),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(Error("Selection timeout")),
+            Math.min(remaining, 4000),
+          );
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function preparedStillVisible(
     result: OperationResult,
     navigation: number,
@@ -4305,7 +4324,7 @@ export function mountBridgeUI(
     const prepared = result.snapshot;
     if (!prepared) return false;
     try {
-      const observed = await client.snapshot(structuredClone(context));
+      const observed = await readSelection(structuredClone(context));
       return (
         observedNavigation === navigationVersion &&
         sameContext(observed.context, prepared.context) &&
@@ -4347,12 +4366,33 @@ export function mountBridgeUI(
     refreshFirst = false,
     composer?: string,
     replacementComposer?: string,
+    retryUntil = Date.now() + 8000,
   ) {
     const captured = structuredClone(context);
     const source = snapshot?.visible.thread_id;
     const preferenceScope = routingPreferenceScope;
     const epoch = lifecycleEpoch;
     let result: Awaited<ReturnType<typeof attempt>> = recheckSelection;
+    if (!source && !snapshot?.visible.composer_id) {
+      // No source was known at click time. A later selection could belong
+      // to another window or chat. Refresh without authorizing a write.
+      try {
+        const observed = await readSelection(captured);
+        if (
+          !disposed &&
+          epoch === lifecycleEpoch &&
+          sameContext(observed.context, context) &&
+          navigationContext === undefined &&
+          routingScope(observed) === preferenceScope &&
+          (!snapshot || observed.revision >= snapshot.revision)
+        )
+          snapshot = observed;
+      } catch {
+        /* Leave the picker available for an explicit retry. */
+      }
+      notice = t("errors.routeUnavailable");
+      return null;
+    }
     for (const delay of [0, 80, 160, 320, 640, 1000]) {
       if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
       if (
@@ -4364,9 +4404,11 @@ export function mountBridgeUI(
         (navigationContext && !sameContext(navigationContext, captured))
       )
         return null;
+      const remaining = retryUntil - Date.now();
+      if (remaining <= 0) break;
       if (delay || refreshFirst) {
         try {
-          const current = await client.snapshot(captured);
+          const current = await readSelection(captured, remaining);
           if (
             disposed ||
             epoch !== lifecycleEpoch ||
@@ -4379,7 +4421,13 @@ export function mountBridgeUI(
             (snapshot && current.revision < snapshot.revision)
           )
             continue;
-          if (source && current.visible.thread_id !== source) return null;
+          if (source && current.visible.thread_id !== source) {
+            // A retry belongs to the source captured at click time.
+            // Refresh the new selection without sending a switch to it.
+            notice = "";
+            navigationPending = true;
+            return null;
+          }
           if (routingScope(current) !== preferenceScope) {
             navigationPending = true;
             return null;
@@ -4393,11 +4441,13 @@ export function mountBridgeUI(
             return null;
           }
         } catch {
-          continue;
+          break;
         }
       }
+      if (Date.now() >= retryUntil) break;
       result = await attempt();
-      if (pending) pendingSwitch = { operation: pending, target, composer };
+      if (pending)
+        pendingSwitch = { operation: pending, target, composer, retryUntil };
       // Only a definite refusal before switching permits a new attempt.
       // A lost reply keeps its original operation under reconciliation.
       if (
@@ -4422,9 +4472,7 @@ export function mountBridgeUI(
       result?.error &&
       waitsForEarlierRequest(result)
         ? errorText(result.error)
-        : t(
-            "message.open.a.local.chat.in.codex.so.its.message.input.is.visible",
-          );
+        : t("errors.routeUnavailable");
     return null;
   }
 
@@ -4433,6 +4481,7 @@ export function mountBridgeUI(
     automatic?: AutomaticRoute,
     refreshFirst = false,
     replacementComposer?: string,
+    retryUntil?: number,
   ) {
     if ((!snapshot && !refreshFirst) || busy || pending || routeTransition)
       return;
@@ -4503,6 +4552,7 @@ export function mountBridgeUI(
           refreshFirst,
           undefined,
           replacementComposer,
+          retryUntil,
         );
       const result = await attempt();
       return result === recheckSelection ? null : result;
@@ -4518,6 +4568,7 @@ export function mountBridgeUI(
     refreshFirst = false,
     composer?: string,
     replacementComposer?: string,
+    retryUntil?: number,
   ) {
     if (routeTransition) return;
     const target: Destination = { route: "native", model: null, policy: null };
@@ -4549,6 +4600,7 @@ export function mountBridgeUI(
         refreshFirst,
         composer,
         replacementComposer,
+        retryUntil,
       );
     } finally {
       routeTransition = false;
@@ -4592,7 +4644,9 @@ export function mountBridgeUI(
   function canContinueInFork(result: OperationResult) {
     return (
       result.state === "failed" &&
-      result.error?.code === "HISTORY_INCOMPATIBLE" &&
+      (result.error?.code === "HISTORY_INCOMPATIBLE" ||
+        (result.error?.code === "TURN_BUSY" &&
+          result.snapshot?.visible.turn_active === true)) &&
       result.error.recovery.includes("offer_fork") &&
       !!result.snapshot?.visible.thread_id &&
       !!result.snapshot.capabilities.fork
@@ -4603,11 +4657,16 @@ export function mountBridgeUI(
     cleanup: ForkCleanup,
     source: string,
     navigation: number,
+    stopResponse?: string,
   ) {
     if (snapshot?.visible.thread_id !== source) return;
     const prepared = await invoke({
       command: "fork_prepare",
-      payload: { destination: target, cleanup },
+      payload: {
+        destination: target,
+        cleanup,
+        ...(stopResponse ? { stop_response: stopResponse } : {}),
+      },
     });
     if (
       !prepared ||
@@ -4692,7 +4751,12 @@ export function mountBridgeUI(
     box.classList.add("fork-review");
     const body = el("div");
     body.className = "fork-review-body";
-    const intro = bindText(el("p"), () => t("fork.switchExplanation"));
+    const active = snapshot?.visible.turn_active === true;
+    const response = snapshot?.visible.active_response;
+    let stop = false;
+    const intro = bindText(el("p"), () =>
+      active ? t("fork.busyExplanation") : t("fork.switchExplanation"),
+    );
     intro.id = `fork-intro-${crypto.randomUUID()}`;
     box.parentElement?.setAttribute("aria-describedby", intro.id);
     body.append(intro);
@@ -4704,7 +4768,7 @@ export function mountBridgeUI(
       bindText(el("span", identity.model), () => routeIdentity(captured).model),
     );
     body.append(route);
-    let cleanupValue = forkCleanup;
+    let cleanupValue: ForkCleanup = active ? "keep" : forkCleanup;
     const warning = bindText(el("p"), () =>
       t(
         "message.permanently.deletes.the.original.chat.and.its.subagents.this.cannot.be.undone",
@@ -4723,9 +4787,15 @@ export function mountBridgeUI(
         return;
       }
       create.disabled = true;
-      saveForkPreference(cleanupValue);
+      if (!active) saveForkPreference(cleanupValue);
       close();
-      void createFork(captured, cleanupValue, source, navigation);
+      void createFork(
+        captured,
+        cleanupValue,
+        source,
+        navigation,
+        stop ? response : undefined,
+      );
     });
     create.className = "primary-action";
     function updateCleanup() {
@@ -4733,18 +4803,52 @@ export function mountBridgeUI(
       create.classList.toggle("danger-action", cleanupValue === "delete");
       bindText(create, createLabel);
     }
-    body.append(
-      forkCleanupChoices(cleanupValue, (value) => {
-        cleanupValue = value;
-        updateCleanup();
-      }),
-    );
+    if (active) {
+      if (response) {
+        const choices = el("fieldset");
+        choices.className = "fork-cleanup";
+        choices.append(
+          bindText(el("legend"), () => t("message.original.chat")),
+        );
+        const name = crypto.randomUUID();
+        for (const stopping of [false, true]) {
+          const row = el("label");
+          row.className = "fork-cleanup-choice";
+          const radio = el("input");
+          radio.name = name;
+          radio.type = "radio";
+          radio.value = stopping ? "stop" : "continue";
+          radio.checked = !stopping;
+          radio.onchange = () => {
+            if (radio.checked) stop = stopping;
+          };
+          const copy = el("span");
+          copy.className = "fork-cleanup-copy";
+          copy.append(
+            bindText(el("strong"), () =>
+              stopping ? t("fork.stopResponse") : t("fork.continueResponse"),
+            ),
+          );
+          if (stopping)
+            copy.append(bindText(el("small"), () => t("fork.stopWarning")));
+          row.append(radio, copy);
+          choices.append(row);
+        }
+        body.append(choices);
+      } else body.append(bindText(el("p"), () => t("fork.continueResponse")));
+    } else
+      body.append(
+        forkCleanupChoices(cleanupValue, (value) => {
+          cleanupValue = value;
+          updateCleanup();
+        }),
+      );
     updateCleanup();
     if (captured.route === "native")
       body.append(
         bindText(el("p"), () => t("message.native.quota.may.still.be.limited")),
       );
-    if (reason) {
+    if (reason && !active) {
       const details = el("details");
       details.append(
         bindText(el("summary"), () => t("message.why.a.fork")),
@@ -4884,8 +4988,14 @@ export function mountBridgeUI(
     ) => {
       const replacement = replacementComposers.get(outcome);
       if (target.route === "native")
-        await returnToNative(true, manual?.composer, replacement);
-      else await prepare(target, undefined, true, replacement);
+        await returnToNative(
+          true,
+          manual?.composer,
+          replacement,
+          manual?.retryUntil,
+        );
+      else
+        await prepare(target, undefined, true, replacement, manual?.retryUntil);
     };
     const visiblePreview =
       result.preview && (await preparedStillVisible(result, navigation));
@@ -4945,7 +5055,11 @@ export function mountBridgeUI(
             payload: { prepared_operation_id: result.operation_id },
           });
           if (pending && switchTarget)
-            pendingSwitch = { operation: pending, target: switchTarget };
+            pendingSwitch = {
+              operation: pending,
+              target: switchTarget,
+              retryUntil: manual!.retryUntil,
+            };
           if (
             switchTarget &&
             committed &&
@@ -10128,6 +10242,14 @@ export function mountBridgeUI(
         !!snapshot.visible.thread_id &&
         (snapshot.visible.switch_ready === false ||
           Object.values(snapshot.boundary).some(Boolean));
+      const busyFork =
+        chatBusy &&
+        snapshot.visible.turn_active === true &&
+        snapshot.capabilities.fork;
+      const needsRead =
+        chatBusy &&
+        snapshot.visible.turn_active === false &&
+        !Object.values(snapshot.boundary).some(Boolean);
       const routeButtonLabel = () =>
         !composerAvailable
           ? t("message.composer.unavailable")
@@ -10137,19 +10259,35 @@ export function mountBridgeUI(
               : t("message.checking.switch")
             : busy
               ? t("message.switching")
-              : chatBusy
-                ? t("message.chat.busy")
-                : nativeSelected
-                  ? byokEnabled()
-                    ? t("message.switch.to.byok")
-                    : t("message.switch.to.shtabium")
-                  : t("message.switch.to.codex");
+              : needsRead
+                ? t("message.check.switch.again")
+                : busyFork
+                  ? t("fork.busyAction")
+                  : chatBusy
+                    ? t("message.chat.busy")
+                    : nativeSelected
+                      ? byokEnabled()
+                        ? t("message.switch.to.byok")
+                        : t("message.switch.to.shtabium")
+                      : t("message.switch.to.codex");
       const routeButton = withText(
         button(
           routeButtonLabel,
           () => {
             if (pending) {
               void reconcile();
+              return;
+            }
+            if (needsRead) {
+              void refresh();
+              return;
+            }
+            if (busyFork) {
+              forkOffer(
+                nativeSelected
+                  ? destination()
+                  : { route: "native", model: null, policy: null },
+              );
               return;
             }
             if (nativeSelected) {
@@ -10160,7 +10298,7 @@ export function mountBridgeUI(
           },
           busy ||
             !!pending ||
-            chatBusy ||
+            (chatBusy && !busyFork && !needsRead) ||
             !routeAvailable ||
             !composerAvailable,
         ),
@@ -10173,7 +10311,7 @@ export function mountBridgeUI(
         : "route-switch route-switch-to-codex";
       bindAttribute(routeButton, "aria-label", routeButtonLabel);
       controls.append(routeButton);
-      if (chatBusy && !pending && routeAvailable) {
+      if (chatBusy && !busyFork && !needsRead && !pending && routeAvailable) {
         const help = el("span", "?");
         help.className = "route-busy-help";
         help.setAttribute("aria-label", t("message.chat.busy"));
@@ -11535,7 +11673,11 @@ export function mountBridgeUI(
             if (record.attributeName?.startsWith("data-shtabium-native-quota-"))
               return true;
             return (
-              !!target.closest(placementSelector) || containsPlacement(target)
+              !!target.closest(placementSelector) ||
+              (composerAvailable && target.contains(composerSurface)) ||
+              (record.attributeName !== "class" &&
+                record.attributeName !== "style" &&
+                containsPlacement(target))
             );
           }
           const relatedTarget = target.closest(placementSelector);
@@ -11575,9 +11717,29 @@ export function mountBridgeUI(
       "contenteditable",
     ],
   });
+  let eventRefreshRunning = false;
+  let eventRefreshQueued = false;
+  let eventRefreshUsageOnly = true;
+  function scheduleEventRefresh(usageOnly = false) {
+    if (disposed) return;
+    eventRefreshQueued = true;
+    eventRefreshUsageOnly &&= usageOnly;
+    if (eventRefreshRunning) return;
+    eventRefreshRunning = true;
+    void (async () => {
+      while (eventRefreshQueued && !disposed) {
+        const usage = eventRefreshUsageOnly;
+        eventRefreshQueued = false;
+        eventRefreshUsageOnly = true;
+        await refresh(undefined, usage);
+      }
+    })().finally(() => {
+      eventRefreshRunning = false;
+    });
+  }
   const routeObserver = new document.defaultView!.MutationObserver(() => {
     render();
-    void refresh();
+    scheduleEventRefresh();
   });
   routeObserver.observe(document.documentElement, {
     attributes: true,
@@ -11753,6 +11915,8 @@ export function mountBridgeUI(
           previous.visible.thread_id === value.visible.thread_id &&
           previous.visible.composer_id === value.visible.composer_id &&
           previous.visible.switch_ready === value.visible.switch_ready &&
+          previous.visible.turn_active === value.visible.turn_active &&
+          previous.visible.active_response === value.visible.active_response &&
           JSON.stringify(previous.selected) ===
             JSON.stringify(value.selected) &&
           previous.account === value.account &&
@@ -11765,10 +11929,14 @@ export function mountBridgeUI(
         } else render();
         restoreAutomaticRoute(value);
       }
-    } catch {
-      notice = t(
-        "message.bridge.disconnected.local.manager.recovery.remains.available",
-      );
+    } catch (error) {
+      if (disposed || busy || routeTransition || pending) return;
+      notice =
+        error instanceof Error && error.message === "Disposed"
+          ? t(
+              "message.bridge.disconnected.local.manager.recovery.remains.available",
+            )
+          : t("errors.refreshFailed");
       render();
     }
   }
@@ -11971,7 +12139,7 @@ export function mountBridgeUI(
       if (busy || freshTransition || routeTransition) {
         // The helper also uses this event for asynchronous BYOK probe results.
         navigationPending = true;
-      } else void refresh(undefined, event.event_id.startsWith("usage-"));
+      } else scheduleEventRefresh(event.event_id.startsWith("usage-"));
     } else if (acceptEvent(event, context, snapshot?.revision ?? -1)) {
       // A local Models operation carries its authoritative snapshot in the
       // reply. Its matching event is redundant; refreshing here rebuilds the
@@ -11979,7 +12147,7 @@ export function mountBridgeUI(
       if (busy && preservingSurface) {
         if (event.operation_id && event.operation_id !== activeSurfaceOperation)
           navigationPending = true;
-      } else void refresh();
+      } else scheduleEventRefresh();
     }
   });
   render();

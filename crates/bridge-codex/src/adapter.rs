@@ -56,6 +56,7 @@ pub struct DesktopUiSession {
     installed_fingerprint: Option<String>,
     route_capabilities: Capabilities,
     route_diagnostic: Option<Value>,
+    failed_discovery: Option<std::time::Instant>,
     capability_graph: CapabilityGraph,
     operations: OperationCache,
     workspace_action_at: Option<std::time::Instant>,
@@ -121,6 +122,13 @@ impl OperationCache {
         Ok(value)
     }
 }
+#[derive(Deserialize, Default)]
+pub struct SwitchAvailability {
+    pub ready: bool,
+    pub active: bool,
+    pub response: Option<String>,
+}
+
 impl DesktopUiSession {
     pub fn native_route_supported(&self) -> bool {
         self.capability_graph.route_state != "unavailable"
@@ -207,6 +215,7 @@ impl DesktopUiSession {
             installed_fingerprint: None,
             route_capabilities: Capabilities::default(),
             route_diagnostic: None,
+            failed_discovery: None,
             capability_graph: CapabilityGraph::default(),
             operations: OperationCache::default(),
             workspace_action_at: None,
@@ -267,14 +276,29 @@ impl DesktopUiSession {
         if self.route_capabilities.route_marker {
             return Ok(());
         }
+        // Avoid blocking every snapshot behind another full module scan while
+        // Desktop is mounting or this renderer is temporarily unsupported.
+        if self
+            .failed_discovery
+            .is_some_and(|last| last.elapsed() < std::time::Duration::from_secs(3))
+        {
+            return Err("Codex route discovery is cooling down".into());
+        }
+        let result = self.discover_native_route();
+        self.failed_discovery = result.is_err().then(std::time::Instant::now);
+        result
+    }
+    fn discover_native_route(&mut self) -> Result<(), String> {
         self.route_diagnostic = None;
         // app:// module chunks are absent from PerformanceResourceTiming on
         // current Desktop builds. Ask CDP for the already parsed script URLs;
         // the renderer adapter still validates every candidate by its native
         // exports before using it.
         self.connection.enable_script_discovery()?;
-        let loaded_script_urls = serde_json::to_string(self.connection.loaded_script_urls())
-            .map_err(|_| "Desktop module list unavailable")?;
+        let loaded_script_urls = serde_json::to_string(self.connection.loaded_script_urls());
+        self.connection.disable_script_discovery()?;
+        let loaded_script_urls =
+            loaded_script_urls.map_err(|_| "Desktop module list unavailable")?;
         let source = include_str!("native-route.js");
         let admission = include_str!("provider-admission.js");
         let metadata = include_str!("metadata-routing.js");
@@ -425,22 +449,23 @@ impl DesktopUiSession {
             .map(|s| bridge_core::ThreadId(s.into()));
         Ok((visible, provider, parent))
     }
-    pub fn saved_thread_switch_ready(
+    pub fn switch_availability(
         &mut self,
         thread: &bridge_core::ThreadId,
-    ) -> Result<bool, String> {
-        self.native_route_call("switchReady", json!([thread.0]))?
-            .as_bool()
-            .ok_or_else(|| "Chat execution state unavailable".into())
+    ) -> Result<SwitchAvailability, String> {
+        serde_json::from_value(self.native_route_call("switchAvailability", json!([thread.0]))?)
+            .map_err(|_| "Chat execution state unavailable".into())
     }
-    /// Resolve an actual native default, never reuse an external transport model ID.
     pub fn request_stop_for_fork(
         &mut self,
         thread: &bridge_core::ThreadId,
         operation: &bridge_core::OperationId,
-    ) -> Result<(), String> {
-        self.native_route_call("requestStopForFork", json!([thread.0, operation.0]))?;
-        Ok(())
+        response: &str,
+    ) -> Result<bool, String> {
+        Ok(self.native_route_call(
+            "requestStopForFork",
+            json!([thread.0, operation.0, response]),
+        )? == true)
     }
     pub fn native_fork_context(&mut self, thread: &bridge_core::ThreadId) -> Result<Value, String> {
         self.native_route_call("forkContext", json!([thread.0]))
@@ -504,6 +529,9 @@ impl DesktopUiSession {
             self.native_route_call("disarmStatus", json!([composer, operation.0]))?,
         )
         .map_err(|_| "Native composer return status unavailable".into())
+    }
+    pub fn retire_native_return(&mut self, operation: &OperationId) {
+        let _ = self.native_route_call("retireNativeReturn", json!([operation.0]));
     }
     pub fn armed_chat_status(
         &mut self,
@@ -824,6 +852,9 @@ impl DesktopUiSession {
         let raw = params["payload"]
             .as_str()
             .ok_or("Invalid binding payload")?;
+        if raw.len() > 65536 {
+            return Ok(());
+        }
         if let Ok(binding) = serde_json::from_str::<SummaryBindingRequest>(raw) {
             if raw.len() > 65536
                 || binding.generation != self.context.process_generation
@@ -1011,7 +1042,11 @@ impl DesktopUiSession {
         self.disposed = true;
         // A positively absent target has no surviving document/owned roots,
         // even when another window keeps the Electron main process alive.
-        if verify_listener(&self.installation, self.authority.address.port())? != self.authority {
+        if !verify_listener(&self.installation, self.authority.address.port())
+            .is_ok_and(|authority| authority == self.authority)
+        {
+            self.selection_service.take();
+            self.language_service.take();
             return Err("Desktop listener ownership changed during cleanup".into());
         }
         let targets = list_targets(&self.authority)?;
@@ -1458,13 +1493,13 @@ fn host_script_source(bundle: &str, data: &str, native_route_available: bool) ->
  if(!({frame_guard})(location.href)||window.top!==window)throw Error('Unsupported main frame');
  globalThis.__shtabiumBridgeHost?.dispose();
  try{{globalThis.__shtabiumNativeRoute?.dispose();}}catch(_){{/* Reattach must not inherit a stale fresh-send gate. */}}
- const nativeRouteAvailable={native_route_available};const initial={data};const pending=new Map();let sequence=0;let alive=true;let mounted;const listeners=new Set();const languageListeners=new Set();const navigation=e=>{{if(e.source!==window||e.data?.type!=='shtabium-bridge-navigation'||!alive)return;for(const listener of listeners)listener({{event_id:'navigation-'+e.data.sequence,context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}};window.addEventListener('message',navigation);
- const send=fields=>new Promise((resolve,reject)=>{{if(!alive)return reject(Error('Disposed'));if(pending.size>=8)return reject(Error('Too many requests'));const request_id=String(++sequence)+'-'+String(initial.context.process_generation);const fileAction=fields.support?.action?.action==='files'?fields.support.action.request.action:null;const statusRead=fields.envelope?.command?.command==='operation_get';const timeout=['commit','download'].includes(fileAction)?310000:statusRead?8000:30000;const timer=setTimeout(()=>{{pending.delete(request_id);reject(Error('Request timed out; reconcile operation'));}},timeout);pending.set(request_id,{{resolve,reject,timer}});globalThis[fields.language?'shtabiumBridgeLanguage':fields.selection?'shtabiumBridgeProviderSelection':'{BINDING}'](JSON.stringify({{request_id,generation:initial.context.process_generation,...fields}}));}});
- const providerSelection=e=>{{if(!alive||e.source!==window||e.data?.type!=='shtabium-provider-request'||typeof e.data.id!=='string'||e.data.id.length>128)return;const id=e.data.id;send({{selection:e.data.selection}}).then(result=>window.postMessage({{type:'shtabium-provider-reply',id,result}},location.origin),error=>window.postMessage({{type:'shtabium-provider-reply',id,error:String(error?.message??error)}},location.origin));}};window.addEventListener('message',providerSelection);
+ const nativeRouteAvailable={native_route_available};const initial={data};const pending=new Map();let sequence=0;let alive=true;let mounted;const listeners=new Set();const languageListeners=new Set();let navigationTimer,latestNavigation;const navigation=e=>{{if(e.source!==window||e.data?.type!=='shtabium-bridge-navigation'||!alive||!Number.isSafeInteger(e.data.sequence))return;latestNavigation=e.data.sequence;if(navigationTimer!==undefined)return;navigationTimer=setTimeout(()=>{{navigationTimer=undefined;if(alive)for(const listener of listeners)listener({{event_id:'navigation-'+latestNavigation,context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}},32);}};window.addEventListener('message',navigation);
+ const send=fields=>new Promise((resolve,reject)=>{{if(!alive)return reject(Error('Disposed'));const command=fields.envelope?.command?.command;const critical=['bridge_hide','bridge_quit','operation_get','auth_sign_out'].includes(command);if(pending.size>=8||(!critical&&pending.size>=6)||(fields.selection&&[...pending.values()].filter(p=>p.selection).length>=2))return reject(Error('Too many requests'));const request_id=String(++sequence)+'-'+String(initial.context.process_generation);const fileAction=fields.support?.action?.action==='files'?fields.support.action.request.action:null;const routeRequest=['operation_get','context_get','route_prepare','return_native','fork_prepare'].includes(command);const timeout=['commit','download'].includes(fileAction)?310000:routeRequest?8000:30000;const timer=setTimeout(()=>{{pending.delete(request_id);reject(Error('Request timed out; reconcile operation'));}},timeout);pending.set(request_id,{{resolve,reject,timer,selection:!!fields.selection}});globalThis[fields.language?'shtabiumBridgeLanguage':fields.selection?'shtabiumBridgeProviderSelection':'{BINDING}'](JSON.stringify({{request_id,generation:initial.context.process_generation,...fields}}));}});
+ const providerSelection=e=>{{if(!alive||e.source!==window||e.data?.type!=='shtabium-provider-request'||typeof e.data.id!=='string'||e.data.id.length>128)return;const id=e.data.id;const selection=e.data.selection;if(!selection||typeof selection.operation_id!=='string'||selection.operation_id.length>128||!(selection.provider===null||typeof selection.provider==='string'&&selection.provider.length<=512)||!(selection.expected_revision===null||typeof selection.expected_revision==='string'&&selection.expected_revision.length<=512))return;send({{selection:{{operation_id:selection.operation_id,provider:selection.provider,expected_revision:selection.expected_revision,read_only:selection.read_only===true,invalidate_previous_revision:selection.invalidate_previous_revision===true}}}}).then(result=>window.postMessage({{type:'shtabium-provider-reply',id,result}},location.origin),error=>window.postMessage({{type:'shtabium-provider-reply',id,error:String(error?.message??error)}},location.origin));}};window.addEventListener('message',providerSelection);
  globalThis.__shtabiumBridgeHostUsageChanged=()=>{{if(!alive)return;for(const listener of listeners)listener({{event_id:'usage-'+(++sequence),context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}};
  globalThis.__shtabiumBridgeHostAccountChanged=()=>{{if(!alive)return;for(const listener of listeners)listener({{event_id:'account-'+(++sequence),context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}};
  globalThis.__shtabiumBridgeHostLanguageChanged=value=>{{if(alive)for(const listener of languageListeners)listener(value);}};
- const host={{language:{{read:()=>send({{language:{{command:"get"}}}}),write:(preference,expected_revision)=>send({{language:{{command:"set",preference,expected_revision,operation_id:"language-"+crypto.randomUUID()}}}}),subscribe:listener=>{{languageListeners.add(listener);return()=>languageListeners.delete(listener);}}}},nativeRouteAvailable,subscribe:listener=>{{listeners.add(listener);return()=>listeners.delete(listener);}},generation:initial.context.process_generation, snapshot:async context=>{{if(JSON.stringify(context)!==JSON.stringify(initial.context))throw Error('Context changed');const reply=await host.invoke({{api_version:1,operation_id:'snapshot-'+crypto.randomUUID(),context,expected_revision:initial.revision,command:{{command:'context_get'}}}});if(!reply.snapshot)throw Error('Snapshot unavailable');return reply.snapshot;}}, invoke:envelope=>send({{envelope}}),content:summary=>send({{summary}}),support:support=>send({{support}}),credential:(provider_id,secret)=>send({{credential:{{provider_id,secret}}}}),dispose:()=>{{alive=false;window.removeEventListener('message',navigation);window.removeEventListener('message',providerSelection);listeners.clear();languageListeners.clear();delete globalThis.__shtabiumBridgeHostLanguageChanged;let cleanupError;try{{mounted?.dispose();mounted=undefined;}}catch(error){{cleanupError=error;}}for(const p of pending.values()){{clearTimeout(p.timer);p.reject(Error('Disposed'));}}pending.clear();delete globalThis.__shtabiumBridgeHostUsageChanged;delete globalThis.__shtabiumBridgeHostAccountChanged;delete globalThis.__shtabiumBridgeHostResolve;delete globalThis.__shtabiumBridgeHostReject;if(!cleanupError)delete globalThis.__shtabiumBridgeHost;if(cleanupError)throw cleanupError;}}}};
+ const host={{language:{{read:()=>send({{language:{{command:"get"}}}}),write:(preference,expected_revision)=>send({{language:{{command:"set",preference,expected_revision,operation_id:"language-"+crypto.randomUUID()}}}}),subscribe:listener=>{{languageListeners.add(listener);return()=>languageListeners.delete(listener);}}}},nativeRouteAvailable,subscribe:listener=>{{listeners.add(listener);return()=>listeners.delete(listener);}},generation:initial.context.process_generation, snapshot:async context=>{{if(JSON.stringify(context)!==JSON.stringify(initial.context))throw Error('Context changed');const reply=await host.invoke({{api_version:1,operation_id:'snapshot-'+crypto.randomUUID(),context,expected_revision:initial.revision,command:{{command:'context_get'}}}});if(!reply.snapshot)throw Error('Snapshot unavailable');return reply.snapshot;}}, invoke:envelope=>send({{envelope}}),content:summary=>send({{summary}}),support:support=>send({{support}}),credential:(provider_id,secret)=>send({{credential:{{provider_id,secret}}}}),dispose:()=>{{alive=false;clearTimeout(navigationTimer);window.removeEventListener('message',navigation);window.removeEventListener('message',providerSelection);listeners.clear();languageListeners.clear();delete globalThis.__shtabiumBridgeHostLanguageChanged;let cleanupError;try{{mounted?.dispose();mounted=undefined;}}catch(error){{cleanupError=error;}}for(const p of pending.values()){{clearTimeout(p.timer);p.reject(Error('Disposed'));}}pending.clear();delete globalThis.__shtabiumBridgeHostUsageChanged;delete globalThis.__shtabiumBridgeHostAccountChanged;delete globalThis.__shtabiumBridgeHostResolve;delete globalThis.__shtabiumBridgeHostReject;if(!cleanupError)delete globalThis.__shtabiumBridgeHost;if(cleanupError)throw cleanupError;}}}};
  globalThis.__shtabiumBridgeHost=host;
  globalThis.__shtabiumBridgeHostResolve=(id,result)=>{{const p=pending.get(id);if(!p||!alive)return;clearTimeout(p.timer);pending.delete(id);p.resolve(result);}};
  globalThis.__shtabiumBridgeHostReject=(id,message,code)=>{{const p=pending.get(id);if(!p||!alive)return;clearTimeout(p.timer);pending.delete(id);p.reject(Object.assign(Error(message),{{code}}));}};

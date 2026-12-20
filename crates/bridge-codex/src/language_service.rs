@@ -4,7 +4,7 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Deserialize, Debug)]
 #[serde(tag = "command", rename_all = "snake_case", deny_unknown_fields)]
@@ -54,6 +54,7 @@ impl LanguageService {
         let authority = session.authority.clone();
         let worker = std::thread::spawn(move || {
             let mut observed = None;
+            let mut next_observation = Instant::now();
             // Bounded session receipts prevent duplicate effects; uncertain replies
             // reconcile with Get, including after reconnection, never another Set.
             let mut operations =
@@ -69,15 +70,18 @@ impl LanguageService {
                 {
                     break;
                 }
-                if let Ok(value) = handler(&LanguageRequest::Get) {
-                    let value = json!(value);
-                    if observed.as_ref() != Some(&value) {
-                        let result = connection.command("Runtime.evaluate", json!({"expression":format!("globalThis.__shtabiumBridgeHostLanguageChanged?.({value})"),"uniqueContextId":world.unique_id,"returnByValue":true}));
-                        if connection.is_broken() {
-                            break;
-                        }
-                        if result.is_ok() {
-                            observed = Some(value);
+                if Instant::now() >= next_observation {
+                    next_observation = Instant::now() + Duration::from_secs(1);
+                    if let Ok(value) = handler(&LanguageRequest::Get) {
+                        let value = json!(value);
+                        if observed.as_ref() != Some(&value) {
+                            let result = connection.command("Runtime.evaluate", json!({"expression":format!("globalThis.__shtabiumBridgeHostLanguageChanged?.({value})"),"uniqueContextId":world.unique_id,"returnByValue":true}));
+                            if connection.is_broken() {
+                                break;
+                            }
+                            if result.is_ok() {
+                                observed = Some(value);
+                            }
                         }
                     }
                 }

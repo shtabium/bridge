@@ -45,6 +45,11 @@ mod tests {
         assert!(busy.retryable);
         assert!(!busy.recovery.contains(&Recovery::OfferFork));
 
+        let active = native_refusal(&json!({"admissionBlocked":true,"activeTurn":true}));
+        assert_eq!(active.code, ErrorCode::TurnBusy);
+        assert_eq!(active.recovery, vec![Recovery::OfferFork]);
+        assert!(!active.retryable);
+
         let unavailable = native_refusal(&json!({"notSent": true}));
         assert_eq!(unavailable.code, ErrorCode::UpstreamUnavailable);
         assert!(unavailable.retryable);
@@ -184,9 +189,20 @@ fn admission_blocked() -> SafeError {
         recovery: vec![Recovery::RetryRead],
     }
 }
+fn active_turn() -> SafeError {
+    SafeError {
+        code: ErrorCode::TurnBusy,
+        message: "A response is running. You can continue in a fork.".into(),
+        retryable: false,
+        recovery: vec![Recovery::OfferFork],
+    }
+}
 fn native_refusal(status: &Value) -> SafeError {
     if status["selectionChanged"] == true {
         return selection_changed();
+    }
+    if status["activeTurn"] == true {
+        return active_turn();
     }
     if status["admissionBlocked"] == true {
         return admission_blocked();
@@ -329,24 +345,10 @@ impl Control {
         mut source: Context,
         destination: Destination,
     ) -> Result<(), SafeError> {
-        // Reuse the existing privileged destination/model/credential validation.
-        let preparation = MutationEnvelope {
-            command: Command::ForkPrepare {
-                destination: destination.clone(),
-                cleanup: ForkCleanup::Keep,
-            },
-            ..request.clone()
-        };
-        self.route_command_in_session(&preparation, result, session)?;
-        let prepared = self
-            .routes
-            .prepared
-            .remove(&request.operation_id)
-            .ok_or_else(|| refused("Switch preparation expired"))?;
-        result.preview = None;
+        let baseline = self.route_baseline(session, &source, &destination)?;
         let selected = session
             .visible_conversation()
-            .map_err(|_| selection_changed())?
+            .map_err(|_| crate::routes::route_unavailable())?
             .0;
         if selected.thread_id != source.thread_id {
             return Err(selection_changed());
@@ -367,13 +369,13 @@ impl Control {
                 .ok_or_else(|| refused("Local gateway is unavailable"))?;
             source.session_id = Some(SessionId(request.operation_id.0.clone()));
             let (candidate, reference) = restored_command_thread_provider_candidate(
-                &prepared.baseline.provider,
+                &baseline.provider,
                 address.port(),
                 &std::env::current_exe().map_err(|_| refused("Bridge executable unavailable"))?,
             )?;
             self.ensure_thread_provider(&candidate)?;
             self.scoped_resolver
-                .stage_switch(&source)
+                .stage_rebind(&source)
                 .map_err(|_| uncertain("Switch credentials require reconciliation"))?;
             if let Err(error) = self.issue_route(
                 source.clone(),
@@ -408,14 +410,22 @@ impl Control {
             result.error = None;
             return Ok(());
         }
-        if session
-            .saved_switch_admission_blocked()
-            .map_err(|_| selection_changed())?
-        {
-            return Err(admission_blocked());
+        if let Some(thread) = source.thread_id.as_ref() {
+            let status = session
+                .switch_availability(thread)
+                .map_err(|_| crate::routes::route_unavailable())?;
+            if status.active {
+                self.snapshot.visible.turn_active = Some(true);
+                self.snapshot.visible.active_response = status.response;
+                self.snapshot.visible.switch_ready = Some(false);
+                return Err(active_turn());
+            }
+            if !status.ready {
+                return Err(admission_blocked());
+            }
         }
         if session.saved_provider_override_rejected()
-            && (destination.route != Route::Native || prepared.baseline.provider != "openai")
+            && (destination.route != Route::Native || baseline.provider != "openai")
         {
             return Err(refused(
                 "This Codex version keeps the provider of a saved chat.",
@@ -425,9 +435,12 @@ impl Control {
             .thread_id
             .as_ref()
             .ok_or_else(|| refused("Select a saved chat"))?;
-        let native_model = self.routes.native_models.get(thread).cloned().or_else(|| {
-            (prepared.baseline.provider == "openai").then(|| prepared.baseline.model.clone())
-        });
+        let native_model = self
+            .routes
+            .native_models
+            .get(thread)
+            .cloned()
+            .or_else(|| (baseline.provider == "openai").then(|| baseline.model.clone()));
         let external = destination.route != Route::Native;
         let model = if external {
             destination
@@ -644,6 +657,14 @@ impl Control {
                 self.switch_pauses.remove(&switch.operation);
                 self.switch_credentials.remove(&switch.operation);
                 result.state = OperationState::Failed;
+                if status["activeTurn"] == true
+                    && self.snapshot.visible.thread_id == switch.source.thread_id
+                {
+                    self.snapshot.visible.turn_active = Some(true);
+                    self.snapshot.visible.active_response =
+                        status["activeResponse"].as_str().map(str::to_owned);
+                    self.snapshot.visible.switch_ready = Some(false);
+                }
                 Err(native_refusal(&status))
             }
             Some("blocked_permissions") => {

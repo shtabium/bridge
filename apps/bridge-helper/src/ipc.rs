@@ -239,6 +239,40 @@ pub fn call_with_timeout(
     Ok(response)
 }
 #[cfg(unix)]
+struct DeadlineReader {
+    stream: std::os::unix::net::UnixStream,
+    deadline: std::time::Instant,
+}
+#[cfg(unix)]
+impl Read for DeadlineReader {
+    fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
+        let remaining = self
+            .deadline
+            .saturating_duration_since(std::time::Instant::now());
+        if remaining.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_read_timeout(Some(remaining))?;
+        self.stream.read(bytes)
+    }
+}
+#[cfg(unix)]
+impl Write for DeadlineReader {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let remaining = self
+            .deadline
+            .saturating_duration_since(std::time::Instant::now());
+        if remaining.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_write_timeout(Some(remaining))?;
+        self.stream.write(bytes)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.stream.flush()
+    }
+}
+#[cfg(unix)]
 pub fn serve(base: &Path, control: Arc<Mutex<Control>>) -> Result<(), String> {
     use std::os::unix::net::UnixListener;
     let path = base.join("control.sock");
@@ -248,23 +282,59 @@ pub fn serve(base: &Path, control: Arc<Mutex<Control>>) -> Result<(), String> {
     let listener = UnixListener::bind(&path).map_err(|_| "User IPC bind failed")?;
     securefs::protect(&path).map_err(|_| "IPC protection failed")?;
     let token = new_token(base)?;
-    for incoming in listener.incoming() {
-        let Ok(mut stream) = incoming else { continue };
-        let timeout = Some(std::time::Duration::from_secs(5));
-        let _ = stream.set_read_timeout(timeout);
-        let _ = stream.set_write_timeout(timeout);
-        if let Ok(bytes) = read_frame(&mut stream, MAX)
-            && let Ok(result) = dispatch(&control, &token, &bytes)
-        {
-            let _ = write_frame(&mut stream, &result, MAX_RESPONSE);
-            if control
-                .lock()
-                .map_err(|_| "Runtime state unavailable")?
-                .should_shutdown()
-            {
-                break;
+    listener
+        .set_nonblocking(true)
+        .map_err(|_| "IPC listener setup failed")?;
+    let (sender, receiver) = std::sync::mpsc::sync_channel::<DeadlineReader>(8);
+    let receiver = Arc::new(Mutex::new(receiver));
+    let token = Arc::new(token);
+    let mut workers = Vec::new();
+    for _ in 0..8 {
+        let receiver = receiver.clone();
+        let control = control.clone();
+        let token = token.clone();
+        workers.push(std::thread::spawn(move || {
+            loop {
+                let Ok(mut reader) = receiver
+                    .lock()
+                    .map_err(|_| ())
+                    .and_then(|queue| queue.recv().map_err(|_| ()))
+                else {
+                    break;
+                };
+                let _ = reader.stream.set_nonblocking(false);
+                if let Ok(bytes) = read_frame(&mut reader, MAX)
+                    && let Ok(result) = dispatch(&control, &token, &bytes)
+                {
+                    reader.deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+                    let _ = write_frame(&mut reader, &result, MAX_RESPONSE);
+                }
             }
+        }));
+    }
+    loop {
+        if control
+            .try_lock()
+            .is_ok_and(|mut state| state.should_shutdown())
+        {
+            break;
         }
+        match listener.accept() {
+            Ok((stream, _)) => {
+                let _ = sender.try_send(DeadlineReader {
+                    stream,
+                    deadline: std::time::Instant::now() + std::time::Duration::from_secs(5),
+                });
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                std::thread::sleep(std::time::Duration::from_millis(20))
+            }
+            Err(_) => return Err("IPC listener failed".into()),
+        }
+    }
+    drop(sender);
+    for worker in workers {
+        let _ = worker.join();
     }
     Ok(())
 }
@@ -362,6 +432,67 @@ mod tests {
         assert!(locked.shutdown);
         assert_ne!(locked.ui_epoch, epoch);
         assert!(!locked.auto_attach);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn frame_deadline_is_absolute_even_with_partial_reads() {
+        use std::{
+            os::unix::net::UnixStream,
+            time::{Duration, Instant},
+        };
+        let (stream, mut client) = UnixStream::pair().unwrap();
+        client.write_all(&[1, 0]).unwrap();
+        let start = Instant::now();
+        let mut reader = DeadlineReader {
+            stream,
+            deadline: start + Duration::from_millis(80),
+        };
+        assert!(read_frame(&mut reader, MAX).is_err());
+        assert!(start.elapsed() < Duration::from_secs(1));
+    }
+    #[cfg(unix)]
+    #[test]
+    fn slow_local_client_does_not_block_an_authenticated_client() {
+        use std::{
+            os::unix::net::UnixStream,
+            time::{Duration, Instant},
+        };
+        let root = tempfile::Builder::new()
+            .prefix("bridge-ipc-")
+            .tempdir_in("/tmp")
+            .unwrap();
+        let control = Arc::new(Mutex::new(
+            Control::open(root.path().into(), false).unwrap(),
+        ));
+        let path = root.path().to_owned();
+        let server_control = control.clone();
+        let worker = std::thread::spawn(move || serve(&path, server_control));
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while !token_path(root.path()).exists() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let result = (|| -> Result<(), String> {
+            let mut slow =
+                UnixStream::connect(root.path().join("control.sock")).map_err(|e| e.to_string())?;
+            slow.write_all(&[1, 0]).map_err(|e| e.to_string())?;
+            let token = fs::read_to_string(token_path(root.path())).map_err(|e| e.to_string())?;
+            let request = LocalRequest {
+                api_version: 1,
+                request_id: "ready".into(),
+                token,
+                action: LocalAction::RuntimeReady,
+            };
+            let bytes = serde_json::to_vec(&request).map_err(|e| e.to_string())?;
+            let reply = exchange(root.path(), &bytes, Duration::from_secs(1))?;
+            let reply: LocalResponse = serde_json::from_slice(&reply).map_err(|e| e.to_string())?;
+            if !reply.ok {
+                return Err("Authenticated IPC failed".into());
+            }
+            Ok(())
+        })();
+        control.lock().unwrap().shutdown = true;
+        worker.join().unwrap().unwrap();
+        result.unwrap();
     }
     #[test]
     fn frame_and_auth_bounds() {
