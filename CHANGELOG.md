@@ -2,6 +2,18 @@
 
 Release notes follow the changes shipped in each public version.
 
+## 0.1.3
+
+### Chat switching
+
+- Bridge keeps private conversation data scoped to its original route and model. When a saved chat contains compressed history, you can review and edit recovered text before switching. Cancel keeps the current route.
+- The review can omit earlier messages, attachments and tool results. The feature depends on Desktop exposing saved turns and compaction markers.
+
+### Top-ups
+
+- When both methods are enabled, choose card or SBP in RUB for Russia, or USDT on BEP-20 internationally. You can override the suggested method before confirming an order.
+- If Bridge loses contact while waiting for a payment link, check the existing order again without starting another payment.
+
 ## 0.1.2
 
 ### Hotfix
