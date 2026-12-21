@@ -73,6 +73,14 @@ impl CredentialSource for VaultSource {
 }
 struct DeveloperSink(Weak<Mutex<Control>>);
 impl MetadataSink for DeveloperSink {
+    fn reviewed_context(&self, request: &FrozenRequest) -> Option<String> {
+        use bridge_core::summary::SummaryContentStore;
+        let owner = self.0.upgrade()?;
+        let base = owner.lock().ok()?.base.clone();
+        let id = crate::summaries::transfer_id(&request.context)?;
+        let store = crate::summaries::ProtectedSummaryFiles::new(&base).ok()?;
+        String::from_utf8(store.read(&id).ok()?).ok()
+    }
     fn provider_continuation(
         &self,
         request: &FrozenRequest,

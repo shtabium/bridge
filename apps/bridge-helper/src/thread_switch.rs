@@ -368,6 +368,27 @@ impl Control {
                 .clone()
                 .ok_or_else(|| refused("Local gateway is unavailable"))?;
             source.session_id = Some(SessionId(request.operation_id.0.clone()));
+            if self.snapshot.selected.hosted_selection != destination.hosted_selection
+                || self.snapshot.selected.model_ref != destination.model_ref
+                || self.snapshot.selected.provider_id != destination.provider_id
+                || self.snapshot.selected.route != destination.route
+            {
+                use bridge_core::summary::SummaryContentStore;
+                let reviewed = session.reviewed_history(&source).map_err(|_| SafeError {
+                    code: ErrorCode::HistoryIncompatible,
+                    message: "Review cancelled or history unavailable. Original chat preserved."
+                        .into(),
+                    retryable: false,
+                    recovery: vec![],
+                })?;
+                if let Some(text) = reviewed {
+                    let id =
+                        crate::summaries::transfer_id(&source).ok_or_else(selection_changed)?;
+                    crate::summaries::ProtectedSummaryFiles::new(&self.base)
+                        .map_err(|_| refused("Protected summary storage unavailable"))?
+                        .write(&id, text.as_bytes())?;
+                }
+            }
             let (candidate, reference) = restored_command_thread_provider_candidate(
                 &baseline.provider,
                 address.port(),

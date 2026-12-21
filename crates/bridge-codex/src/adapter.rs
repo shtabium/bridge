@@ -388,6 +388,39 @@ impl DesktopUiSession {
             .cloned()
             .ok_or_else(|| "Native route result unavailable".into())
     }
+    pub fn reviewed_history(
+        &mut self,
+        context: &bridge_core::Context,
+    ) -> Result<Option<String>, String> {
+        let thread = context.thread_id.as_ref().ok_or("No selected chat")?;
+        let reply = self.native_route_call("portableHistory", json!([thread.0]))?;
+        if reply.is_null() {
+            return Ok(None);
+        }
+        let mut history =
+            crate::history::parse_thread(&reply, context).map_err(|_| "History unavailable")?;
+        history.gaps.push("Compressed history: only visible text excerpts included. Check previous actions and attachments.".into());
+        if reply["omitted"] == true {
+            history
+                .gaps
+                .push("Some turns omitted by review size limit.".into());
+        }
+        let draft = bridge_core::summary::build_summary(&history);
+        self.revalidate()?;
+        let response=self.connection.command_with_deadline("Runtime.evaluate",
+            json!({"expression":format!("globalThis.__shtabiumNativeRoute.reviewPortableHistory(...{})",json!([thread.0,draft])),
+            "uniqueContextId":self.main_world.unique_id,"awaitPromise":true,"returnByValue":true}),
+            std::time::Duration::from_secs(120))?;
+        let text = response["result"]["value"]
+            .as_str()
+            .filter(|s| !s.trim().is_empty() && s.len() <= 65536)
+            .ok_or("Context review cancelled")?;
+        if self.selected_local_thread()? != *thread {
+            return Err("Selection changed".into());
+        }
+        Ok(Some(text.to_owned()))
+    }
+
     pub fn saved_switch_admission_blocked(&mut self) -> Result<bool, String> {
         self.native_route_call("switchAdmissionBlocked", json!([]))?
             .as_bool()

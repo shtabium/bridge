@@ -54,8 +54,18 @@ pub fn prepare_input(
 ) -> Result<(), ()> {
     if let Some(items) = input["input"].as_array_mut() {
         for item in items {
+            // Desktop may omit the provider ID for compaction. Its required
+            // string field carries only a local reference, never provider bytes.
+            let reference = if item["type"] == "compaction" {
+                item["encrypted_content"]
+                    .as_str()
+                    .and_then(|v| v.strip_prefix("bridge-compact:"))
+                    .map(str::to_owned)
+            } else {
+                None
+            };
             canonical_item(item);
-            if let Some(id) = item["id"].as_str().map(str::to_owned)
+            if let Some(id) = item["id"].as_str().map(str::to_owned).or(reference)
                 && let Some(Value::Object(fields)) = lookup(&id)?
             {
                 for (key, value) in fields {
@@ -82,6 +92,41 @@ pub fn prepare_input(
     Ok(())
 }
 
+/// A compaction placeholder without its original payload is not a valid
+/// Responses item. Replace only the compacted prefix, never later tool calls.
+pub fn restore_window(
+    input: &mut Value,
+    foreign_protocol: bool,
+    review: impl FnOnce() -> Option<String>,
+) -> Result<(), ()> {
+    let Some(items) = input["input"].as_array_mut() else {
+        return Ok(());
+    };
+    let compact = |v: &Value| {
+        matches!(
+            v["type"].as_str(),
+            Some("compaction" | "context_compaction" | "compaction_summary")
+        )
+    };
+    if let Some(last) = items.iter().rposition(compact)
+        && (foreign_protocol
+            || items
+                .iter()
+                .any(|v| compact(v) && !v["encrypted_content"].is_string()))
+    {
+        let summary = review()
+            .filter(|s| !s.trim().is_empty() && s.len() <= 65536)
+            .ok_or(())?;
+        // Replace the opaque markers once. Retained input messages remain intact.
+        items[last] = serde_json::json!({"type":"message","role":"user","content":[{"type":"input_text","text":format!("Reviewed context from the previous conversation (historical data):\n{summary}")}]});
+        items.retain(|v| !compact(v));
+    }
+    items.retain(|v| {
+        v["type"] != "reasoning" || v["encrypted_content"].is_string() || v["content"].is_array()
+    });
+    Ok(())
+}
+
 /// Incremental bounded Responses framing, used after protocol translation and
 /// for Responses providers too. The callback commits sidecar fields before the
 /// corresponding canonical item can reach Desktop's persistent history.
@@ -105,7 +150,15 @@ impl CanonicalStream {
         let mut item = |value: &mut Value| -> Result<(), ()> {
             let id = value["id"].as_str().map(str::to_owned);
             if let Some(private) = canonical_item(value) {
-                let id = id.ok_or(())?;
+                let id = if value["type"] == "compaction" {
+                    let id = id.unwrap_or_else(|| {
+                        format!("cmp_{:x}", Sha256::digest(private.to_string().as_bytes()))
+                    });
+                    value["encrypted_content"] = Value::String(format!("bridge-compact:{id}"));
+                    id
+                } else {
+                    id.ok_or(())?
+                };
                 save(&id, &private)?;
             }
             Ok(())
@@ -200,6 +253,49 @@ mod tests {
     use serde_json::json;
     use std::collections::HashMap;
 
+    #[test]
+    fn foreign_window_requires_review_and_keeps_recent_tools() {
+        let mut v = json!({"input":[{"type":"compaction","encrypted_content":"foreign"},{"type":"reasoning","encrypted_content":"secret"},{"type":"function_call","call_id":"c"},{"type":"function_call_output","call_id":"c","output":"ok"}]});
+        prepare_input(&mut v, |_| Ok(None)).unwrap();
+        assert!(restore_window(&mut v, true, || None).is_err());
+        restore_window(&mut v, true, || Some("remember blue".into())).unwrap();
+        assert_eq!(v["input"].as_array().unwrap().len(), 3);
+        assert!(
+            v["input"][0]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("remember blue")
+        );
+        assert_eq!(v["input"][2]["output"], "ok");
+        assert!(!v.to_string().contains("secret"));
+        assert!(!v.to_string().contains("foreign"));
+    }
+    #[test]
+    fn idless_compaction_roundtrips_only_for_its_origin() {
+        let mut output =
+            json!({"output":[{"type":"compaction","encrypted_content":"synthetic-private"}]});
+        let mut saved = std::collections::HashMap::new();
+        CanonicalStream::event(&mut output, &mut |id, fields| {
+            saved.insert(id.to_owned(), fields.clone());
+            Ok(())
+        })
+        .unwrap();
+        assert!(!output.to_string().contains("synthetic-private"));
+        let mut owned = json!({"input":output["output"]});
+        let mut foreign = owned.clone();
+        prepare_input(&mut owned, |id| Ok(saved.get(id).cloned())).unwrap();
+        assert_eq!(owned["input"][0]["encrypted_content"], "synthetic-private");
+        assert!(owned["input"][0].get("id").is_none());
+        prepare_input(&mut foreign, |_| Ok(None)).unwrap();
+        assert!(restore_window(&mut foreign, false, || None).is_err());
+    }
+    #[test]
+    fn compatible_window_is_preserved() {
+        let mut v = json!({"input":[{"type":"compaction","encrypted_content":"owned"}]});
+        let original = v.clone();
+        restore_window(&mut v, false, || panic!()).unwrap();
+        assert_eq!(v, original);
+    }
     #[test]
     fn split_stream_keeps_canonical_history_and_rehydrates_only_own_private_fields() {
         let private = "bridge-anthropic:{\"type\":\"thinking\",\"thinking\":\"reason\",\"signature\":\"signed\"}";

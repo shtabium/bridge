@@ -74,6 +74,9 @@ pub enum RequestOutcome {
     Unknown,
 }
 pub trait MetadataSink: Send + Sync {
+    fn reviewed_context(&self, _request: &FrozenRequest) -> Option<String> {
+        None
+    }
     fn provider_continuation(
         &self,
         _request: &FrozenRequest,
@@ -595,7 +598,7 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
         frozen.endpoint_identity = Some(endpoint);
         frozen.protocol = Some(protocol);
     }
-    let portable = byok || hosted_adapter.is_some();
+    let portable = byok || managed;
     let body_limit = if let Some(model) = frozen.destination.model.as_ref() {
         let catalog = model_reasoning_config(model);
         if frozen.destination.reasoning_effort == Some(ReasoningEffort::None)
@@ -868,17 +871,27 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
         Ok(value) => value,
         Err(code) => return reject_error(StatusCode::UNAUTHORIZED, &code),
     };
+    let history_endpoint = frozen
+        .endpoint_identity
+        .as_deref()
+        .or(endpoint.as_deref())
+        .unwrap_or("");
+    let history_endpoint = match &frozen.managed {
+        Some(admission) => serde_json::json!([
+            history_endpoint,
+            admission.selection.access_id,
+            admission.selection.route_id
+        ])
+        .to_string(),
+        None => history_endpoint.to_owned(),
+    };
     let history_origin = bridge_services::portable_history::origin(
         hosted_adapter
             .as_ref()
             .map(|a| a.provider.as_str())
             .or(frozen.provider_id.as_deref())
             .unwrap_or("external"),
-        frozen
-            .endpoint_identity
-            .as_deref()
-            .or(endpoint.as_deref())
-            .unwrap_or(""),
+        &history_endpoint,
         frozen
             .model_ref
             .as_ref()
@@ -902,6 +915,21 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
             return reject(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "HISTORY_SIDECAR_UNAVAILABLE",
+            );
+        }
+        let foreign = !matches!(
+            frozen.protocol,
+            Some(ProviderProtocol::Responses | ProviderProtocol::LocalNative)
+        );
+        if bridge_services::portable_history::restore_window(&mut value, foreign, || {
+            state.sink.reviewed_context(&frozen)
+        })
+        .is_err()
+        {
+            return reject_detail(
+                StatusCode::CONFLICT,
+                "HISTORY_REVIEW_REQUIRED",
+                "This chat has compressed history. Select the destination again and review the recovered context before continuing.",
             );
         }
         match serde_json::to_vec(&value) {
