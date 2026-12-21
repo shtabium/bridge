@@ -8248,6 +8248,47 @@ export function mountBridgeUI(
   function topUp(openHistory = false) {
     const box = modal("Top up");
     let topUpAmount = "20";
+    // Local country hint only. Never restrict payment methods by time zone.
+    const russianZones = new Set([
+      "Europe/Kaliningrad",
+      "Europe/Moscow",
+      "Europe/Kirov",
+      "Europe/Volgograd",
+      "Europe/Astrakhan",
+      "Europe/Saratov",
+      "Europe/Ulyanovsk",
+      "Europe/Samara",
+      "Asia/Yekaterinburg",
+      "Asia/Omsk",
+      "Asia/Novosibirsk",
+      "Asia/Barnaul",
+      "Asia/Tomsk",
+      "Asia/Novokuznetsk",
+      "Asia/Krasnoyarsk",
+      "Asia/Irkutsk",
+      "Asia/Chita",
+      "Asia/Yakutsk",
+      "Asia/Khandyga",
+      "Asia/Vladivostok",
+      "Asia/Ust-Nera",
+      "Asia/Magadan",
+      "Asia/Sakhalin",
+      "Asia/Srednekolymsk",
+      "Asia/Kamchatka",
+      "Asia/Anadyr",
+    ]);
+    function preferRub() {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return russianZones.has(zone);
+    }
+
+    let manualRail = false;
+    let rail: "RUB" | "USD" = "USD";
+    let hosted: HostedCheckout | undefined;
+    const method = el("select");
+    method.hidden = true;
+    method.setAttribute("aria-label", t("checkout.method"));
+    let rubPresets: { amountUsd: string }[] = [];
     let usdEnabled: boolean | undefined;
     let usdLimits: { min: string; max: string } | undefined;
     let usdOptions: readonly TopupAmountOption[] | undefined;
@@ -8492,6 +8533,7 @@ export function mountBridgeUI(
     validation.setAttribute("role", "status");
     checkoutNotice.className = "topup-notice";
     newPanel.append(
+      method,
       testPayment,
       amountField,
       validation,
@@ -8752,21 +8794,24 @@ export function mountBridgeUI(
       { amount: string; credit?: string | undefined }
     >();
     function renderAmounts() {
-      const fallback = usdOptions === undefined;
+      const fallback = rail === "USD" && usdOptions === undefined;
       const options =
-        usdOptions ??
-        defaultUsdTopupOptions.map((option) =>
-          indicativePresets ? option : { amountUsd: option.amountUsd },
-        );
+        rail === "RUB"
+          ? rubPresets
+          : (usdOptions ??
+            defaultUsdTopupOptions.map((option) =>
+              indicativePresets ? option : { amountUsd: option.amountUsd },
+            ));
       const focused = presets.get(activeElement() as HTMLButtonElement);
       presets.clear();
       grid.replaceChildren();
       input.value = topUpAmount;
       bindAttribute(input, "aria-label", () =>
-        t("message.top.up.amount.in.p0", { p0: "USD" }),
+        t("message.top.up.amount.in.p0", { p0: rail }),
       );
-      suffix.textContent = "USD";
+      suffix.textContent = rail === "RUB" ? "₽" : usdEnabled ? "USDT" : "USD";
       input.oninput = () => {
+        manualRail = true;
         topUpAmount = input.value;
         updateQuote();
       };
@@ -8791,10 +8836,13 @@ export function mountBridgeUI(
         const value = exact.replace(/\.00$/, "");
         const preset = button("", () => {
           input.value = value;
+          manualRail = true;
           topUpAmount = value;
           updateQuote();
         });
-        const paidLabel = () => formatCheckoutAmount(value) + " USD";
+        const paidLabel = () =>
+          formatCheckoutAmount(value) +
+          (rail === "RUB" ? " ₽" : usdEnabled ? " USDT" : " USD");
         if (credit) {
           const values = el("span");
           values.className = "topup-preset-values";
@@ -8852,7 +8900,7 @@ export function mountBridgeUI(
         input.value.trim().replace(",", "."),
       );
       const atoms = exactAmount ? decimalAtoms(exactAmount) : 0n;
-      const limits = usdLimits;
+      const limits = rail === "RUB" ? undefined : usdLimits;
       const inRange = limits
         ? atoms >= decimalAtoms(limits.min) && atoms <= decimalAtoms(limits.max)
         : atoms <= decimalAtoms("1000000");
@@ -8944,8 +8992,51 @@ export function mountBridgeUI(
             throw Error("Core payment policy could not be validated.");
           usdLimits = { min, max };
         }
-        usdEnabled = enabled;
-        testPayment.hidden = policy.beta_payment_enabled !== true;
+        usdEnabled = enabled || policy.rub_enabled;
+        rubPresets = (policy.rub_amount_options ?? []).map((o) => ({
+          amountUsd: o.amountRub,
+        }));
+        method.replaceChildren();
+        for (const [value, label] of [
+          ["RUB", t("checkout.rubMethod")],
+          ["USD", t("checkout.usdtMethod")],
+        ] as const) {
+          const opt = el("option", label);
+          opt.value = value;
+          opt.disabled = value === "USD" ? !enabled : !policy.rub_enabled;
+          method.append(opt);
+        }
+        const beforeRail = rail;
+        if (!manualRail)
+          rail = (policy.prefer_rub ?? preferRub()) ? "RUB" : "USD";
+        method.hidden = !policy.rub_enabled || !enabled;
+        rail =
+          hosted?.journal?.currency ??
+          (!policy.rub_enabled ? "USD" : !enabled ? "RUB" : rail);
+        if (rail !== beforeRail)
+          topUpAmount =
+            hosted?.journal?.amount ??
+            rubPresets.find(
+              (_, i) => policy.rub_amount_options?.[i]?.basedOnUsd === "20",
+            )?.amountUsd ??
+            "";
+        method.value = rail;
+        if (hosted && !hosted.journal) hosted.currency = rail;
+        method.onchange = () => {
+          const selected = method.value === "RUB" ? "RUB" : "USD";
+          if (!checkout?.changeCurrency(selected)) {
+            method.value = rail;
+            return;
+          }
+          manualRail = true;
+          rail = selected;
+          topUpAmount = "";
+          testPayment.hidden =
+            rail === "RUB" || policy.beta_payment_enabled !== true;
+          renderAmounts();
+        };
+        testPayment.hidden =
+          rail === "RUB" || policy.beta_payment_enabled !== true;
         bindText(testPayment, () =>
           testPayment.hidden ? "" : t("checkout.testPayment"),
         );
@@ -8983,10 +9074,11 @@ export function mountBridgeUI(
         checkoutClient,
         historyContext,
         historyCustomerId,
-        "USD",
+        rail,
         storage,
         historyActive,
       );
+      hosted = hostedCheckout;
       checkout = mountCheckoutView({
         box,
         checkout: hostedCheckout,
@@ -10311,6 +10403,22 @@ export function mountBridgeUI(
         : "route-switch route-switch-to-codex";
       bindAttribute(routeButton, "aria-label", routeButtonLabel);
       controls.append(routeButton);
+      if (!nativeSelected && snapshot.visible.thread_id && routeAvailable) {
+        const current = structuredClone(snapshot.selected);
+        const review = button(
+          () => t("history.reviewCurrent"),
+          () => {
+            if (!pending && !busy && !routeTransition) void prepare(current);
+          },
+          busy ||
+            !!pending ||
+            chatBusy ||
+            !composerAvailable ||
+            routeTransition,
+        );
+        review.className = "review-context";
+        controls.append(review);
+      }
       if (chatBusy && !busyFork && !needsRead && !pending && routeAvailable) {
         const help = el("span", "?");
         help.className = "route-busy-help";

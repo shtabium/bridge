@@ -1536,6 +1536,31 @@ test("a notification opened and immediately closed stays locally read and synchr
   }
 });
 
+test("review context explicitly prepares the current saved route", async () => {
+  const x = setup();
+  try {
+    await tick();
+    assert.equal(x.root.querySelector(".review-context"), null);
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    const selected = structuredClone(x.client.state.selected);
+    const original = x.client.invoke.bind(x.client);
+    const requests: unknown[] = [];
+    x.client.invoke = async (request) => {
+      if (request.command.command === "route_prepare")
+        requests.push(request.command.payload.destination);
+      return original(request);
+    };
+    click(x.root, "Review context");
+    await tick();
+    assert.deepEqual(requests, [selected]);
+    assert.deepEqual(x.client.state.selected, selected);
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
 test("same-thread route attempt commits without a confirmation modal; native controls survive", async () => {
   const x = setup();
   await tick();
@@ -1759,7 +1784,7 @@ test("a profile change closes top-up while the original policy request is pendin
   }
 });
 
-test("hosted top-up validates USD amounts and hides RUB even when Core offers it", async () => {
+test("hosted top-up validates USD and permits switching to RUB with a fresh amount", async () => {
   const { applyLanguage } = await import("../../bridge-i18n/src/index.js");
   const x = setup("ready", "", true);
   let resolvePolicy!: (reply: SupportReply) => void;
@@ -1803,6 +1828,8 @@ test("hosted top-up validates USD amounts and hides RUB even when Core offers it
       result: {
         kind: "topup_policy",
         rub_enabled: true,
+        prefer_rub: false,
+        rub_amount_options: [{ amountRub: "1800", basedOnUsd: "20" }],
         usd_enabled: true,
         min_paid_usd: "1",
         max_paid_usd: "1000",
@@ -1837,14 +1864,14 @@ test("hosted top-up validates USD amounts and hides RUB even when Core offers it
       "the policy lookup does not add a separate status row",
     );
     assert.equal(x.root.querySelector(".topup-currency"), null);
-    assert.doesNotMatch(
+    assert.match(
       x.root.querySelector(".dialog")!.textContent!,
-      /USDT|BEP-20|BNB Smart Chain/,
+      /СБП.*USDT.*BEP-20/,
     );
     assert.equal(checkout.disabled, true);
     assert.match(
       x.root.querySelector(".topup-presets")!.textContent!,
-      /50 USD→\$51,25Бонус \+\$1,25/,
+      /50 USDT→\$51,25Бонус \+\$1,25/,
     );
     assert.match(
       x.root.querySelector(".topup-amount-field small")!.textContent!,
@@ -1880,6 +1907,12 @@ test("hosted top-up validates USD amounts and hides RUB even when Core offers it
       );
     }
     assert.equal(requests, 1);
+    const method = x.root.querySelector<HTMLSelectElement>(".dialog select")!;
+    assert.equal(method.value, "USD");
+    method.value = "RUB";
+    method.dispatchEvent(new x.window.Event("change") as unknown as Event);
+    assert.equal(amount.value, "");
+    assert.match(x.root.querySelector(".topup-presets")!.textContent!, /₽/);
     assert.equal(x.client.state.selected.route, "native");
   } finally {
     applyLanguage({ preference: "en", system_languages: ["en"] });

@@ -240,6 +240,7 @@ export function mountCheckoutView(options: {
   let initialized = false;
   let openingRequested = !draft;
   let quoteTimer: number | undefined;
+  let pollFailed = false;
   let poll: Promise<void> | undefined;
   let nextReadAt = Infinity;
   const autoOpenedAttempts = new Set<string>();
@@ -334,6 +335,7 @@ export function mountCheckoutView(options: {
     }
   }
   async function showOrder(order: Order) {
+    pollFailed = false;
     observeOrder(order);
     if (
       openingRequested &&
@@ -350,6 +352,7 @@ export function mountCheckoutView(options: {
   }
   async function openWhenReady() {
     const order = await checkout.refresh();
+    pollFailed = false;
     observeOrder(order);
     await openPayment(order);
   }
@@ -407,12 +410,11 @@ export function mountCheckoutView(options: {
       checkout.journal &&
       !checkout.journal.tosRevision &&
       !checkout.journal.orderId &&
-      (checkout.journal.currency !== "USD" ||
+      (checkout.journal.currency !== checkout.currency ||
         checkout.journal.amount !== amount ||
         isExpired())
     ) {
       await checkout.startAnother();
-      checkout.currency = "USD";
     }
     // Recovery may have discovered an accepted order in another window.
     if (checkout.journal?.tosRevision || checkout.journal?.orderId) {
@@ -503,7 +505,7 @@ export function mountCheckoutView(options: {
       staleQuote ? "topup.previousCredit" : "checkout.creditAmount",
     );
     const payableAmount = confirmed?.payment_amount ?? payableDraft;
-    const payableCurrency = confirmed?.payment_currency ?? "USD";
+    const payableCurrency = confirmed?.payment_currency ?? checkout.currency;
     animateNumber(
       payable,
       payableAmount
@@ -747,7 +749,8 @@ export function mountCheckoutView(options: {
         const waitingForLink =
           !order.checkout_url &&
           ["awaiting_payment", "invoice_pending"].includes(order.state);
-        const linkUnknown = waitingForLink && order.attempt_state === "unknown";
+        const linkUnknown =
+          pollFailed || (waitingForLink && order.attempt_state === "unknown");
         present(
           linkUnknown
             ? "checkout.linkUnknown"
@@ -797,6 +800,7 @@ export function mountCheckoutView(options: {
       }
       poll = readOrder()
         .catch(() => {
+          pollFailed = true;
           nextReadAt = Date.now() + 5000;
         })
         .finally(() => {
@@ -808,6 +812,18 @@ export function mountCheckoutView(options: {
   render();
   const prepared = perform(prepare);
   return {
+    changeCurrency(currency: "USD" | "RUB") {
+      if (busy || checkout.journal?.tosRevision || checkout.journal?.orderId)
+        return false;
+      window.clearTimeout(quoteTimer);
+      checkout.currency = currency;
+      checkout.quote = undefined;
+      quotedDraft = undefined;
+      previousQuote = undefined;
+      accepted.checked = false;
+      phase = "draft";
+      return true;
+    },
     setAmount(amount: string | undefined, canQuote: boolean) {
       const nextDraft = canQuote ? amount : undefined;
       if (payableDraft === amount && amountDraft === nextDraft) return;

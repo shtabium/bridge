@@ -201,6 +201,20 @@ pub fn discard(base: &Path, context: &Context, thread: &str, id: &str) -> Result
     Ok(json!({"discarded":true}))
 }
 
+// Keep reviewed content outside route metadata. Each rebind has a new session ID.
+pub(crate) fn transfer_id(context: &Context) -> Option<SummaryId> {
+    let scope = (
+        &context.installation_id,
+        &context.host_id,
+        context.thread_id.as_ref()?,
+        context.session_id.as_ref()?,
+    );
+    Some(SummaryId(format!(
+        "transfer-{}",
+        securefs::hash(&serde_json::to_vec(&scope).ok()?)
+    )))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

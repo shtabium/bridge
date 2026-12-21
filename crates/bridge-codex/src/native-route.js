@@ -1621,6 +1621,71 @@
         return unavailable;
       return switchAvailability(native.thread, local);
     },
+    async portableHistory(thread, reviewCurrent = false) {
+      const rpc = shared.rpcGetter(globalScope(), 'local');
+      const cursors = new Set(), ids = new Set(), turns = [];
+      let cursor = null, compacted = false, size = 0, omitted = false;
+      do {
+        if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread ||
+            cursors.has(cursor) || cursors.size >= 256) throw Error('Cannot verify history');
+        cursors.add(cursor);
+        const page = await rpc.sendRequest('thread/turns/list', {
+          threadId:thread, cursor, limit:100, itemsView:'full', sortDirection:'asc'
+        });
+        if (!Array.isArray(page?.data)) throw Error('History unavailable');
+        for (const turn of page.data) {
+          if (turn.status === 'inProgress' || !turn.id || ids.has(turn.id) || !Array.isArray(turn.items) ||
+              turn.itemsView && turn.itemsView !== 'full') throw Error('Incomplete history');
+          ids.add(turn.id);
+          const items = [];
+          for (const item of turn.items) {
+            if (['contextCompaction','compaction','context_compaction','compaction_summary'].includes(item.type)) compacted=true;
+            // Do not export private fields, binary attachments or tool arguments.
+            if (item.type === 'userMessage') items.push({type:item.type,content:(item.content??[])
+              .filter(c=>c.type==='text').map(c=>({type:'text',text:String(c.text).slice(0,4000)}))});
+            else if (item.type === 'agentMessage') items.push({type:item.type,text:String(item.text??'').slice(0,4000)});
+          }
+          const row = {id:turn.id,status:turn.status,items};
+          const length = JSON.stringify(row).length;
+          if(length>100000){omitted=true; continue;}
+          turns.push(row); size+=length;
+          while(size>200000 || turns.length>128){// Preserve the opening request alongside the latest turns.
+            const index=turns.length>1 ? 1 : 0;
+            size-=JSON.stringify(turns.splice(index,1)[0]).length; omitted=true;}
+        }
+        cursor = page.nextCursor ?? null;
+      } while(cursor !== null);
+      if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) throw Error('Selection changed');
+      return compacted || reviewCurrent ? {thread:{id:thread,turns},omitted} : null;
+    },
+    async reviewPortableHistory(thread, text) {
+      const selected=()=>threadAt(globalScope().get(shared.routeAtom)?.pathname)===thread;
+      if(!selected()) return null;
+      const ru=navigator.language.startsWith('ru');
+      const dialog=document.createElement('dialog');
+      const title=document.createElement('h2'), detail=document.createElement('p');
+      title.textContent=ru?'Проверьте контекст перед переключением':'Review recovered context';
+      detail.textContent=ru?'История сжата. В резюме могут отсутствовать ранние сообщения, вложения и результаты инструментов. Проверьте текст перед передачей новой модели.':'History was compressed. Earlier messages, attachments and tool results may be missing. Review what the new model will receive.';
+      const editor=document.createElement('textarea');
+      editor.value=text; editor.rows=14; editor.maxLength=49152;
+      editor.setAttribute('aria-label',title.textContent);
+      editor.style.cssText='display:block;width:100%;margin:16px 0;padding:10px;font:inherit';
+      dialog.style.cssText='width:min(640px,90vw);padding:24px;border:1px solid #8886;border-radius:16px;color-scheme:light dark;margin:auto';
+      const cancel=document.createElement('button'), accept=document.createElement('button');
+      cancel.textContent=ru?'Отмена':'Cancel'; accept.textContent=ru?'Продолжить':'Continue';
+      for(const button of [cancel,accept]) button.style.cssText='padding:8px 14px;border:1px solid #8888;border-radius:8px;margin-right:8px';
+      dialog.append(title,detail,editor,cancel,accept);
+      document.body.append(dialog);
+      try {
+        dialog.showModal();
+        return await new Promise(resolve=>{
+          const timer=setTimeout(()=>finish(null),110000);
+          function finish(value){ clearTimeout(timer); resolve(value); }
+          dialog.oncancel=cancel.onclick=()=>finish(null);
+          accept.onclick=()=>{ if(editor.value.trim()) finish(selected()?editor.value.trim():null); };
+        });
+      } finally {dialog.remove();}
+    },
     async switchThread(operation, params) {
       const attempts = switchAttempts;
       const prior = attempts.get(operation);

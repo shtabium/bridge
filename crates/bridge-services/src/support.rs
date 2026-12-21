@@ -137,6 +137,7 @@ struct Policy {
     amount_options: Option<Vec<TopupAmountOption>>,
     rub_amount_options: Option<Vec<RubTopupAmountOption>>,
     rub_enabled: bool,
+    prefer_rub: Option<bool>,
     tos_revision: String,
     tos_url: Option<String>,
     checkout_origin: Option<String>,
@@ -742,6 +743,7 @@ pub async fn command(
                 .filter(|options| valid_rub_presets(options).is_some());
             SupportResult::TopupPolicy {
                 rub_enabled: policy.rub_enabled,
+                prefer_rub: policy.prefer_rub,
                 usd_enabled: policy.enabled,
                 beta_payment_enabled: policy.beta_payment_enabled,
                 amount_options,

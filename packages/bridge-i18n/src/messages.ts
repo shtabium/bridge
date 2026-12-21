@@ -1655,6 +1655,10 @@ export interface MessageArguments {
     currency: string | number | boolean | null | undefined;
   };
   "checkout.policyInvalid": Record<string, never>;
+  "history.reviewCurrent": Record<string, never>;
+  "checkout.method": Record<string, never>;
+  "checkout.rubMethod": Record<string, never>;
+  "checkout.usdtMethod": Record<string, never>;
   "checkout.policyUnavailable": Record<string, never>;
   "checkout.policySignIn": Record<string, never>;
   "checkout.policyDisabled": Record<string, never>;

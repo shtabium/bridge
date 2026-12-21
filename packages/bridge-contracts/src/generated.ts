@@ -989,6 +989,7 @@ export type SupportResult =
   | {
       kind: "topup_policy";
       rub_enabled: boolean;
+      prefer_rub?: boolean;
       usd_enabled: boolean;
       beta_payment_enabled?: boolean;
       amount_options?: Array<TopupAmountOption>;

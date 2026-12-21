@@ -8505,6 +8505,9 @@
               "min_paid_usd": {
                 "type": ["string", "null"]
               },
+              "prefer_rub": {
+                "type": ["boolean", "null"]
+              },
               "rub_amount_options": {
                 "items": {
                   "$ref": "#/$defs/RubTopupAmountOption"
