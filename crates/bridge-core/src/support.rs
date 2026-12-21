@@ -229,6 +229,9 @@ pub enum SupportResult {
     },
     TopupPolicy {
         rub_enabled: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        prefer_rub: Option<bool>,
         usd_enabled: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]

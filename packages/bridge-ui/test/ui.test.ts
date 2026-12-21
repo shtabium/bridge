@@ -1759,7 +1759,7 @@ test("a profile change closes top-up while the original policy request is pendin
   }
 });
 
-test("hosted top-up validates USD amounts and hides RUB even when Core offers it", async () => {
+test("hosted top-up validates USD and permits switching to RUB with a fresh amount", async () => {
   const { applyLanguage } = await import("../../bridge-i18n/src/index.js");
   const x = setup("ready", "", true);
   let resolvePolicy!: (reply: SupportReply) => void;
@@ -1803,6 +1803,8 @@ test("hosted top-up validates USD amounts and hides RUB even when Core offers it
       result: {
         kind: "topup_policy",
         rub_enabled: true,
+        prefer_rub: false,
+        rub_amount_options: [{ amountRub: "1800", basedOnUsd: "20" }],
         usd_enabled: true,
         min_paid_usd: "1",
         max_paid_usd: "1000",
@@ -1837,14 +1839,14 @@ test("hosted top-up validates USD amounts and hides RUB even when Core offers it
       "the policy lookup does not add a separate status row",
     );
     assert.equal(x.root.querySelector(".topup-currency"), null);
-    assert.doesNotMatch(
+    assert.match(
       x.root.querySelector(".dialog")!.textContent!,
-      /USDT|BEP-20|BNB Smart Chain/,
+      /СБП.*USDT.*BEP-20/,
     );
     assert.equal(checkout.disabled, true);
     assert.match(
       x.root.querySelector(".topup-presets")!.textContent!,
-      /50 USD→\$51,25Бонус \+\$1,25/,
+      /50 USDT→\$51,25Бонус \+\$1,25/,
     );
     assert.match(
       x.root.querySelector(".topup-amount-field small")!.textContent!,
@@ -1880,6 +1882,12 @@ test("hosted top-up validates USD amounts and hides RUB even when Core offers it
       );
     }
     assert.equal(requests, 1);
+    const method = x.root.querySelector<HTMLSelectElement>(".dialog select")!;
+    assert.equal(method.value, "USD");
+    method.value = "RUB";
+    method.dispatchEvent(new x.window.Event("change") as unknown as Event);
+    assert.equal(amount.value, "");
+    assert.match(x.root.querySelector(".topup-presets")!.textContent!, /₽/);
     assert.equal(x.client.state.selected.route, "native");
   } finally {
     applyLanguage({ preference: "en", system_languages: ["en"] });

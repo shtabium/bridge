@@ -418,7 +418,6 @@ export class HostedCheckout {
     this.journal = undefined;
     this.quote = undefined;
     this.order = undefined;
-    this.currency = "USD";
   }
   async startAnother() {
     if (
