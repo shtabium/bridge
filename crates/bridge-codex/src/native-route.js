@@ -1621,7 +1621,7 @@
         return unavailable;
       return switchAvailability(native.thread, local);
     },
-    async portableHistory(thread) {
+    async portableHistory(thread, reviewCurrent = false) {
       const rpc = shared.rpcGetter(globalScope(), 'local');
       const cursors = new Set(), ids = new Set(), turns = [];
       let cursor = null, compacted = false, size = 0, omitted = false;
@@ -1656,7 +1656,7 @@
         cursor = page.nextCursor ?? null;
       } while(cursor !== null);
       if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) throw Error('Selection changed');
-      return compacted ? {thread:{id:thread,turns},omitted} : null;
+      return compacted || reviewCurrent ? {thread:{id:thread,turns},omitted} : null;
     },
     async reviewPortableHistory(thread, text) {
       const selected=()=>threadAt(globalScope().get(shared.routeAtom)?.pathname)===thread;

@@ -7,6 +7,7 @@ Release notes follow the changes shipped in each public version.
 ### Chat switching
 
 - Bridge keeps private conversation data scoped to its original route and model. When a saved chat contains compressed history, you can review and edit recovered text before switching. Cancel keeps the current route.
+- Choose **Review context** to recover a saved chat on its current route after a restart. Confirming starts a fresh continuation without sending a message.
 - The review can omit earlier messages, attachments and tool results. The feature depends on Desktop exposing saved turns and compaction markers.
 
 ### Top-ups

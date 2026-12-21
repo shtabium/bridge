@@ -617,6 +617,10 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       return {thread:{id:params.threadId,modelProvider:effectiveProvider,status:{type:'idle'}}};
     };
     assert.equal(await native.portableHistory('external'),null);
+    // A restart can leave visible turns but no marker or private sidecar.
+    const manual=await native.portableHistory('external',true);
+    assert.equal(manual.thread.id,'external');
+    assert.ok(manual.thread.turns.length>0);
     paged=true;
     history[0].items.push({type:'contextCompaction',encrypted_content:'never-export'});
     const recovered=await native.portableHistory('external');

@@ -1536,6 +1536,31 @@ test("a notification opened and immediately closed stays locally read and synchr
   }
 });
 
+test("review context explicitly prepares the current saved route", async () => {
+  const x = setup();
+  try {
+    await tick();
+    assert.equal(x.root.querySelector(".review-context"), null);
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    const selected = structuredClone(x.client.state.selected);
+    const original = x.client.invoke.bind(x.client);
+    const requests: unknown[] = [];
+    x.client.invoke = async (request) => {
+      if (request.command.command === "route_prepare")
+        requests.push(request.command.payload.destination);
+      return original(request);
+    };
+    click(x.root, "Review context");
+    await tick();
+    assert.deepEqual(requests, [selected]);
+    assert.deepEqual(x.client.state.selected, selected);
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
 test("same-thread route attempt commits without a confirmation modal; native controls survive", async () => {
   const x = setup();
   await tick();

@@ -1058,6 +1058,7 @@
   "checkout.policyChecking": "Checking available payment methods…",
   "checkout.railUnavailable": "{currency} top-ups are unavailable in Core.",
   "checkout.policyInvalid": "Core payment policy could not be validated.",
+  "history.reviewCurrent": "Review context",
   "checkout.method": "Payment method",
   "checkout.rubMethod": "Card / SBP · RUB · Russia",
   "checkout.usdtMethod": "USDT · BEP-20 · international",

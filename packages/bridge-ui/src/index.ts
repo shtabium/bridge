@@ -10403,6 +10403,22 @@ export function mountBridgeUI(
         : "route-switch route-switch-to-codex";
       bindAttribute(routeButton, "aria-label", routeButtonLabel);
       controls.append(routeButton);
+      if (!nativeSelected && snapshot.visible.thread_id && routeAvailable) {
+        const current = structuredClone(snapshot.selected);
+        const review = button(
+          () => t("history.reviewCurrent"),
+          () => {
+            if (!pending && !busy && !routeTransition) void prepare(current);
+          },
+          busy ||
+            !!pending ||
+            chatBusy ||
+            !composerAvailable ||
+            routeTransition,
+        );
+        review.className = "review-context";
+        controls.append(review);
+      }
       if (chatBusy && !busyFork && !needsRead && !pending && routeAvailable) {
         const help = el("span", "?");
         help.className = "route-busy-help";

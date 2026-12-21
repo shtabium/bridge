@@ -4,6 +4,13 @@
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+pub fn review_scope(endpoint: &str, session: Option<&str>) -> String {
+    match session {
+        Some(id) => serde_json::json!(["reviewed", endpoint, id]).to_string(),
+        None => endpoint.to_owned(),
+    }
+}
+
 pub fn origin(provider: &str, endpoint: &str, model: &str, credential: &[u8]) -> String {
     // Length-delimited identity also isolates key rotation and different accounts.
     let mut hash = Sha256::new();
@@ -289,6 +296,33 @@ mod tests {
         prepare_input(&mut foreign, |_| Ok(None)).unwrap();
         assert!(restore_window(&mut foreign, false, || None).is_err());
     }
+    #[test]
+    fn same_route_review_replaces_stale_sidecar_and_accepts_new_continuations() {
+        let scope = |session| origin("p", &review_scope("url", session), "model", b"key");
+        let before = scope(None);
+        let after = scope(Some("review1"));
+        assert_ne!(before, after);
+        assert_ne!(after, scope(Some("review2")));
+        let mut input =
+            json!({"input":[{"type":"compaction","id":"c"},{"role":"user","content":"next"}]});
+        let mut fresh = input.clone();
+        let private = json!({"encrypted_content":"opaque"});
+        prepare_input(&mut input, |_| {
+            Ok((before == after).then(|| private.clone()))
+        })
+        .unwrap();
+        restore_window(&mut input, false, || Some("approved notes".into())).unwrap();
+        assert!(input.to_string().contains("approved notes"));
+        assert!(!input.to_string().contains("opaque"));
+        assert_eq!(input["input"][1]["content"], "next");
+        prepare_input(&mut fresh, |_| {
+            Ok((after == scope(Some("review1"))).then(|| private.clone()))
+        })
+        .unwrap();
+        restore_window(&mut fresh, false, || panic!()).unwrap();
+        assert_eq!(fresh["input"][0]["encrypted_content"], "opaque");
+    }
+
     #[test]
     fn compatible_window_is_preserved() {
         let mut v = json!({"input":[{"type":"compaction","encrypted_content":"owned"}]});

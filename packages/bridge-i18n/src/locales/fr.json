@@ -1058,6 +1058,7 @@
   "checkout.policyChecking": "Vérification des moyens de paiement disponibles…",
   "checkout.railUnavailable": "Les recharges en {currency} sont indisponibles dans Core.",
   "checkout.policyInvalid": "Impossible de valider les règles de paiement de Core.",
+  "history.reviewCurrent": "Vérifier le contexte",
   "checkout.method": "Mode de paiement",
   "checkout.rubMethod": "Carte ou SBP · RUB · Russie",
   "checkout.usdtMethod": "USDT · BEP-20 · international",

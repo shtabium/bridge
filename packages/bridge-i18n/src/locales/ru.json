@@ -1058,6 +1058,7 @@
   "checkout.policyChecking": "Проверяем доступные способы оплаты…",
   "checkout.railUnavailable": "Пополнение в {currency} недоступно в Core.",
   "checkout.policyInvalid": "Не удалось проверить платёжные правила Core.",
+  "history.reviewCurrent": "Проверить контекст",
   "checkout.method": "Способ оплаты",
   "checkout.rubMethod": "Карта или СБП · ₽ · для России",
   "checkout.usdtMethod": "USDT · BEP-20 · для зарубежья",

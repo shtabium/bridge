@@ -885,6 +885,20 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
         .to_string(),
         None => history_endpoint.to_owned(),
     };
+    let reviewed = if portable {
+        state.sink.reviewed_context(&frozen)
+    } else {
+        None
+    };
+    // A provider can lose its own origin record while Desktop retains a valid
+    // local sidecar. A confirmed review starts a fresh continuation scope.
+    let history_endpoint = bridge_services::portable_history::review_scope(
+        &history_endpoint,
+        reviewed
+            .as_ref()
+            .and(frozen.context.session_id.as_ref())
+            .map(|id| id.0.as_str()),
+    );
     let history_origin = bridge_services::portable_history::origin(
         hosted_adapter
             .as_ref()
@@ -921,15 +935,13 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
             frozen.protocol,
             Some(ProviderProtocol::Responses | ProviderProtocol::LocalNative)
         );
-        if bridge_services::portable_history::restore_window(&mut value, foreign, || {
-            state.sink.reviewed_context(&frozen)
-        })
-        .is_err()
+        if bridge_services::portable_history::restore_window(&mut value, foreign, || reviewed)
+            .is_err()
         {
             return reject_detail(
                 StatusCode::CONFLICT,
                 "HISTORY_REVIEW_REQUIRED",
-                "This chat has compressed history. Select the destination again and review the recovered context before continuing.",
+                "This chat has compressed history. Open Bridge and choose Review context to recover this chat on the current route.",
             );
         }
         match serde_json::to_vec(&value) {

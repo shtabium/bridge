@@ -1058,6 +1058,7 @@
   "checkout.policyChecking": "正在查询可用付款方式…",
   "checkout.railUnavailable": "Core 暂不支持 {currency} 充值。",
   "checkout.policyInvalid": "无法验证 Core 的付款规则。",
+  "history.reviewCurrent": "检查上下文",
   "checkout.method": "付款方式",
   "checkout.rubMethod": "银行卡或 SBP · RUB · 俄罗斯",
   "checkout.usdtMethod": "USDT · BEP-20 · 海外",

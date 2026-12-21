@@ -111,7 +111,7 @@ BYOK-to-BYOK selection uses the gateway binding described above. Switch keeps th
 
 Review the destination and choose what happens to the original after creation: keep it in the chat list, archive it, or permanently delete it. Delete has a separate warning and an explicit confirmation label. Bridge remembers the confirmed choice for the next review. You can also set the default in Settings. Cancel leaves the original chat and the saved choice unchanged.
 
-If the history was compressed, check the recovered text before switching. Edit missing details or cancel to keep your current route. No login, checkout, route selection or fork submits or replays a coding turn. If Codex refuses to create the fork, Bridge reports that failure and keeps the original chat.
+If the history was compressed, check the recovered text before switching. To recover a saved chat without changing models, choose **Review context** on the current external route. Edit missing details or cancel to keep your current route. No login, checkout, route selection or fork submits or replays a coding turn. If Codex refuses to create the fork, Bridge reports that failure and keeps the original chat.
 
 ## Sign-in and payment
 

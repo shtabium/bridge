@@ -391,10 +391,14 @@ impl DesktopUiSession {
     pub fn reviewed_history(
         &mut self,
         context: &bridge_core::Context,
+        review_current: bool,
     ) -> Result<Option<String>, String> {
         let thread = context.thread_id.as_ref().ok_or("No selected chat")?;
-        let reply = self.native_route_call("portableHistory", json!([thread.0]))?;
+        let reply = self.native_route_call("portableHistory", json!([thread.0, review_current]))?;
         if reply.is_null() {
+            if review_current {
+                return Err("Context review unavailable".into());
+            }
             return Ok(None);
         }
         let mut history =
