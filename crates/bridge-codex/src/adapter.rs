@@ -388,13 +388,28 @@ impl DesktopUiSession {
             .cloned()
             .ok_or_else(|| "Native route result unavailable".into())
     }
-    pub fn reviewed_history(
+    pub fn reserve_context(
+        &mut self,
+        thread: &bridge_core::ThreadId,
+        operation: &bridge_core::OperationId,
+    ) -> Result<bool, String> {
+        Ok(self.native_route_call("reserveContext", json!([thread.0, operation.0]))? == true)
+    }
+    pub fn release_context(&mut self, operation: &bridge_core::OperationId) -> Result<(), String> {
+        self.native_route_call("releaseContext", json!([operation.0]))?;
+        Ok(())
+    }
+    pub fn portable_history(
         &mut self,
         context: &bridge_core::Context,
         review_current: bool,
-    ) -> Result<Option<String>, String> {
+        allow_active: bool,
+    ) -> Result<Option<bridge_core::summary::ScopedHistory>, String> {
         let thread = context.thread_id.as_ref().ok_or("No selected chat")?;
-        let reply = self.native_route_call("portableHistory", json!([thread.0, review_current]))?;
+        let reply = self.native_route_call(
+            "portableHistory",
+            json!([thread.0, review_current, allow_active]),
+        )?;
         if reply.is_null() {
             if review_current {
                 return Err("Context review unavailable".into());
@@ -409,22 +424,8 @@ impl DesktopUiSession {
                 .gaps
                 .push("Some turns omitted by review size limit.".into());
         }
-        let draft = bridge_core::summary::build_summary(&history);
-        self.revalidate()?;
-        let response=self.connection.command_with_deadline("Runtime.evaluate",
-            json!({"expression":format!("globalThis.__shtabiumNativeRoute.reviewPortableHistory(...{})",json!([thread.0,draft])),
-            "uniqueContextId":self.main_world.unique_id,"awaitPromise":true,"returnByValue":true}),
-            std::time::Duration::from_secs(120))?;
-        let text = response["result"]["value"]
-            .as_str()
-            .filter(|s| !s.trim().is_empty() && s.len() <= 65536)
-            .ok_or("Context review cancelled")?;
-        if self.selected_local_thread()? != *thread {
-            return Err("Selection changed".into());
-        }
-        Ok(Some(text.to_owned()))
+        Ok(Some(history))
     }
-
     pub fn saved_switch_admission_blocked(&mut self) -> Result<bool, String> {
         self.native_route_call("switchAdmissionBlocked", json!([]))?
             .as_bool()
@@ -1469,6 +1470,7 @@ fn validate_binding(raw: &str, context: &Context, revision: u32) -> Result<Bindi
             | Command::OperationGet { .. }
             | Command::RoutePrepare { .. }
             | Command::RouteCommit { .. }
+            | Command::ContextReviewCancel { .. }
             | Command::ForkPrepare { .. }
             | Command::ForkCommit { .. }
             | Command::ReturnNative

@@ -711,6 +711,16 @@
               "payload": {
                 "additionalProperties": false,
                 "properties": {
+                  "context_preparation": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ContextPreparation"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "destination": {
                     "$ref": "#/$defs/Destination"
                   }
@@ -727,6 +737,32 @@
             "properties": {
               "command": {
                 "const": "route_commit",
+                "type": "string"
+              },
+              "payload": {
+                "additionalProperties": false,
+                "properties": {
+                  "context_version": {
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": ["integer", "null"]
+                  },
+                  "prepared_operation_id": {
+                    "$ref": "#/$defs/OperationId"
+                  }
+                },
+                "required": ["prepared_operation_id"],
+                "type": "object"
+              }
+            },
+            "required": ["command", "payload"],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "const": "context_review_cancel",
                 "type": "string"
               },
               "payload": {
@@ -768,6 +804,16 @@
                     "$ref": "#/$defs/ForkCleanup",
                     "default": "archive"
                   },
+                  "context_preparation": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ContextPreparation"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "destination": {
                     "$ref": "#/$defs/Destination"
                   },
@@ -793,6 +839,11 @@
               "payload": {
                 "additionalProperties": false,
                 "properties": {
+                  "context_version": {
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": ["integer", "null"]
+                  },
                   "prepared_operation_id": {
                     "$ref": "#/$defs/OperationId"
                   }
@@ -1758,6 +1809,10 @@
         "required": ["installation_id", "host_id", "process_generation"],
         "type": "object"
       },
+      "ContextPreparation": {
+        "enum": ["automatic", "manual", "review_current"],
+        "type": "string"
+      },
       "CredentialRef": {
         "type": "string"
       },
@@ -1850,6 +1905,7 @@
           "TURN_BUSY",
           "AUTH_REQUIRED",
           "HISTORY_INCOMPATIBLE",
+          "CONTEXT_PREPARATION_FAILED",
           "POLICY_EXPIRED",
           "INSUFFICIENT_BALANCE",
           "UPSTREAM_UNAVAILABLE",
@@ -3375,6 +3431,7 @@
           "TURN_BUSY",
           "AUTH_REQUIRED",
           "HISTORY_INCOMPATIBLE",
+          "CONTEXT_PREPARATION_FAILED",
           "POLICY_EXPIRED",
           "INSUFFICIENT_BALANCE",
           "UPSTREAM_UNAVAILABLE",
@@ -5772,6 +5829,7 @@
           "TURN_BUSY",
           "AUTH_REQUIRED",
           "HISTORY_INCOMPATIBLE",
+          "CONTEXT_PREPARATION_FAILED",
           "POLICY_EXPIRED",
           "INSUFFICIENT_BALANCE",
           "UPSTREAM_UNAVAILABLE",

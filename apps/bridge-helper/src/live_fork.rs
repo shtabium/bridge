@@ -32,6 +32,8 @@ pub(crate) struct ForkCreation {
     model: String,
     #[serde(default)]
     developer_credential_ref: Option<CredentialRef>,
+    #[serde(default)]
+    pub(crate) context_transfer: bool,
     pub(crate) child: Option<SessionSettings>,
     pub(crate) routed: bool,
     pub(crate) cleanup_started: bool,
@@ -59,6 +61,7 @@ impl ForkCreation {
             provider,
             model,
             developer_credential_ref,
+            context_transfer: false,
             child: None,
             routed: false,
             cleanup_started: false,
@@ -251,6 +254,9 @@ impl Control {
                 })
         });
         if external {
+            if creation.context_transfer {
+                self.copy_context_transfer(&source, &child_context)?;
+            }
             let address = self
                 .gateway
                 .as_ref()
@@ -332,6 +338,7 @@ mod tests {
             expected_revision: control.snapshot.revision,
             command: Command::ForkCommit {
                 prepared_operation_id: OperationId("prepared".into()),
+                context_version: None,
             },
         };
         let mut result = control.store.accept(&request).unwrap();

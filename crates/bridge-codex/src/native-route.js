@@ -909,6 +909,14 @@
   const armAttempts = new Map();
   let armed = null;
   let nativeComposer = null;
+  const contextReservations = new Map();
+  const releaseContextReservation = async operation => {
+    const reservation = contextReservations.get(operation);
+    if (!reservation) return;
+    contextReservations.delete(operation);
+    clearTimeout(reservation.timer);
+    await reservation.release();
+  };
   let providerAdmission = null;
   function syncProviderFocus() {
     void providerAdmission?.syncFocus().catch(error => {
@@ -1246,7 +1254,11 @@
     try {
       const next = identity();
       syncRoute();
-      if (lastIdentity !== undefined && next !== lastIdentity) signal();
+      if (lastIdentity !== undefined && next !== lastIdentity) {
+        const selected = threadAt(globalScope().get(shared.routeAtom)?.pathname);
+        for (const [operation,reservation] of contextReservations) if (reservation.thread !== selected) void releaseContextReservation(operation);
+        signal();
+      }
       if (lastIdentity !== next) syncProviderFocus();
       lastIdentity = next;
     } catch { /* Native navigation may temporarily have no composer. */ }
@@ -1327,6 +1339,7 @@
       alive = false; clearTimeout(timer); clearTimeout(identityTimer); observer.disconnect(); unwatch(); prepared.clear(); armAttempts.clear();
       metadataRouting?.dispose();
       window.removeEventListener('message',freshRouteFailed);
+      for (const operation of contextReservations.keys()) void releaseContextReservation(operation);
       providerAdmission?.dispose();
       document.removeEventListener('pointerdown',recoverQuotaOnInput,true);
       document.removeEventListener('keydown',recoverQuotaOnInput,true);
@@ -1621,7 +1634,24 @@
         return unavailable;
       return switchAvailability(native.thread, local);
     },
-    async portableHistory(thread, reviewCurrent = false) {
+    async reserveContext(thread, operation) {
+      if (!providerAdmission || contextReservations.has(operation)) return false;
+      try {
+        const rpc = shared.rpcGetter(globalScope(), 'local');
+        const release = await providerAdmission.reserveSwitch(thread, operation, async () => {
+          if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) return false;
+          const native = await rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false});
+          const local = await rpc.getConversation(thread);
+          return native?.thread?.id === thread && threadAt(globalScope().get(shared.routeAtom)?.pathname) === thread && switchAvailability(native.thread,local).ready;
+        });
+        if (!alive || disposalRequested) { await release(); return false; }
+        const timer = setTimeout(()=>void releaseContextReservation(operation),130000);
+        contextReservations.set(operation,{thread, release, timer});
+        return true;
+      } catch { return false; }
+    },
+    async releaseContext(operation) { await releaseContextReservation(operation); return true; },
+    async portableHistory(thread, reviewCurrent = false, allowActive = false) {
       const rpc = shared.rpcGetter(globalScope(), 'local');
       const cursors = new Set(), ids = new Set(), turns = [];
       let cursor = null, compacted = false, size = 0, omitted = false;
@@ -1634,9 +1664,14 @@
         });
         if (!Array.isArray(page?.data)) throw Error('History unavailable');
         for (const turn of page.data) {
-          if (turn.status === 'inProgress' || !turn.id || ids.has(turn.id) || !Array.isArray(turn.items) ||
+          if ((!allowActive && turn.status === 'inProgress') || !turn.id || ids.has(turn.id) || !Array.isArray(turn.items) ||
               turn.itemsView && turn.itemsView !== 'full') throw Error('Incomplete history');
           ids.add(turn.id);
+          if (turn.status === "inProgress") {
+            omitted = true;
+            if (turn.items.some(item => ["contextCompaction", "compaction", "context_compaction", "compaction_summary"].includes(item.type))) compacted = true;
+            continue;
+          }
           const items = [];
           for (const item of turn.items) {
             if (['contextCompaction','compaction','context_compaction','compaction_summary'].includes(item.type)) compacted=true;
@@ -1657,34 +1692,6 @@
       } while(cursor !== null);
       if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) throw Error('Selection changed');
       return compacted || reviewCurrent ? {thread:{id:thread,turns},omitted} : null;
-    },
-    async reviewPortableHistory(thread, text) {
-      const selected=()=>threadAt(globalScope().get(shared.routeAtom)?.pathname)===thread;
-      if(!selected()) return null;
-      const ru=navigator.language.startsWith('ru');
-      const dialog=document.createElement('dialog');
-      const title=document.createElement('h2'), detail=document.createElement('p');
-      title.textContent=ru?'Проверьте контекст перед переключением':'Review recovered context';
-      detail.textContent=ru?'История сжата. В резюме могут отсутствовать ранние сообщения, вложения и результаты инструментов. Проверьте текст перед передачей новой модели.':'History was compressed. Earlier messages, attachments and tool results may be missing. Review what the new model will receive.';
-      const editor=document.createElement('textarea');
-      editor.value=text; editor.rows=14; editor.maxLength=49152;
-      editor.setAttribute('aria-label',title.textContent);
-      editor.style.cssText='display:block;width:100%;margin:16px 0;padding:10px;font:inherit';
-      dialog.style.cssText='width:min(640px,90vw);padding:24px;border:1px solid #8886;border-radius:16px;color-scheme:light dark;margin:auto';
-      const cancel=document.createElement('button'), accept=document.createElement('button');
-      cancel.textContent=ru?'Отмена':'Cancel'; accept.textContent=ru?'Продолжить':'Continue';
-      for(const button of [cancel,accept]) button.style.cssText='padding:8px 14px;border:1px solid #8888;border-radius:8px;margin-right:8px';
-      dialog.append(title,detail,editor,cancel,accept);
-      document.body.append(dialog);
-      try {
-        dialog.showModal();
-        return await new Promise(resolve=>{
-          const timer=setTimeout(()=>finish(null),110000);
-          function finish(value){ clearTimeout(timer); resolve(value); }
-          dialog.oncancel=cancel.onclick=()=>finish(null);
-          accept.onclick=()=>{ if(editor.value.trim()) finish(selected()?editor.value.trim():null); };
-        });
-      } finally {dialog.remove();}
     },
     async switchThread(operation, params) {
       const attempts = switchAttempts;
@@ -1974,7 +1981,12 @@
         let detached = false;
         try {
           requireSelected();
-          entry.releaseReservation = await providerAdmission.reserveSwitch(params.threadId, operation, async () => {
+          const contextReservation = contextReservations.get(operation);
+          if (contextReservation?.thread === params.threadId) {
+            contextReservations.delete(operation);
+            clearTimeout(contextReservation.timer);
+            entry.releaseReservation = contextReservation.release;
+          } else entry.releaseReservation = await providerAdmission.reserveSwitch(params.threadId, operation, async () => {
             requireSelected();
             const native = await readThread();
             const local = await readConversation();

@@ -56,6 +56,7 @@ fn main() {
         ChannelPolicy,
         Destination,
         ForkCleanup,
+        ContextPreparation,
         CheckoutMethod,
         Command,
         MutationEnvelope,

@@ -1531,7 +1531,7 @@ if self.attachments.iter().any(|a|!a.active.load(Ordering::SeqCst)&&a.owns_ui())
             Command::SummaryPrepare|Command::NewChatCommit{..}=>self.summary_command(request,&mut result),
             Command::ReasoningSet{..}=>self.reasoning_command(request),
             Command::HostedPreferencesSet{..}=>self.hosted_preferences_command(request),
-            Command::RoutePrepare{..}|Command::RouteCommit{..}|Command::ForkPrepare{..}|Command::ForkCommit{..}|Command::ReturnNative=>self.route_command(request,&mut result),
+            Command::RoutePrepare{..}|Command::RouteCommit{..}|Command::ContextReviewCancel{..}|Command::ForkPrepare{..}|Command::ForkCommit{..}|Command::ReturnNative=>self.route_command(request,&mut result),
             _=>Err(SafeError{code:ErrorCode::UnsupportedBuild,message:"Desktop engine mutations are not verified for this installation. Use safe diagnostics or local ownership-journal recovery.".into(),retryable:false,recovery:vec![Recovery::ReturnNative]}),
         };
         if response.is_ok()
@@ -1585,7 +1585,7 @@ if self.attachments.iter().any(|a|!a.active.load(Ordering::SeqCst)&&a.owns_ui())
         if request.expected_visible_thread.is_some()
             && matches!(
                 request.command,
-                Command::RoutePrepare { .. } | Command::ReturnNative
+                Command::RoutePrepare { .. } | Command::RouteCommit { .. } | Command::ReturnNative
             )
             && self
                 .store

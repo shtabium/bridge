@@ -112,7 +112,7 @@ pub fn prepare<R: OperationRepository + BindingRepository>(
     }
     validate(request, current)?;
     let (action, destination) = match &request.command {
-        Command::RoutePrepare { destination } => (Action::SameThread, destination),
+        Command::RoutePrepare { destination, .. } => (Action::SameThread, destination),
         Command::ForkPrepare { destination, .. } => (Action::Fork, destination),
         _ => {
             return Err(error(
@@ -149,9 +149,11 @@ fn plan<R: OperationRepository>(
     match &request.command {
         Command::RouteCommit {
             prepared_operation_id,
+            ..
         }
         | Command::ForkCommit {
             prepared_operation_id,
+            ..
         } => {
             let original = repository.request(prepared_operation_id)?.ok_or_else(|| {
                 error(
@@ -200,7 +202,7 @@ fn plan<R: OperationRepository>(
                 )
             })?;
             let intent_destination = match &original.command {
-                Command::RoutePrepare { destination }
+                Command::RoutePrepare { destination, .. }
                 | Command::ForkPrepare { destination, .. } => destination,
                 _ => unreachable!(),
             };
@@ -751,6 +753,7 @@ mod tests {
             &s,
             Command::ForkPrepare {
                 destination: s.selected.clone(),
+                context_preparation: None,
                 cleanup: ForkCleanup::Keep,
                 stop_response: None,
             },
@@ -779,6 +782,7 @@ mod tests {
             &s,
             Command::ForkCommit {
                 prepared_operation_id: prepare_request.operation_id,
+                context_version: None,
             },
         );
         for _ in 0..2 {
@@ -873,6 +877,7 @@ mod tests {
             &s,
             Command::RoutePrepare {
                 destination: s.selected.clone(),
+                context_preparation: None,
             },
         );
         prepare(&mut m, &e, &p, &s).unwrap();
@@ -889,6 +894,7 @@ mod tests {
             &s,
             Command::RouteCommit {
                 prepared_operation_id: p.operation_id,
+                context_version: None,
             },
         );
         assert_eq!(

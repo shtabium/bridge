@@ -113,7 +113,7 @@ import { MockReferralClient, referralQR } from "./referrals.js";
 import { animateNumber, compactNumber, formatMoneyAmount } from "./numbers.js";
 import { priceTooltip } from "./price-tooltip.js";
 import { readRoutingPreferences } from "./routing-preferences.js";
-import { styles } from "./styles.js";
+import { styles, contextReviewStyles } from "./styles.js";
 import { logo, colorLogo } from "./logo.js";
 
 const SHTABIUM_API_URL = "https://api.shtabium.com/dashboard/overview";
@@ -520,7 +520,7 @@ export function mountBridgeUI(
   // ShadowRoot does not provide an element for :scope. Own this stylesheet
   // for the root's lifetime instead of rediscovering it on every render.
   const rootStyle = document.createElement("style");
-  rootStyle.textContent = styles;
+  rootStyle.textContent = styles + contextReviewStyles;
   root.append(rootStyle);
   const activeElement = (): HTMLElement | null => {
     // Focus can briefly point into a detached subtree during composer replacement.
@@ -1336,6 +1336,28 @@ export function mountBridgeUI(
   }
 
   let displayCurrency: "USD" | "RUB" = "USD";
+  let contextPreparation: "automatic" | "manual" = "automatic";
+  try {
+    if (
+      document.defaultView?.localStorage.getItem(
+        "shtabium.contextPreparation",
+      ) === "manual"
+    )
+      contextPreparation = "manual";
+  } catch {
+    /* Optional preferences. */
+  }
+  function saveContextPreparation(value: string) {
+    contextPreparation = value === "manual" ? "manual" : "automatic";
+    try {
+      document.defaultView?.localStorage.setItem(
+        "shtabium.contextPreparation",
+        contextPreparation,
+      );
+    } catch {
+      /* Session preference retained. */
+    }
+  }
   let forkCleanup: ForkCleanup = "archive";
   try {
     const preference = JSON.parse(
@@ -2376,6 +2398,7 @@ export function mountBridgeUI(
       dismiss(false);
   }
   function keyboard(event: KeyboardEvent) {
+    if (cancelContextReview) return;
     if (event.key === "Escape" && pinnedTooltips.size) {
       event.preventDefault();
       for (const pinned of pinnedTooltips.values()) pinned.close();
@@ -4476,12 +4499,137 @@ export function mountBridgeUI(
     return null;
   }
 
+  let cancelContextReview: (() => void) | undefined;
+  async function confirmPreparedContext(
+    result: OperationResult,
+    navigation: number,
+  ): Promise<number | null> {
+    const preview = result.preview;
+    const id = preview?.summary_id;
+    if (
+      !preview ||
+      !id ||
+      !client.readSummaryPreview ||
+      !client.editSummaryPreview
+    )
+      return null;
+    let confirmed = false;
+    let failed = false;
+    try {
+      notice = t("history.preparing");
+      render();
+      const summary = await client.readSummaryPreview(id, preview.source);
+      if (!(await preparedStillVisible(result, navigation)) || disposed)
+        return null;
+      notice = t("history.waiting");
+      render();
+      const previous = activeElement();
+      const review = el("dialog");
+      review.className = "context-review";
+      const title = bindText(el("h2"), () => t("history.reviewTitle"));
+      title.id = `context-review-${crypto.randomUUID()}`;
+      const detail = bindText(el("p"), () => t("history.reviewHelp"));
+      detail.id = `${title.id}-detail`;
+      review.setAttribute("aria-labelledby", title.id);
+      review.setAttribute("aria-describedby", detail.id);
+      review.setAttribute("aria-modal", "true");
+      const destination = routeIdentity(preview.destination);
+      const target = el("div", `${destination.name} · ${destination.model}`);
+      target.className = "fork-destination";
+      const editor = el("textarea");
+      editor.value = summary.text;
+      editor.maxLength = 49152;
+      bindAttribute(editor, "aria-label", () => t("history.reviewTitle"));
+      const actions = el("div");
+      actions.className = "review-actions";
+      const decision = await new Promise<string | null>((resolve) => {
+        let settled = false;
+        const finish = (text: string | null) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cancelContextReview = undefined;
+          review.close();
+          review.remove();
+          previous?.focus();
+          resolve(text);
+        };
+        const timer = setTimeout(() => finish(null), 120000);
+        cancelContextReview = () => finish(null);
+        const cancel = button(
+          () => t("message.cancel"),
+          () => finish(null),
+        );
+        const accept = button(
+          () => t("history.continue"),
+          () => finish(editor.value.trim()),
+        );
+        accept.className = "primary-action";
+        const validate = () => {
+          accept.disabled =
+            !editor.value.trim() ||
+            new TextEncoder().encode(editor.value.trim()).length > 49152;
+        };
+        editor.oninput = validate;
+        validate();
+        actions.append(cancel, accept);
+        review.append(title, detail, target, editor, actions);
+        review.addEventListener("cancel", (event) => {
+          event.preventDefault();
+          finish(null);
+        });
+        review.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            event.preventDefault();
+            finish(null);
+          }
+        });
+        root.append(review);
+        review.showModal();
+        editor.focus();
+      });
+      if (!decision || !(await preparedStillVisible(result, navigation)))
+        return null;
+      if (decision === summary.text) {
+        confirmed = true;
+        return summary.version;
+      }
+      const updated = await client.editSummaryPreview(
+        id,
+        preview.source,
+        summary.version,
+        decision,
+        `review-${crypto.randomUUID()}`,
+      );
+      confirmed = true;
+      return updated.version;
+    } catch {
+      failed = true;
+      cancelContextReview?.();
+      return null;
+    } finally {
+      if (!confirmed) {
+        if (
+          !disposed &&
+          snapshot?.visible.thread_id === preview.source.thread_id
+        )
+          await invoke({
+            command: "context_review_cancel",
+            payload: { prepared_operation_id: result.operation_id },
+          });
+        notice = failed ? t("history.prepareFailed") : "";
+        if (!disposed) render();
+      }
+    }
+  }
   async function prepare(
     targetOverride?: Destination,
     automatic?: AutomaticRoute,
     refreshFirst = false,
     replacementComposer?: string,
     retryUntil?: number,
+    reviewCurrent = false,
   ) {
     if ((!snapshot && !refreshFirst) || busy || pending || routeTransition)
       return;
@@ -4491,10 +4639,16 @@ export function mountBridgeUI(
       const fresh = isFreshComposer();
       const preferenceScope = routingPreferenceScope;
       const navigation = navigationVersion;
+      notice = t("history.checking");
       const result = await invoke(
         {
           command: "route_prepare",
-          payload: { destination: target },
+          payload: {
+            destination: target,
+            context_preparation: reviewCurrent
+              ? "review_current"
+              : contextPreparation,
+          },
         },
         false,
         automatic,
@@ -4511,10 +4665,19 @@ export function mountBridgeUI(
         )
           return recheckSelection;
         if (result.snapshot) snapshot = result.snapshot;
+        const contextVersion = result.preview.summary_id
+          ? await confirmPreparedContext(result, navigation)
+          : undefined;
+        if (contextVersion === null) return null;
         const committed = await invoke(
           {
             command: "route_commit",
-            payload: { prepared_operation_id: result.operation_id },
+            payload: {
+              prepared_operation_id: result.operation_id,
+              ...(contextVersion !== undefined
+                ? { context_version: contextVersion }
+                : {}),
+            },
           },
           false,
           automatic,
@@ -4665,6 +4828,7 @@ export function mountBridgeUI(
       payload: {
         destination: target,
         cleanup,
+        context_preparation: contextPreparation,
         ...(stopResponse ? { stop_response: stopResponse } : {}),
       },
     });
@@ -4682,10 +4846,19 @@ export function mountBridgeUI(
     if (!prepared.preview) return;
     if (prepared.snapshot && prepared.snapshot.revision >= snapshot.revision)
       snapshot = prepared.snapshot;
+    const contextVersion = prepared.preview.summary_id
+      ? await confirmPreparedContext(prepared, navigation)
+      : undefined;
+    if (contextVersion === null) return;
     forkTargets.set(prepared.operation_id, target);
     const committed = await invoke({
       command: "fork_commit",
-      payload: { prepared_operation_id: prepared.operation_id },
+      payload: {
+        prepared_operation_id: prepared.operation_id,
+        ...(contextVersion !== undefined
+          ? { context_version: contextVersion }
+          : {}),
+      },
     });
     if (committed?.error && !unsettled(committed))
       showError(committed, true, target, false);
@@ -4959,6 +5132,17 @@ export function mountBridgeUI(
           t("message.the.outcome.could.not.be.confirmed"),
       ),
     );
+    if (continuation && result.error?.code === "CONTEXT_PREPARATION_FAILED") {
+      box.append(
+        button(
+          () => t("message.try.again"),
+          () => {
+            close();
+            void prepare(target);
+          },
+        ),
+      );
+    }
     box.append(
       withText(
         button(() => t("message.close"), close),
@@ -5006,6 +5190,7 @@ export function mountBridgeUI(
         if (
           visiblePreview &&
           original?.command === "route_prepare" &&
+          !result.preview?.summary_id &&
           result.snapshot?.visible.composer_id === automatic.composer &&
           automaticRouteIsCurrent(automatic) &&
           !busy &&
@@ -5047,12 +5232,21 @@ export function mountBridgeUI(
         freshTransition = true;
         if (switchTarget) routeTransition = true;
         try {
+          const contextVersion = result.preview?.summary_id
+            ? await confirmPreparedContext(result, navigation)
+            : undefined;
+          if (contextVersion === null) return;
           const committed = await invoke({
             command:
               original.command === "fork_prepare"
                 ? "fork_commit"
                 : "route_commit",
-            payload: { prepared_operation_id: result.operation_id },
+            payload: {
+              prepared_operation_id: result.operation_id,
+              ...(contextVersion !== undefined
+                ? { context_version: contextVersion }
+                : {}),
+            },
           });
           if (pending && switchTarget)
             pendingSwitch = {
@@ -9322,6 +9516,33 @@ export function mountBridgeUI(
       ),
     );
     forkSettings.append(
+      picker(
+        () => t("history.preparation"),
+        contextPreparation,
+        [
+          {
+            value: "automatic",
+            get label() {
+              return t("history.automatic");
+            },
+            get detail() {
+              return t("history.automaticHelp");
+            },
+          },
+          {
+            value: "manual",
+            get label() {
+              return t("history.manual");
+            },
+            get detail() {
+              return t("history.manualHelp");
+            },
+          },
+        ],
+        saveContextPreparation,
+        false,
+        true,
+      ),
       forkCleanupChoices(forkCleanup, saveForkPreference),
       withText(
         el("small", () =>
@@ -10408,7 +10629,15 @@ export function mountBridgeUI(
         const review = button(
           () => t("history.reviewCurrent"),
           () => {
-            if (!pending && !busy && !routeTransition) void prepare(current);
+            if (!pending && !busy && !routeTransition)
+              void prepare(
+                current,
+                undefined,
+                false,
+                undefined,
+                undefined,
+                true,
+              );
           },
           busy ||
             !!pending ||
@@ -12243,7 +12472,10 @@ export function mountBridgeUI(
       (event.event_id.startsWith("navigation-") ||
         event.event_id.startsWith("usage-"))
     ) {
-      if (event.event_id.startsWith("navigation-")) ++navigationVersion;
+      if (event.event_id.startsWith("navigation-")) {
+        ++navigationVersion;
+        cancelContextReview?.();
+      }
       if (busy || freshTransition || routeTransition) {
         // The helper also uses this event for asynchronous BYOK probe results.
         navigationPending = true;
@@ -12269,6 +12501,7 @@ export function mountBridgeUI(
     notificationReads?.dispose();
     if (disposed) return;
     disposed = true;
+    cancelContextReview?.();
     clearSupportOutboxes(client);
     stopLanguage();
     language.dispose();

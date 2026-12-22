@@ -342,8 +342,88 @@ impl Control {
         request: &MutationEnvelope,
         result: &mut OperationResult,
         session: &mut DesktopUiSession,
+        source: Context,
+        destination: Destination,
+        context: routes::SwitchContext,
+    ) -> Result<(), SafeError> {
+        if destination.route == Route::Native {
+            return self.switch_saved_thread_inner(
+                request,
+                result,
+                session,
+                source,
+                destination,
+                None,
+            );
+        }
+        if self.snapshot.selected.route == Route::Native
+            && session.saved_provider_override_rejected()
+        {
+            self.route_baseline(session, &source, &destination)?;
+            return Err(refused(
+                "This Codex version keeps the provider of a saved chat.",
+            ));
+        }
+        let thread = source
+            .thread_id
+            .as_ref()
+            .ok_or_else(|| refused("Select a saved chat"))?;
+        let status = session
+            .switch_availability(thread)
+            .map_err(|_| routes::route_unavailable())?;
+        if status.active {
+            self.snapshot.visible.turn_active = Some(true);
+            self.snapshot.visible.active_response = status.response;
+            self.snapshot.visible.switch_ready = Some(false);
+            return Err(active_turn());
+        }
+        if !status.ready
+            || !session
+                .reserve_context(thread, &request.operation_id)
+                .map_err(|_| routes::route_unavailable())?
+        {
+            return Err(admission_blocked());
+        }
+        let outcome = (|| {
+            let text = match context {
+                routes::SwitchContext::Automatic => {
+                    self.prepare_local_context(session, &source, false, true)?
+                }
+                routes::SwitchContext::Reviewed(review, version) => {
+                    Some(self.approved_context(session, &source, review, version)?)
+                }
+                routes::SwitchContext::Compatible => {
+                    if self
+                        .prepare_local_context(session, &source, false, false)?
+                        .is_some()
+                    {
+                        return Err(SafeError {
+                            code: ErrorCode::ContextChanged,
+                            message:
+                                "Context changed during preparation. Switch again to review it."
+                                    .into(),
+                            retryable: false,
+                            recovery: vec![],
+                        });
+                    }
+                    None
+                }
+            };
+            self.switch_saved_thread_inner(request, result, session, source, destination, text)
+        })();
+        // If a native switch started, its receipt adopted the reservation and
+        // owns release through rollback or verified commit. Otherwise release here.
+        let _ = session.release_context(&request.operation_id);
+        outcome
+    }
+    fn switch_saved_thread_inner(
+        &mut self,
+        request: &MutationEnvelope,
+        result: &mut OperationResult,
+        session: &mut DesktopUiSession,
         mut source: Context,
         destination: Destination,
+        reviewed: Option<String>,
     ) -> Result<(), SafeError> {
         let baseline = self.route_baseline(session, &source, &destination)?;
         let selected = session
@@ -368,33 +448,8 @@ impl Control {
                 .clone()
                 .ok_or_else(|| refused("Local gateway is unavailable"))?;
             source.session_id = Some(SessionId(request.operation_id.0.clone()));
-            // The explicit review action prepares the exact current destination.
-            // A missing private payload must be recoverable without a route change.
-            let review_current = self.snapshot.selected == destination;
-            if review_current
-                || self.snapshot.selected.hosted_selection != destination.hosted_selection
-                || self.snapshot.selected.model_ref != destination.model_ref
-                || self.snapshot.selected.provider_id != destination.provider_id
-                || self.snapshot.selected.route != destination.route
-            {
-                use bridge_core::summary::SummaryContentStore;
-                let reviewed = session
-                    .reviewed_history(&source, review_current)
-                    .map_err(|_| SafeError {
-                        code: ErrorCode::HistoryIncompatible,
-                        message:
-                            "Review cancelled or history unavailable. Original chat preserved."
-                                .into(),
-                        retryable: false,
-                        recovery: vec![],
-                    })?;
-                if let Some(text) = reviewed {
-                    let id =
-                        crate::summaries::transfer_id(&source).ok_or_else(selection_changed)?;
-                    crate::summaries::ProtectedSummaryFiles::new(&self.base)
-                        .map_err(|_| refused("Protected summary storage unavailable"))?
-                        .write(&id, text.as_bytes())?;
-                }
+            if let Some(text) = reviewed {
+                self.write_context_transfer(&source, &text)?;
             }
             let (candidate, reference) = restored_command_thread_provider_candidate(
                 &baseline.provider,
@@ -438,7 +493,9 @@ impl Control {
             result.error = None;
             return Ok(());
         }
-        if let Some(thread) = source.thread_id.as_ref() {
+        if destination.route == Route::Native
+            && let Some(thread) = source.thread_id.as_ref()
+        {
             let status = session
                 .switch_availability(thread)
                 .map_err(|_| crate::routes::route_unavailable())?;
@@ -494,6 +551,9 @@ impl Control {
             .clone()
             .ok_or_else(|| refused("Local gateway is unavailable"))?;
         source.session_id = Some(SessionId(request.operation_id.0.clone()));
+        if external && let Some(text) = reviewed {
+            self.write_context_transfer(&source, &text)?;
+        }
         let (provider, config) = if external {
             let (candidate, _) = command_thread_provider_candidate(
                 &source,
