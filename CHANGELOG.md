@@ -2,6 +2,20 @@
 
 Release notes follow the changes shipped in each public version.
 
+## 0.1.4
+
+### Chat switching
+
+- Bridge prepares recovered context before switching a saved conversation to an external provider. Automatic preparation is the default and uses a bounded local reconstruction without sending an inference request.
+- In **Settings → Conversation continuity**, choose **Manual confirmation** to review and edit the recovered text before switching. Cancel preserves the original conversation and route.
+- Context preparation shows progress, keeps recovery available from the current chat, and localizes the review and recovery messages in all seven Bridge languages.
+
+### Top-ups
+
+- The payment method selector now matches the Bridge interface in light and dark themes. It supports keyboard navigation and compact windows, preserves the current choice if a pending checkout prevents changes, and respects the payment methods available for your account.
+
+Context recovery still depends on the history available from the installed Codex Desktop build. Browser and source-level checks cover this change; live Desktop inference and payment acceptance require platform verification.
+
 ## 0.1.3
 
 ### Chat switching
