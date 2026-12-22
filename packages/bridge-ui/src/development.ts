@@ -43,6 +43,7 @@ export const previewScenarios = [
   "fork-failed",
   "summary-preparing",
   "summary-preview",
+  "context-review",
   "summary-missing-history",
   "new-chat-failure",
   "stale-balance",
@@ -482,10 +483,25 @@ export class DevelopmentClient implements BridgeClient {
         fail("HISTORY_INCOMPATIBLE");
       else if (c.command === "fork_prepare" && this.scenario.includes("fork-"))
         fail("HISTORY_INCOMPATIBLE");
-      else result.preview = preview(c.payload.destination);
+      else {
+        result.preview = preview(c.payload.destination);
+        if (
+          this.scenario === "context-review" &&
+          c.payload.destination.route !== "native" &&
+          c.payload.context_preparation !== "automatic"
+        )
+          result.preview.summary_id = "synthetic-summary";
+      }
+    } else if (c.command === "context_review_cancel") {
+      this.operations.delete(c.payload.prepared_operation_id);
     } else if (c.command === "route_commit" || c.command === "fork_commit") {
       const prepared = this.operations.get(c.payload.prepared_operation_id);
-      if (!prepared?.preview) fail("INVALID_REQUEST");
+      if (
+        !prepared?.preview ||
+        (prepared.preview.summary_id &&
+          c.payload.context_version !== this.summaryVersion)
+      )
+        fail("INVALID_REQUEST");
       else if (
         Object.values(this.state.boundary).some(Boolean) ||
         this.scenario === "queued-switch"

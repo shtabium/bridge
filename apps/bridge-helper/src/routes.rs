@@ -18,6 +18,7 @@ pub struct Routes {
     pub(crate) session: Option<DesktopUiSession>,
     last_read_failure: Option<&'static str>,
     pub(crate) prepared: HashMap<OperationId, Prepared>,
+    context_reviews: HashMap<OperationId, (Context, Destination, ContextReview)>,
     fresh: HashMap<OperationId, (String, Destination, Option<String>, CredentialRef)>,
     pub(crate) children: HashMap<ThreadId, Destination>,
     pub(crate) native_models: HashMap<ThreadId, String>,
@@ -43,11 +44,25 @@ pub(crate) struct Prepared {
     cleanup: ForkCleanup,
     stop_response: Option<String>,
     credential_ref: Option<CredentialRef>,
+    context_preparation: ContextPreparation,
+    review: Option<ContextReview>,
+}
+pub(crate) struct ContextReview {
+    id: SummaryId,
+    fingerprint: String,
+    force: bool,
+    allow_active: bool,
+}
+pub(crate) enum SwitchContext {
+    Automatic,
+    Reviewed(ContextReview, Option<u32>),
+    Compatible,
 }
 impl Routes {
     pub(crate) fn invalidate_renderer(&mut self) {
         self.session = None;
         self.prepared.clear();
+        self.context_reviews.clear();
         self.fresh.clear();
         // Applying/indeterminate results remain in the durable journal. The
         // destroyed renderer's callbacks cannot authorize a new creation.
@@ -121,6 +136,152 @@ pub(crate) fn session(control: &mut Control) -> Result<DesktopUiSession, SafeErr
             "Desktop attachment unavailable",
         )
     })
+}
+fn history_error() -> SafeError {
+    error(
+        ErrorCode::ContextPreparationFailed,
+        "Context could not be prepared. Original chat preserved.",
+    )
+}
+fn history_fingerprint(history: &bridge_core::summary::ScopedHistory) -> Result<String, SafeError> {
+    serde_json::to_vec(history)
+        .map(|bytes| bridge_storage::securefs::hash(&bytes))
+        .map_err(|_| history_error())
+}
+fn context_source(source: &Context) -> Context {
+    let mut scoped = source.clone();
+    scoped.session_id = None;
+    scoped
+}
+impl Control {
+    fn context_history(
+        &self,
+        session: &mut DesktopUiSession,
+        source: &Context,
+        force: bool,
+        allow_active: bool,
+    ) -> Result<Option<bridge_core::summary::ScopedHistory>, SafeError> {
+        session
+            .portable_history(&context_source(source), force, allow_active)
+            .map_err(|_| history_error())
+    }
+    fn review_preview(
+        &self,
+        session: &mut DesktopUiSession,
+        source: &Context,
+        destination: &Destination,
+        operation: &OperationId,
+        mode: ContextPreparation,
+        allow_active: bool,
+    ) -> Result<Option<(ContextReview, Preview)>, SafeError> {
+        if destination.route == Route::Native || mode == ContextPreparation::Automatic {
+            return Ok(None);
+        }
+        let force = mode == ContextPreparation::ReviewCurrent;
+        let Some(history) = self.context_history(session, source, force, allow_active)? else {
+            return Ok(None);
+        };
+        let id = SummaryId(format!(
+            "context-{}",
+            bridge_storage::securefs::hash(operation.0.as_bytes())
+        ));
+        let content = crate::live_summary::vault(&self.base)?.prepare(
+            id.clone(),
+            &history,
+            crate::live_summary::clock()?,
+        )?;
+        let fingerprint = history_fingerprint(&history)?;
+        Ok(Some((
+            ContextReview {
+                id: id.clone(),
+                fingerprint,
+                force,
+                allow_active,
+            },
+            Preview {
+                source: history.source,
+                destination: destination.clone(),
+                content_transfer: true,
+                restart_required: false,
+                summary_id: Some(id),
+                missing_history: content.gaps,
+                expires_at: Some(content.expires_at.to_string()),
+            },
+        )))
+    }
+    fn discard_context_review(&self, source: &Context, review: &ContextReview) {
+        if let (Ok(mut vault), Ok(now)) = (
+            crate::live_summary::vault(&self.base),
+            crate::live_summary::clock(),
+        ) {
+            let _ = vault.discard(&review.id, &context_source(source), now);
+        }
+    }
+    pub(crate) fn approved_context(
+        &self,
+        session: &mut DesktopUiSession,
+        source: &Context,
+        review: ContextReview,
+        version: Option<u32>,
+    ) -> Result<String, SafeError> {
+        let history = self
+            .context_history(session, source, review.force, review.allow_active)?
+            .ok_or_else(history_error)?;
+        if history_fingerprint(&history)? != review.fingerprint {
+            return Err(error(
+                ErrorCode::ContextChanged,
+                "History changed during review. Review again.",
+            ));
+        }
+        let content = crate::live_summary::vault(&self.base)?.get(
+            &review.id,
+            &history.source,
+            crate::live_summary::clock()?,
+        )?;
+        if Some(content.version) != version {
+            return Err(error(
+                ErrorCode::RevisionConflict,
+                "Context review changed or was not confirmed.",
+            ));
+        }
+        self.discard_context_review(source, &review);
+        Ok(content.text)
+    }
+    pub(crate) fn prepare_local_context(
+        &self,
+        session: &mut DesktopUiSession,
+        source: &Context,
+        allow_active: bool,
+        fallback: bool,
+    ) -> Result<Option<String>, SafeError> {
+        Ok(self
+            .context_history(session, source, fallback, allow_active)?
+            .map(|history| bridge_core::summary::build_summary(&history)))
+    }
+    pub(crate) fn copy_context_transfer(
+        &self,
+        source: &Context,
+        child: &Context,
+    ) -> Result<(), SafeError> {
+        use bridge_core::summary::SummaryContentStore;
+        let source_id = crate::summaries::transfer_id(source).ok_or_else(history_error)?;
+        let child_id = crate::summaries::transfer_id(child).ok_or_else(history_error)?;
+        let mut files = crate::summaries::ProtectedSummaryFiles::new(&self.base)
+            .map_err(|_| history_error())?;
+        let bytes = files.read(&source_id)?;
+        files.write(&child_id, &bytes)
+    }
+    pub(crate) fn write_context_transfer(
+        &self,
+        source: &Context,
+        text: &str,
+    ) -> Result<(), SafeError> {
+        use bridge_core::summary::SummaryContentStore;
+        let id = crate::summaries::transfer_id(source).ok_or_else(history_error)?;
+        crate::summaries::ProtectedSummaryFiles::new(&self.base)
+            .map_err(|_| history_error())?
+            .write(&id, text.as_bytes())
+    }
 }
 impl Control {
     pub(crate) fn refresh_route_selection(&mut self) {
@@ -287,6 +448,13 @@ impl Control {
         source: &Context,
         destination: &Destination,
     ) -> Result<SessionSettings, SafeError> {
+        self.validate_route_destination(destination)?;
+        NativeDesktopProbe::new(session, source.clone())?.fork_baseline()
+    }
+    pub(crate) fn validate_route_destination(
+        &self,
+        destination: &Destination,
+    ) -> Result<(), SafeError> {
         if destination.route == Route::Shtabium {
             self.validate_hosted(destination)?;
         }
@@ -340,7 +508,7 @@ impl Control {
                 ));
             }
         }
-        NativeDesktopProbe::new(session, source.clone())?.fork_baseline()
+        Ok(())
     }
     pub(crate) fn route_command_in_session(
         &mut self,
@@ -427,15 +595,169 @@ impl Control {
                     provider_id: None,
                     model_ref: None,
                 },
+                SwitchContext::Compatible,
             ),
-            Command::RoutePrepare { destination, .. } => {
-                self.switch_saved_thread(request, result, session, source, destination.clone())
+            Command::RoutePrepare {
+                destination,
+                context_preparation,
+            } => {
+                let mode =
+                    context_preparation.unwrap_or(if self.snapshot.selected == *destination {
+                        ContextPreparation::ReviewCurrent
+                    } else {
+                        ContextPreparation::Automatic
+                    });
+                let stable_rebind = self.snapshot.selected.route != Route::Native
+                    && destination.route != Route::Native;
+                if stable_rebind {
+                    self.settle_previous_saved_switches(&source, &request.operation_id)?;
+                }
+                // The native fork review retains ownership of active-turn and
+                // known same-thread refusal choices, including source cleanup.
+                if !stable_rebind
+                    && mode != ContextPreparation::Automatic
+                    && destination.route != Route::Native
+                {
+                    let status = session
+                        .switch_availability(&thread)
+                        .map_err(|_| route_unavailable())?;
+                    if !status.ready
+                        || (self.snapshot.selected.route == Route::Native
+                            && session.saved_provider_override_rejected())
+                    {
+                        return self.switch_saved_thread(
+                            request,
+                            result,
+                            session,
+                            source,
+                            destination.clone(),
+                            SwitchContext::Compatible,
+                        );
+                    }
+                }
+                if let Some((review, preview)) = self.review_preview(
+                    session,
+                    &source,
+                    destination,
+                    &request.operation_id,
+                    mode,
+                    stable_rebind,
+                )? {
+                    let thread = source.thread_id.as_ref().ok_or_else(history_error)?;
+                    if !stable_rebind
+                        && !session
+                            .reserve_context(thread, &request.operation_id)
+                            .map_err(|_| history_error())?
+                    {
+                        self.discard_context_review(&source, &review);
+                        return Err(error(
+                            ErrorCode::TurnBusy,
+                            "Wait for the current response before reviewing context.",
+                        ));
+                    }
+                    self.routes
+                        .context_reviews
+                        .retain(|_, (previous, _, _)| previous.thread_id != source.thread_id);
+                    self.routes.context_reviews.insert(
+                        request.operation_id.clone(),
+                        (source, destination.clone(), review),
+                    );
+                    result.preview = Some(preview);
+                    return Ok(());
+                }
+                self.switch_saved_thread(
+                    request,
+                    result,
+                    session,
+                    source,
+                    destination.clone(),
+                    if mode == ContextPreparation::Automatic {
+                        SwitchContext::Automatic
+                    } else {
+                        SwitchContext::Compatible
+                    },
+                )
+            }
+            Command::RouteCommit {
+                prepared_operation_id,
+                context_version,
+            } => {
+                let (prepared_source, destination, review) = self
+                    .routes
+                    .context_reviews
+                    .remove(prepared_operation_id)
+                    .ok_or_else(|| {
+                        error(
+                            ErrorCode::ContextChanged,
+                            "Context review expired. Review again.",
+                        )
+                    })?;
+                let _ = session.release_context(prepared_operation_id);
+                if prepared_source != source {
+                    self.discard_context_review(&prepared_source, &review);
+                    return Err(error(
+                        ErrorCode::ContextChanged,
+                        "Conversation changed after review.",
+                    ));
+                }
+                self.switch_saved_thread(
+                    request,
+                    result,
+                    session,
+                    source,
+                    destination,
+                    SwitchContext::Reviewed(review, *context_version),
+                )
+            }
+            Command::ContextReviewCancel {
+                prepared_operation_id,
+            } => {
+                if let Some((prepared_source, destination, review)) =
+                    self.routes.context_reviews.remove(prepared_operation_id)
+                {
+                    if prepared_source != source {
+                        self.routes.context_reviews.insert(
+                            prepared_operation_id.clone(),
+                            (prepared_source, destination, review),
+                        );
+                        return Err(error(
+                            ErrorCode::ContextChanged,
+                            "Context review belongs to another conversation.",
+                        ));
+                    }
+                    let _ = session.release_context(prepared_operation_id);
+                    self.discard_context_review(&prepared_source, &review);
+                } else if self
+                    .routes
+                    .prepared
+                    .get(prepared_operation_id)
+                    .is_some_and(|prepared| prepared.source == source && prepared.review.is_some())
+                    && let Some(prepared) = self.routes.prepared.remove(prepared_operation_id)
+                    && let Some(review) = prepared.review
+                {
+                    self.discard_context_review(&source, &review);
+                }
+                Ok(())
             }
             Command::ForkPrepare {
                 destination,
                 cleanup,
                 stop_response,
+                context_preparation,
             } => {
+                let mode = context_preparation.unwrap_or_default();
+                let prepared_review = self.review_preview(
+                    session,
+                    &source,
+                    destination,
+                    &request.operation_id,
+                    mode,
+                    *cleanup == ForkCleanup::Keep,
+                )?;
+                let (review, preview) = match prepared_review {
+                    Some((review, preview)) => (Some(review), Some(preview)),
+                    None => (None, None),
+                };
                 let baseline = self.route_baseline(session, &source, destination)?;
                 self.routes.prepared.insert(
                     request.operation_id.clone(),
@@ -447,9 +769,11 @@ impl Control {
                         stop_response: stop_response.clone(),
                         credential_ref: (destination.route == Route::Development)
                             .then(|| self.developer_credential_ref.clone()),
+                        context_preparation: mode,
+                        review,
                     },
                 );
-                result.preview = Some(Preview {
+                result.preview = Some(preview.unwrap_or(Preview {
                     source,
                     destination: destination.clone(),
                     content_transfer: destination.route != Route::Native,
@@ -457,11 +781,12 @@ impl Control {
                     summary_id: None,
                     missing_history: vec![],
                     expires_at: None,
-                });
+                }));
                 Ok(())
             }
             Command::ForkCommit {
                 prepared_operation_id,
+                context_version,
             } => {
                 let prepared = self
                     .routes
@@ -479,6 +804,24 @@ impl Control {
                         "Conversation changed after preview; source preserved",
                     ));
                 }
+                let prepared_text = if let Some(review) = prepared.review {
+                    Some(self.approved_context(session, &source, review, *context_version)?)
+                } else if prepared.destination.route != Route::Native {
+                    let text = self.prepare_local_context(
+                        session,
+                        &source,
+                        prepared.cleanup == ForkCleanup::Keep,
+                        prepared.context_preparation == ContextPreparation::Automatic,
+                    )?;
+                    if text.is_some()
+                        && prepared.context_preparation != ContextPreparation::Automatic
+                    {
+                        return Err(history_error());
+                    }
+                    text
+                } else {
+                    None
+                };
                 let (address, _) = self
                     .gateway
                     .as_ref()
@@ -541,6 +884,10 @@ impl Control {
                         model.clone(),
                         prepared.credential_ref.clone(),
                     );
+                    if let Some(text) = &prepared_text {
+                        self.write_context_transfer(&source, text)?;
+                        creation.context_transfer = true;
+                    }
                     // The stop choice is scoped to the exact response seen in
                     // the dialog. Never cancel all gateway requests for a thread.
                     if let Some(response) = prepared.stop_response {
@@ -582,6 +929,9 @@ impl Control {
                     if let Some((_, reference)) = candidate {
                         let mut child_context = source.clone();
                         child_context.thread_id = Some(child.thread_id.clone());
+                        if creation.context_transfer {
+                            self.copy_context_transfer(&source, &child_context)?;
+                        }
                         if prepared.destination.route == Route::Shtabium {
                             self.issue_hosted(
                                 child_context.clone(),
@@ -1350,7 +1700,7 @@ impl Control {
                 self.snapshot.engine_acknowledged = false;
                 Ok(())
             }
-            Command::RoutePrepare { destination } => {
+            Command::RoutePrepare { destination, .. } => {
                 if destination.route == Route::Byok {
                     let Some(model_ref) = destination.model_ref.as_ref() else {
                         return Err(error(ErrorCode::InvalidRequest, "Choose a BYOK model"));
@@ -1440,6 +1790,7 @@ impl Control {
             }
             Command::RouteCommit {
                 prepared_operation_id,
+                ..
             } => {
                 let (identity, destination, native_model, credential_ref) = self
                     .routes
@@ -1734,6 +2085,7 @@ mod operation_tests {
             expected_revision: 0,
             command: Command::RouteCommit {
                 prepared_operation_id: OperationId("prepared".into()),
+                context_version: None,
             },
         };
         let mut result = control.store.accept(&request).unwrap();

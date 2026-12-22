@@ -278,18 +278,33 @@ export type Destination = {
   model_ref?: ModelRef;
 };
 export type ForkCleanup = "keep" | "archive" | "delete";
+export type ContextPreparation = "automatic" | "manual" | "review_current";
 export type CheckoutMethod = "rub_hosted" | "crypto_hosted";
 export type Command =
   | { command: "context_get" }
   | { command: "capabilities_get" }
   | { command: "route_get" }
-  | { command: "route_prepare"; payload: { destination: Destination } }
-  | { command: "route_commit"; payload: { prepared_operation_id: OperationId } }
+  | {
+      command: "route_prepare";
+      payload: {
+        destination: Destination;
+        context_preparation?: ContextPreparation;
+      };
+    }
+  | {
+      command: "route_commit";
+      payload: { prepared_operation_id: OperationId; context_version?: number };
+    }
+  | {
+      command: "context_review_cancel";
+      payload: { prepared_operation_id: OperationId };
+    }
   | { command: "return_native" }
   | {
       command: "fork_prepare";
       payload: {
         destination: Destination;
+        context_preparation?: ContextPreparation;
         cleanup: ForkCleanup;
         /**
          * Explicit consent for this one native response. Missing means keep running.
@@ -297,7 +312,10 @@ export type Command =
         stop_response?: string;
       };
     }
-  | { command: "fork_commit"; payload: { prepared_operation_id: OperationId } }
+  | {
+      command: "fork_commit";
+      payload: { prepared_operation_id: OperationId; context_version?: number };
+    }
   | { command: "summary_prepare" }
   | {
       command: "hosted_preferences_set";
@@ -432,6 +450,7 @@ export type ErrorCode =
   | "TURN_BUSY"
   | "AUTH_REQUIRED"
   | "HISTORY_INCOMPATIBLE"
+  | "CONTEXT_PREPARATION_FAILED"
   | "POLICY_EXPIRED"
   | "INSUFFICIENT_BALANCE"
   | "UPSTREAM_UNAVAILABLE"

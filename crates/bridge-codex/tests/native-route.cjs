@@ -174,9 +174,9 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     let syncFocus=async()=>{}, providerBlocked=false;
     const switchReservations = new Set();
     w.__shtabiumInstallProviderAdmission=client=>({engineVersion:client.getAppServerVersion(),hasUnconfirmedRequest:()=>providerBlocked,
-      switchBlocked:async()=>providerBlocked,
+      switchBlocked:async()=>providerBlocked || switchReservations.size>0,
       reserveSwitch:async(_thread,operation,isIdle)=>{
-        if(providerBlocked || !await isIdle())throw Object.assign(Error('Chat is busy'),{admissionBlocked:true});
+        if(providerBlocked || switchReservations.size || !await isIdle())throw Object.assign(Error('Chat is busy'),{admissionBlocked:true});
         switchReservations.add(operation);
         return ()=>switchReservations.delete(operation);
       },syncFocus:async()=>syncFocus(),rememberThread:()=>{},dispose:()=>{},protocol:(_method,params,options,execute)=>execute(options,params),operation:async(method,params,execute,operation)=>{
@@ -627,15 +627,15 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(recovered.thread.turns.length,2);
     assert.ok(JSON.stringify(recovered).includes('older synthetic history'));
     assert.ok(!JSON.stringify(recovered).includes('never-export'));
-    const review=native.reviewPortableHistory('external','original');
-    const modal=w.document.querySelector('dialog');
-    modal.querySelector('textarea').value='edited history';
-    modal.querySelectorAll('button')[1].click();
-    assert.equal(await review,'edited history');
-    const cancelled=native.reviewPortableHistory('external','draft');
-    w.document.querySelector('dialog button').click();
-    assert.equal(await cancelled,null);
-    assert.equal(w.document.querySelector('dialog'),null);
+    history[0].status = 'failed';
+    const failedTurn = await native.portableHistory('external',true,true);
+    assert.ok(failedTurn.thread.turns.some(turn=>turn.status==='failed'),'a failed turn still permits context preparation');
+    history[0].status = 'inProgress';
+    await assert.rejects(native.portableHistory('external'));
+    const activeFork = await native.portableHistory('external',false,true);
+    assert.equal(activeFork.omitted,true);
+    assert.ok(!activeFork.thread.turns.some(turn=>turn.status==='inProgress'));
+    history[0].status = 'completed';
     history[0].items.pop(); paged=false; historyReads=0;
     let stopsBeforeDetach=0;
     rpc.interruptConversation=async()=>{stopsBeforeDetach++;};
@@ -717,6 +717,22 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       await switchResumeGate;
       return originalResumeThread(request);
     };
+    const beforeContextRead = rpc.sendRequest;
+    w.setTimeout=(callback,delay,...args)=>schedule.call(w,callback,delay===8000?15:delay,...args);
+    let completeContextRead;
+    rpc.sendRequest=async(method,params)=>method==='thread/read'
+      ? new Promise(resolve=>{completeContextRead=()=>resolve(beforeContextRead(method,params));})
+      : beforeContextRead(method,params);
+    assert.equal(await native.reserveContext('external','stalled-context-read'),false);
+    completeContextRead();
+    rpc.sendRequest=beforeContextRead;
+    w.setTimeout=schedule;
+    assert.equal((await native.switchAvailability('external')).ready,true,'a timed-out context read cannot retain provider admission');
+    assert.equal(await native.reserveContext('external','cancelled-review'),true);
+    assert.equal((await native.switchAvailability('external')).ready,false);
+    await native.releaseContext('cancelled-review');
+    assert.equal((await native.switchAvailability('external')).ready,true);
+    assert.equal(await native.reserveContext('external','same-id-success'),true);
     const switchingTask=native.switchThread('same-id-success',switchParams);
     const switchRequest=await switchResumeEntered;
     const competingRpc=nativeService.forHost('local');

@@ -73,6 +73,16 @@ impl CredentialSource for VaultSource {
 }
 struct DeveloperSink(Weak<Mutex<Control>>);
 impl MetadataSink for DeveloperSink {
+    fn history_recovery_message(&self) -> String {
+        let language = self.0.upgrade().and_then(|owner| {
+            owner
+                .lock()
+                .ok()
+                .map(|control| crate::language::read(&control.base))
+        });
+        crate::language::history_recovery_message(language.as_ref())
+    }
+
     fn reviewed_context(&self, request: &FrozenRequest) -> Option<String> {
         use bridge_core::summary::SummaryContentStore;
         let owner = self.0.upgrade()?;

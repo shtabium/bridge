@@ -266,6 +266,17 @@ impl ThreadScopedResolver {
         staged.retain(|old| &old.context != context);
         Ok(())
     }
+    pub fn rebind_is_committed(&self, context: &Context) -> Result<bool, ErrorCode> {
+        let bindings = self
+            .bindings
+            .lock()
+            .map_err(|_| ErrorCode::OperationIndeterminate)?;
+        Ok(bindings.values().any(|entry| {
+            !entry.staged
+                && same_scope(&entry.binding.context, context)
+                && entry.binding.context.session_id == context.session_id
+        }))
+    }
     /// Refresh only future admissions. Resolved requests own immutable clones.
     /// A missing/restricted policy suspends the binding without issuing a key.
     pub fn refresh_managed(
@@ -635,6 +646,24 @@ mod tests {
             supports_websockets: false,
         }
     }
+    #[test]
+    fn rebind_receipt_is_visible_only_after_the_new_session_commits() {
+        let resolver = ThreadScopedResolver::default();
+        let mut original = binding();
+        original.context.session_id = Some(SessionId("original".into()));
+        resolver.issue(original.clone(), &probe()).unwrap();
+        let mut next = original.clone();
+        next.context.session_id = Some(SessionId("new-route".into()));
+        let context = next.context.clone();
+        resolver.stage_rebind(&context).unwrap();
+        resolver.issue(next, &probe()).unwrap();
+        assert!(!resolver.rebind_is_committed(&context).unwrap());
+        assert!(resolver.rebind_is_committed(&original.context).unwrap());
+        resolver.finish_rebind(&context).unwrap();
+        assert!(resolver.rebind_is_committed(&context).unwrap());
+        assert!(!resolver.rebind_is_committed(&original.context).unwrap());
+    }
+
     #[test]
     fn rebind_keeps_cached_engine_bearer_and_frozen_inflight_route() {
         let resolver = ThreadScopedResolver::default();

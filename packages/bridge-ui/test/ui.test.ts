@@ -1561,6 +1561,73 @@ test("review context explicitly prepares the current saved route", async () => {
   }
 });
 
+test("automatic context preparation commits without a review dialog", async () => {
+  const x = setup("context-review");
+  try {
+    await tick();
+    const invoke = x.client.invoke.bind(x.client);
+    x.client.invoke = async (request) => {
+      if (request.command.command === "route_prepare")
+        assert.equal(request.command.payload.context_preparation, "automatic");
+      return invoke(request);
+    };
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    await tick();
+    assert.equal(x.root.querySelector(".context-review"), null);
+    assert.equal(x.client.state.selected.route, "shtabium");
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
+test("manual context review keeps the original route until edited context is confirmed", async () => {
+  const x = setup("context-review");
+  try {
+    await tick();
+    click(x.root, "Settings");
+    x.root
+      .querySelector<HTMLButtonElement>(
+        '[role=combobox][aria-label="Context preparation"]',
+      )!
+      .click();
+    x.root
+      .querySelector<HTMLButtonElement>('[role=option][data-value="manual"]')!
+      .click();
+    click(x.root, "Back");
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    await tick();
+    const review = x.root.querySelector<HTMLDialogElement>(".context-review")!;
+    assert.ok(review?.open);
+    assert.equal(x.client.state.selected.route, "native");
+    click(x.root, "Cancel");
+    await tick();
+    assert.equal(x.root.querySelector(".context-review"), null);
+    assert.equal(x.client.state.selected.route, "native");
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    await tick();
+    const editor = x.root.querySelector<HTMLTextAreaElement>(
+      ".context-review textarea",
+    )!;
+    editor.value = "Reviewed synthetic context";
+    editor.dispatchEvent(new x.window.Event("input") as unknown as Event);
+    click(x.root, "Continue switching");
+    await tick();
+    await tick();
+    assert.equal(x.client.state.selected.route, "shtabium");
+    assert.equal(
+      (await x.client.readSummaryPreview("synthetic-summary")).text,
+      "Reviewed synthetic context",
+    );
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
+
 test("same-thread route attempt commits without a confirmation modal; native controls survive", async () => {
   const x = setup();
   await tick();
@@ -1907,10 +1974,19 @@ test("hosted top-up validates USD and permits switching to RUB with a fresh amou
       );
     }
     assert.equal(requests, 1);
-    const method = x.root.querySelector<HTMLSelectElement>(".dialog select")!;
-    assert.equal(method.value, "USD");
-    method.value = "RUB";
-    method.dispatchEvent(new x.window.Event("change") as unknown as Event);
+    const method = x.root.querySelector<HTMLButtonElement>(
+      ".topup-method [role=combobox]",
+    )!;
+    method.click();
+    assert.equal(
+      x.root
+        .querySelector('[role=option][data-value="USD"]')
+        ?.getAttribute("aria-selected"),
+      "true",
+    );
+    x.root
+      .querySelector<HTMLButtonElement>('[role=option][data-value="RUB"]')!
+      .click();
     assert.equal(amount.value, "");
     assert.match(x.root.querySelector(".topup-presets")!.textContent!, /₽/);
     assert.equal(x.client.state.selected.route, "native");
