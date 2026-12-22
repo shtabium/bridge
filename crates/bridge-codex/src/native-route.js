@@ -1636,19 +1636,36 @@
     },
     async reserveContext(thread, operation) {
       if (!providerAdmission || contextReservations.has(operation)) return false;
+      let accepting = true, timer;
+      // Both the global admission lock and its read-only observations must
+      // settle before the surrounding CDP deadline. A late acquisition must
+      // never leave a reservation behind for a rejected helper operation.
+      const deadline = new Promise(resolve => {
+        timer = setTimeout(() => { accepting = false; resolve(null); }, 8000);
+      });
       try {
         const rpc = shared.rpcGetter(globalScope(), 'local');
-        const release = await providerAdmission.reserveSwitch(thread, operation, async () => {
-          if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) return false;
-          const native = await rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false});
-          const local = await rpc.getConversation(thread);
+        const acquisition = providerAdmission.reserveSwitch(thread, operation, async () => {
+          if (!accepting || threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) return false;
+          const observed = await Promise.race([
+            Promise.all([rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false}), rpc.getConversation(thread)]),
+            deadline
+          ]);
+          if (!accepting || !observed) return false;
+          const [native, local] = observed;
           return native?.thread?.id === thread && threadAt(globalScope().get(shared.routeAtom)?.pathname) === thread && switchAvailability(native.thread,local).ready;
-        });
+        }).then(async release => {
+          if (!accepting || !alive || disposalRequested) { await release(); return null; }
+          return release;
+        }, () => null);
+        const release = await Promise.race([acquisition, deadline]);
+        if (!release) return false;
         if (!alive || disposalRequested) { await release(); return false; }
-        const timer = setTimeout(()=>void releaseContextReservation(operation),130000);
-        contextReservations.set(operation,{thread, release, timer});
+        const expiry = setTimeout(()=>void releaseContextReservation(operation),130000);
+        contextReservations.set(operation,{thread, release, timer:expiry});
         return true;
       } catch { return false; }
+      finally { accepting = false; clearTimeout(timer); }
     },
     async releaseContext(operation) { await releaseContextReservation(operation); return true; },
     async portableHistory(thread, reviewCurrent = false, allowActive = false) {

@@ -1366,6 +1366,12 @@ if self.attachments.iter().any(|a|!a.active.load(Ordering::SeqCst)&&a.owns_ui())
             if let Ok(Some(result)) = self.reconcile_fork_cleanup(operation_id) {
                 return Ok(result);
             }
+            if let Some(result) = self
+                .reconcile_unjournaled_saved_switch(operation_id)
+                .map_err(|_| "Checking the saved provider switch")?
+            {
+                return Ok(result);
+            }
             let stored = self
                 .store
                 .get(operation_id)

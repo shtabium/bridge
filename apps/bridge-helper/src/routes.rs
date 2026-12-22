@@ -448,6 +448,13 @@ impl Control {
         source: &Context,
         destination: &Destination,
     ) -> Result<SessionSettings, SafeError> {
+        self.validate_route_destination(destination)?;
+        NativeDesktopProbe::new(session, source.clone())?.fork_baseline()
+    }
+    pub(crate) fn validate_route_destination(
+        &self,
+        destination: &Destination,
+    ) -> Result<(), SafeError> {
         if destination.route == Route::Shtabium {
             self.validate_hosted(destination)?;
         }
@@ -501,7 +508,7 @@ impl Control {
                 ));
             }
         }
-        NativeDesktopProbe::new(session, source.clone())?.fork_baseline()
+        Ok(())
     }
     pub(crate) fn route_command_in_session(
         &mut self,
@@ -600,9 +607,17 @@ impl Control {
                     } else {
                         ContextPreparation::Automatic
                     });
+                let stable_rebind = self.snapshot.selected.route != Route::Native
+                    && destination.route != Route::Native;
+                if stable_rebind {
+                    self.settle_previous_saved_switches(&source, &request.operation_id)?;
+                }
                 // The native fork review retains ownership of active-turn and
                 // known same-thread refusal choices, including source cleanup.
-                if mode != ContextPreparation::Automatic && destination.route != Route::Native {
+                if !stable_rebind
+                    && mode != ContextPreparation::Automatic
+                    && destination.route != Route::Native
+                {
                     let status = session
                         .switch_availability(&thread)
                         .map_err(|_| route_unavailable())?;
@@ -626,12 +641,13 @@ impl Control {
                     destination,
                     &request.operation_id,
                     mode,
-                    false,
+                    stable_rebind,
                 )? {
                     let thread = source.thread_id.as_ref().ok_or_else(history_error)?;
-                    if !session
-                        .reserve_context(thread, &request.operation_id)
-                        .map_err(|_| history_error())?
+                    if !stable_rebind
+                        && !session
+                            .reserve_context(thread, &request.operation_id)
+                            .map_err(|_| history_error())?
                     {
                         self.discard_context_review(&source, &review);
                         return Err(error(

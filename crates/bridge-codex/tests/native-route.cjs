@@ -627,6 +627,9 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(recovered.thread.turns.length,2);
     assert.ok(JSON.stringify(recovered).includes('older synthetic history'));
     assert.ok(!JSON.stringify(recovered).includes('never-export'));
+    history[0].status = 'failed';
+    const failedTurn = await native.portableHistory('external',true,true);
+    assert.ok(failedTurn.thread.turns.some(turn=>turn.status==='failed'),'a failed turn still permits context preparation');
     history[0].status = 'inProgress';
     await assert.rejects(native.portableHistory('external'));
     const activeFork = await native.portableHistory('external',false,true);
@@ -714,6 +717,17 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       await switchResumeGate;
       return originalResumeThread(request);
     };
+    const beforeContextRead = rpc.sendRequest;
+    w.setTimeout=(callback,delay,...args)=>schedule.call(w,callback,delay===8000?15:delay,...args);
+    let completeContextRead;
+    rpc.sendRequest=async(method,params)=>method==='thread/read'
+      ? new Promise(resolve=>{completeContextRead=()=>resolve(beforeContextRead(method,params));})
+      : beforeContextRead(method,params);
+    assert.equal(await native.reserveContext('external','stalled-context-read'),false);
+    completeContextRead();
+    rpc.sendRequest=beforeContextRead;
+    w.setTimeout=schedule;
+    assert.equal((await native.switchAvailability('external')).ready,true,'a timed-out context read cannot retain provider admission');
     assert.equal(await native.reserveContext('external','cancelled-review'),true);
     assert.equal((await native.switchAvailability('external')).ready,false);
     await native.releaseContext('cancelled-review');

@@ -61,6 +61,50 @@ mod tests {
     }
 
     #[test]
+    fn a_lost_saved_provider_prepare_without_a_native_receipt_releases_retry() {
+        let root = tempfile::tempdir().unwrap();
+        let mut control = Control::open(root.path().into(), false).unwrap();
+        let thread = ThreadId("source".into());
+        let operation = OperationId("lost-provider-change".into());
+        let mut destination = control.snapshot.selected.clone();
+        destination.route = Route::Byok;
+        let request = MutationEnvelope {
+            api_version: 1,
+            operation_id: operation.clone(),
+            context: control.snapshot.context.clone(),
+            expected_visible_thread: Some(thread),
+            expected_visible_composer: None,
+            expected_revision: control.snapshot.revision,
+            command: Command::RoutePrepare {
+                destination,
+                context_preparation: Some(ContextPreparation::Automatic),
+            },
+        };
+        let mut result = control.store.accept(&request).unwrap();
+        result.state = OperationState::Indeterminate;
+        control.store.store(&result).unwrap();
+        let recovered = control
+            .reconcile_unjournaled_saved_switch(&operation)
+            .unwrap()
+            .unwrap();
+        assert_eq!(recovered.state, OperationState::Failed);
+        assert_eq!(
+            recovered.error.unwrap().code,
+            ErrorCode::OperationNotAccepted
+        );
+        assert_eq!(
+            control.store.get(&operation).unwrap().unwrap().state,
+            OperationState::Failed
+        );
+        assert!(
+            control
+                .reconcile_unjournaled_saved_switch(&operation)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
     fn pending_switch_survives_restart_and_blocks_fork_for_only_its_source() {
         let root = tempfile::tempdir().unwrap();
         let mut control = Control::open(root.path().into(), false).unwrap();
@@ -356,6 +400,21 @@ impl Control {
                 None,
             );
         }
+        // A Bridge-bound conversation already has a stable native provider.
+        // Its model/provider change is an atomic gateway rebind for future
+        // admissions, so it must not depend on native resume availability or
+        // an idle response. Existing admitted requests retain their binding.
+        if self.snapshot.selected.route != Route::Native {
+            let text = self.prepare_switch_context(session, &source, context, true)?;
+            return self.switch_saved_thread_inner(
+                request,
+                result,
+                session,
+                source,
+                destination,
+                text,
+            );
+        }
         if self.snapshot.selected.route == Route::Native
             && session.saved_provider_override_rejected()
         {
@@ -385,36 +444,44 @@ impl Control {
             return Err(admission_blocked());
         }
         let outcome = (|| {
-            let text = match context {
-                routes::SwitchContext::Automatic => {
-                    self.prepare_local_context(session, &source, false, true)?
-                }
-                routes::SwitchContext::Reviewed(review, version) => {
-                    Some(self.approved_context(session, &source, review, version)?)
-                }
-                routes::SwitchContext::Compatible => {
-                    if self
-                        .prepare_local_context(session, &source, false, false)?
-                        .is_some()
-                    {
-                        return Err(SafeError {
-                            code: ErrorCode::ContextChanged,
-                            message:
-                                "Context changed during preparation. Switch again to review it."
-                                    .into(),
-                            retryable: false,
-                            recovery: vec![],
-                        });
-                    }
-                    None
-                }
-            };
+            let text = self.prepare_switch_context(session, &source, context, false)?;
             self.switch_saved_thread_inner(request, result, session, source, destination, text)
         })();
         // If a native switch started, its receipt adopted the reservation and
         // owns release through rollback or verified commit. Otherwise release here.
         let _ = session.release_context(&request.operation_id);
         outcome
+    }
+    fn prepare_switch_context(
+        &self,
+        session: &mut DesktopUiSession,
+        source: &Context,
+        context: routes::SwitchContext,
+        allow_active: bool,
+    ) -> Result<Option<String>, SafeError> {
+        match context {
+            routes::SwitchContext::Automatic => {
+                self.prepare_local_context(session, source, allow_active, true)
+            }
+            routes::SwitchContext::Reviewed(review, version) => self
+                .approved_context(session, source, review, version)
+                .map(Some),
+            routes::SwitchContext::Compatible => {
+                if self
+                    .prepare_local_context(session, source, allow_active, false)?
+                    .is_some()
+                {
+                    return Err(SafeError {
+                        code: ErrorCode::ContextChanged,
+                        message: "Context changed during preparation. Switch again to review it."
+                            .into(),
+                        retryable: false,
+                        recovery: vec![],
+                    });
+                }
+                Ok(None)
+            }
+        }
     }
     fn switch_saved_thread_inner(
         &mut self,
@@ -425,11 +492,9 @@ impl Control {
         destination: Destination,
         reviewed: Option<String>,
     ) -> Result<(), SafeError> {
-        let baseline = self.route_baseline(session, &source, &destination)?;
-        let selected = session
+        let (selected, selected_provider, _) = session
             .visible_conversation()
-            .map_err(|_| crate::routes::route_unavailable())?
-            .0;
+            .map_err(|_| routes::route_unavailable())?;
         if selected.thread_id != source.thread_id {
             return Err(selection_changed());
         }
@@ -439,6 +504,11 @@ impl Control {
         // can keep using that same Bridge provider identity; creating another
         // native fork here would lose the very continuity we are preserving.
         if self.snapshot.selected.route != Route::Native && destination.route != Route::Native {
+            self.validate_route_destination(&destination)?;
+            if !selected_provider.starts_with("shtabium_bridge_thread_") {
+                return Err(selection_changed());
+            }
+
             let thread = source
                 .thread_id
                 .as_ref()
@@ -452,21 +522,34 @@ impl Control {
                 self.write_context_transfer(&source, &text)?;
             }
             let (candidate, reference) = restored_command_thread_provider_candidate(
-                &baseline.provider,
+                &selected_provider,
                 address.port(),
                 &std::env::current_exe().map_err(|_| refused("Bridge executable unavailable"))?,
             )?;
             self.ensure_thread_provider(&candidate)?;
             self.scoped_resolver
                 .stage_rebind(&source)
-                .map_err(|_| uncertain("Switch credentials require reconciliation"))?;
-            if let Err(error) = self.issue_route(
+                .map_err(|_| SafeError {
+                    code: ErrorCode::ConfigConflict,
+                    message: "Provider binding is busy. Retry the switch.".into(),
+                    retryable: true,
+                    recovery: vec![Recovery::RefreshContext],
+                })?;
+            if let Err(mut error) = self.issue_route(
                 source.clone(),
                 &destination,
                 &reference,
                 self.developer_credential_ref.clone(),
             ) {
-                let _ = self.scoped_resolver.finish_switch(&source, false);
+                self.scoped_resolver
+                    .finish_switch(&source, false)
+                    .map_err(|_| uncertain("Checking the original provider binding"))?;
+                if error.code == ErrorCode::OperationIndeterminate {
+                    error.code = ErrorCode::UpstreamUnavailable;
+                    error.message = "The provider switch was rolled back. Retry the switch.".into();
+                    error.retryable = true;
+                    error.recovery = vec![Recovery::RefreshContext];
+                }
                 return Err(error);
             }
             if let Err(error) = self.persist_route(
@@ -493,6 +576,7 @@ impl Control {
             result.error = None;
             return Ok(());
         }
+        let baseline = self.route_baseline(session, &source, &destination)?;
         if destination.route == Route::Native
             && let Some(thread) = source.thread_id.as_ref()
         {
@@ -775,6 +859,141 @@ impl Control {
         {
             session.retire_thread_switch(&result.operation_id);
         }
+    }
+    pub(crate) fn settle_previous_saved_switches(
+        &mut self,
+        source: &Context,
+        operation: &OperationId,
+    ) -> Result<(), SafeError> {
+        for pending in self.store.reconcile_pending()? {
+            if pending.operation_id == *operation {
+                continue;
+            }
+            let Some(original) = self.store.request(&pending.operation_id)? else {
+                continue;
+            };
+            if original.expected_visible_thread == source.thread_id
+                && original.context.installation_id == source.installation_id
+                && original.context.host_id == source.host_id
+            {
+                self.reconcile_unjournaled_saved_switch(&pending.operation_id)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Saved route preparation is read-only until a native switch journal or
+    /// a durable replacement binding is written. A lost reply before either
+    /// point must not keep the panel indefinitely in Check again.
+    pub(crate) fn reconcile_unjournaled_saved_switch(
+        &mut self,
+        operation: &OperationId,
+    ) -> Result<Option<OperationResult>, SafeError> {
+        let Some(mut result) = self.store.get(operation)? else {
+            return Ok(None);
+        };
+        if matches!(
+            result.state,
+            OperationState::Committed | OperationState::Failed | OperationState::Cancelled
+        ) {
+            return Ok(None);
+        }
+        let Some(original) = self.store.request(operation)? else {
+            return Ok(None);
+        };
+        let Some(thread) = original.expected_visible_thread else {
+            return Ok(None);
+        };
+        if !matches!(&original.command, Command::RoutePrepare { destination, .. } if destination.route != Route::Native)
+            && !matches!(
+                &original.command,
+                Command::RouteCommit {
+                    context_version: Some(_),
+                    ..
+                }
+            )
+        {
+            return Ok(None);
+        }
+        // Native switches and operation aliases are reconciled by their own
+        // durable receipts first. Never retire one based on a missing reply.
+        if self
+            .store
+            .metadata("thread_switch", &operation.0)?
+            .is_some()
+            || self
+                .store
+                .metadata("thread_switch_lookup", &operation.0)?
+                .is_some()
+        {
+            return Ok(None);
+        }
+        let mut source = original.context;
+        if source.installation_id != self.snapshot.context.installation_id
+            || source.host_id != self.snapshot.context.host_id
+        {
+            return Ok(None);
+        }
+        source.thread_id = Some(thread.clone());
+        source.session_id = Some(SessionId(operation.0.clone()));
+        let key = format!(
+            "{}:{}:{}",
+            source.installation_id.0, source.host_id.0, thread.0
+        );
+        let binding = self
+            .store
+            .metadata("route_binding", &key)?
+            .map(serde_json::from_value::<bridge_storage::MetadataRecord>)
+            .transpose()
+            .map_err(|_| uncertain("Saved route binding is unreadable"))?;
+        if let Some(bridge_storage::MetadataRecord::RouteBinding {
+            context,
+            destination,
+            ..
+        }) = binding
+            && context.session_id == source.session_id
+        {
+            if !self
+                .scoped_resolver
+                .rebind_is_committed(&context)
+                .map_err(|_| uncertain("Checking the saved provider binding"))?
+            {
+                self.scoped_resolver
+                    .finish_rebind(&context)
+                    .map_err(|_| uncertain("Checking the saved provider binding"))?;
+            }
+            self.routes
+                .children
+                .insert(thread.clone(), destination.clone());
+            if self.snapshot.visible.thread_id.as_ref() == Some(&thread) {
+                self.snapshot.selected = destination.clone();
+                self.snapshot.desired = destination;
+                self.snapshot.engine_acknowledged = true;
+                self.snapshot.observed_route = None;
+            }
+            result.state = OperationState::Committed;
+            result.error = None;
+        } else {
+            self.scoped_resolver
+                .finish_switch(&source, false)
+                .map_err(|_| uncertain("Checking the original provider binding"))?;
+            if let Some(session) = self.routes.session.as_mut() {
+                let _ = session.release_context(operation);
+            }
+            result.state = OperationState::Failed;
+            result.error = Some(SafeError {
+                code: ErrorCode::OperationNotAccepted,
+                message: "Bridge did not commit this provider switch. Choose the provider again."
+                    .into(),
+                retryable: true,
+                recovery: vec![Recovery::RefreshContext],
+            });
+        }
+        self.store.store(&result)?;
+        result.context = self.snapshot.context.clone();
+        result.revision = self.snapshot.revision;
+        result.snapshot = Some(self.snapshot.clone());
+        Ok(Some(result))
     }
     pub(crate) fn reconcile_thread_switch(
         &mut self,
