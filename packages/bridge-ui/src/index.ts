@@ -2470,6 +2470,7 @@ export function mountBridgeUI(
     change: (value: string) => void,
     disabled = false,
     compact = false,
+    canChange?: (value: string) => boolean,
   ) {
     const field = el("div");
     field.className = "picker";
@@ -2632,6 +2633,7 @@ export function mountBridgeUI(
         () => {
           closePicker?.();
           trigger.focus();
+          if (canChange && !canChange(option.value)) return;
           if (readText(name) !== "Language") {
             value = option.value;
             selected = option;
@@ -8479,9 +8481,9 @@ export function mountBridgeUI(
     let manualRail = false;
     let rail: "RUB" | "USD" = "USD";
     let hosted: HostedCheckout | undefined;
-    const method = el("select");
+    const method = el("div");
+    method.className = "topup-method";
     method.hidden = true;
-    method.setAttribute("aria-label", t("checkout.method"));
     let rubPresets: { amountUsd: string }[] = [];
     let usdEnabled: boolean | undefined;
     let usdLimits: { min: string; max: string } | undefined;
@@ -9190,16 +9192,6 @@ export function mountBridgeUI(
         rubPresets = (policy.rub_amount_options ?? []).map((o) => ({
           amountUsd: o.amountRub,
         }));
-        method.replaceChildren();
-        for (const [value, label] of [
-          ["RUB", t("checkout.rubMethod")],
-          ["USD", t("checkout.usdtMethod")],
-        ] as const) {
-          const opt = el("option", label);
-          opt.value = value;
-          opt.disabled = value === "USD" ? !enabled : !policy.rub_enabled;
-          method.append(opt);
-        }
         const beforeRail = rail;
         if (!manualRail)
           rail = (policy.prefer_rub ?? preferRub()) ? "RUB" : "USD";
@@ -9214,21 +9206,46 @@ export function mountBridgeUI(
               (_, i) => policy.rub_amount_options?.[i]?.basedOnUsd === "20",
             )?.amountUsd ??
             "";
-        method.value = rail;
         if (hosted && !hosted.journal) hosted.currency = rail;
-        method.onchange = () => {
-          const selected = method.value === "RUB" ? "RUB" : "USD";
-          if (!checkout?.changeCurrency(selected)) {
-            method.value = rail;
-            return;
-          }
-          manualRail = true;
-          rail = selected;
-          topUpAmount = "";
-          testPayment.hidden =
-            rail === "RUB" || policy.beta_payment_enabled !== true;
-          renderAmounts();
-        };
+        closePicker?.();
+        method.replaceChildren(
+          picker(
+            () => t("checkout.method"),
+            rail,
+            [
+              {
+                value: "RUB",
+                get label() {
+                  return t("checkout.rubMethod");
+                },
+                detail: "",
+                disabled: !policy.rub_enabled,
+              },
+              {
+                value: "USD",
+                get label() {
+                  return t("checkout.usdtMethod");
+                },
+                detail: "",
+                disabled: !enabled,
+              },
+            ],
+            (value) => {
+              manualRail = true;
+              rail = value === "RUB" ? "RUB" : "USD";
+              topUpAmount = "";
+              testPayment.hidden =
+                rail === "RUB" || policy.beta_payment_enabled !== true;
+              renderAmounts();
+            },
+            false,
+            true,
+            (value) =>
+              value !== rail &&
+              checkout?.changeCurrency(value === "RUB" ? "RUB" : "USD") ===
+                true,
+          ),
+        );
         testPayment.hidden =
           rail === "RUB" || policy.beta_payment_enabled !== true;
         bindText(testPayment, () =>

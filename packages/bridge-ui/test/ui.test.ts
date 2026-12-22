@@ -1974,10 +1974,19 @@ test("hosted top-up validates USD and permits switching to RUB with a fresh amou
       );
     }
     assert.equal(requests, 1);
-    const method = x.root.querySelector<HTMLSelectElement>(".dialog select")!;
-    assert.equal(method.value, "USD");
-    method.value = "RUB";
-    method.dispatchEvent(new x.window.Event("change") as unknown as Event);
+    const method = x.root.querySelector<HTMLButtonElement>(
+      ".topup-method [role=combobox]",
+    )!;
+    method.click();
+    assert.equal(
+      x.root
+        .querySelector('[role=option][data-value="USD"]')
+        ?.getAttribute("aria-selected"),
+      "true",
+    );
+    x.root
+      .querySelector<HTMLButtonElement>('[role=option][data-value="RUB"]')!
+      .click();
     assert.equal(amount.value, "");
     assert.match(x.root.querySelector(".topup-presets")!.textContent!, /₽/);
     assert.equal(x.client.state.selected.route, "native");
