@@ -3840,13 +3840,8 @@ export function mountBridgeUI(
     latest.error?.code === "OPERATION_INDETERMINATE" &&
     latest.error.recovery.includes("review_conflict");
   const switchNeedsManualCheck = () =>
-    requiresSwitchReview() ||
-    (!!pending &&
-      reconciliationAttempts >=
-        (pendingCommand &&
-        ["fork_prepare", "fork_commit"].includes(pendingCommand.command)
-          ? 12
-          : 5) &&
+    !!pending &&
+    reconciliationAttempts >= 30 &&
       !!pendingCommand &&
       [
         "route_prepare",
@@ -3854,7 +3849,7 @@ export function mountBridgeUI(
         "return_native",
         "fork_prepare",
         "fork_commit",
-      ].includes(pendingCommand.command));
+      ].includes(pendingCommand.command);
   const switchReviewMessage = () => {
     if (!requiresSwitchReview())
       return t("message.the.outcome.could.not.be.confirmed");
@@ -3866,7 +3861,7 @@ export function mountBridgeUI(
   let logoutRequest: MutationEnvelope | null = null;
   let lifecycleEpoch = 0;
   function scheduleReconciliation() {
-    if (!pending || disposed || reconciliationTimer || switchNeedsManualCheck())
+    if (!pending || disposed || reconciliationTimer)
       return;
     reconciliationTimer = setTimeout(() => {
       reconciliationTimer = null;

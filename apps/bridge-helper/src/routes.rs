@@ -561,7 +561,7 @@ impl Control {
         }
         if matches!(
             &request.command,
-            Command::ReturnNative | Command::RoutePrepare { .. }
+            Command::ReturnNative | Command::RoutePrepare { .. } | Command::ForkPrepare { .. }
         ) {
             if let Some(original) = self.pending_thread_switch(&source, &request.operation_id)? {
                 // After reinjection this button may be the first new UI action.
