@@ -806,7 +806,12 @@ impl Control {
                 }
                 let prepared_text = if let Some(review) = prepared.review {
                     Some(self.approved_context(session, &source, review, *context_version)?)
-                } else if prepared.destination.route != Route::Native {
+                } else if prepared.destination.route != Route::Native
+                    && !prepared.baseline.native_fork
+                {
+                    // Native fork already carries the source rollout into the
+                    // child. Do not read and summarize a long tool transcript
+                    // just to recreate history that Desktop already inherited.
                     let text = self.prepare_local_context(
                         session,
                         &source,

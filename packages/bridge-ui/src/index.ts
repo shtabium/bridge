@@ -4649,30 +4649,25 @@ export function mountBridgeUI(
         snapshot?.visible.thread_id !== null &&
         snapshot?.selected.route === "native" &&
         target.route !== "native";
+      if (directAdapterFork) {
+        // The explicit fork review is the switch for a saved native chat.
+        // Do not enter same-thread preparation or expose a context preview.
+        forkOffer(target);
+        return null;
+      }
       const preferenceScope = routingPreferenceScope;
       const navigation = navigationVersion;
       notice = t("history.checking");
       const result = await invoke(
-        directAdapterFork
-          ? {
-              command: "fork_prepare",
-              payload: {
-                destination: target,
-                context_preparation: reviewCurrent
-                  ? "review_current"
-                  : contextPreparation,
-                cleanup: "keep",
-              },
-            }
-          : {
-              command: "route_prepare",
-              payload: {
-                destination: target,
-                context_preparation: reviewCurrent
-                  ? "review_current"
-                  : contextPreparation,
-              },
-            },
+        {
+          command: "route_prepare",
+          payload: {
+            destination: target,
+            context_preparation: reviewCurrent
+              ? "review_current"
+              : contextPreparation,
+          },
+        },
         false,
         automatic,
       );
@@ -4692,10 +4687,9 @@ export function mountBridgeUI(
           ? await confirmPreparedContext(result, navigation)
           : undefined;
         if (contextVersion === null) return null;
-        if (directAdapterFork) forkTargets.set(result.operation_id, target);
         const committed = await invoke(
           {
-            command: directAdapterFork ? "fork_commit" : "route_commit",
+            command: "route_commit",
             payload: {
               prepared_operation_id: result.operation_id,
               ...(contextVersion !== undefined
@@ -4847,12 +4841,14 @@ export function mountBridgeUI(
     stopResponse?: string,
   ) {
     if (snapshot?.visible.thread_id !== source) return;
+    const nativeAdapterFork =
+      snapshot.selected.route === "native" && target.route !== "native";
     const prepared = await invoke({
       command: "fork_prepare",
       payload: {
         destination: target,
         cleanup,
-        context_preparation: contextPreparation,
+        context_preparation: nativeAdapterFork ? "automatic" : contextPreparation,
         ...(stopResponse ? { stop_response: stopResponse } : {}),
       },
     });

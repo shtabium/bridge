@@ -1675,7 +1675,7 @@ test("same-thread route attempt commits without a confirmation modal; native con
   assert.equal(x.quota.querySelectorAll("button").length, 1);
   x.ui.dispose();
 });
-test("a saved native chat enters the Bridge adapter through one kept fork", async () => {
+test("a saved native chat enters the Bridge adapter through one confirmed fork", async () => {
   const x = setup();
   try {
     x.client.state.visible = {
@@ -1694,6 +1694,9 @@ test("a saved native chat enters the Bridge adapter through one kept fork", asyn
     };
     click(x.root, "Switch to Shtabium");
     await tick();
+    assert.ok(x.root.querySelector(".fork-review"));
+    assert.equal(x.root.querySelector(".context-review"), null);
+    click(x.root, "Create fork");
     await tick();
     assert.deepEqual(commands, ["fork_prepare", "fork_commit"]);
     assert.equal(x.client.state.selected.route, "shtabium");
