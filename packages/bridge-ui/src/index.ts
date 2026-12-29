@@ -4643,19 +4643,41 @@ export function mountBridgeUI(
     const target = structuredClone(targetOverride ?? destination());
     const attempt = async () => {
       const fresh = isFreshComposer();
+      // A saved native chat cannot be safely rebound in place on the current
+      // Desktop engine. Moving to the Bridge adapter is an explicit
+      // continuity change, so make the operation a native fork immediately
+      // and keep the source.
+      // This avoids the resume/history-confirmation path that can leave a
+      // switch indeterminate after detaching the original chat.
+      const directAdapterFork =
+        !fresh &&
+        snapshot?.visible.thread_id !== null &&
+        snapshot?.selected.route === "native" &&
+        target.route !== "native";
       const preferenceScope = routingPreferenceScope;
       const navigation = navigationVersion;
       notice = t("history.checking");
       const result = await invoke(
-        {
-          command: "route_prepare",
-          payload: {
-            destination: target,
-            context_preparation: reviewCurrent
-              ? "review_current"
-              : contextPreparation,
-          },
-        },
+        directAdapterFork
+          ? {
+              command: "fork_prepare",
+              payload: {
+                destination: target,
+                context_preparation: reviewCurrent
+                  ? "review_current"
+                  : contextPreparation,
+                cleanup: "keep",
+              },
+            }
+          : {
+              command: "route_prepare",
+              payload: {
+                destination: target,
+                context_preparation: reviewCurrent
+                  ? "review_current"
+                  : contextPreparation,
+              },
+            },
         false,
         automatic,
       );
@@ -4675,9 +4697,10 @@ export function mountBridgeUI(
           ? await confirmPreparedContext(result, navigation)
           : undefined;
         if (contextVersion === null) return null;
+        if (directAdapterFork) forkTargets.set(result.operation_id, target);
         const committed = await invoke(
           {
-            command: "route_commit",
+            command: directAdapterFork ? "fork_commit" : "route_commit",
             payload: {
               prepared_operation_id: result.operation_id,
               ...(contextVersion !== undefined

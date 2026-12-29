@@ -1675,6 +1675,34 @@ test("same-thread route attempt commits without a confirmation modal; native con
   assert.equal(x.quota.querySelectorAll("button").length, 1);
   x.ui.dispose();
 });
+test("a saved native chat enters the Bridge adapter through one kept fork", async () => {
+  const x = setup();
+  try {
+    x.client.state.visible = {
+      thread_id: "saved-native",
+      composer_id: null,
+      context_tokens: 100,
+      context_limit: 1000,
+    };
+    x.client.state.selected = { route: "native", model: null, policy: null };
+    await x.ui.refresh();
+    const commands: string[] = [];
+    const original = x.client.invoke.bind(x.client);
+    x.client.invoke = async (request) => {
+      commands.push(request.command.command);
+      return original(request);
+    };
+    click(x.root, "Switch to Shtabium");
+    await tick();
+    await tick();
+    assert.deepEqual(commands, ["fork_prepare", "fork_commit"]);
+    assert.equal(x.client.state.selected.route, "shtabium");
+    assert.equal(x.root.querySelector(".fork-review"), null);
+  } finally {
+    x.ui.dispose();
+    x.window.happyDOM.abort();
+  }
+});
 test("dialog Escape restores focus and retains development label", async () => {
   const x = setup();
   await tick();
