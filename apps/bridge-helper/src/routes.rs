@@ -561,7 +561,7 @@ impl Control {
         }
         if matches!(
             &request.command,
-            Command::ReturnNative | Command::RoutePrepare { .. } | Command::ForkPrepare { .. }
+            Command::ReturnNative | Command::RoutePrepare { .. }
         ) {
             if let Some(original) = self.pending_thread_switch(&source, &request.operation_id)? {
                 // After reinjection this button may be the first new UI action.
@@ -576,7 +576,7 @@ impl Control {
                     recovery: vec![Recovery::ReconcileOperation],
                 });
             }
-        } else {
+        } else if !matches!(&request.command, Command::ForkPrepare { .. }) {
             self.guard_pending_switch(&source, &request.operation_id)?;
         }
         match &request.command {
