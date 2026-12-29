@@ -1884,14 +1884,14 @@
           if (cursors.has(cursor)) throw Error('History pagination did not advance');
           cursors.add(cursor);
           const page = await observe(() => rpc.sendRequest('thread/turns/list', {
-            threadId:params.threadId, cursor, limit:100, itemsView:'full', sortDirection:'asc'
+            threadId:params.threadId, cursor, limit:100, itemsView:'notLoaded', sortDirection:'asc'
           }));
-          if (!Array.isArray(page?.data) || page.data.some(t=>t.itemsView && t.itemsView !== 'full'))
-            throw Error('Complete history could not be read');
-          turns.push(...page.data.map(({itemsView,...turn})=>turn));
+          if (!Array.isArray(page?.data) || page.data.some(t=>t.itemsView && t.itemsView !== 'notLoaded'))
+            throw Error('History identity could not be read');
+          turns.push(...page.data.map(turn=>({id:turn.id,status:turn.status})));
           cursor = page.nextCursor ?? null;
         } while (cursor !== null);
-        if (!turns.every(t=>typeof t.id === 'string' && Array.isArray(t.items)) ||
+        if (!turns.every(t=>typeof t.id === 'string' && typeof t.status === 'string') ||
             new Set(turns.map(t=>t.id)).size !== turns.length)
           throw Error('History identity could not be confirmed');
         if (capture) entry.historyCount = turns.length;

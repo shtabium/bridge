@@ -623,7 +623,13 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     rpc.getConversation=async()=>({resumeState,threadRuntimeStatus:{type:'idle'},latestThreadSettings:{...reply(),modelProvider:undefined,sandboxPolicy:structuredClone(sandbox)},currentPermissions:{approvalPolicy:'on-request',sandboxPolicy:structuredClone(historicalPermissions??sandbox),approvalsReviewer:'user',activePermissionProfile:null,runtimeWorkspaceRoots:['C:/work']}});
     rpc.sendRequest=async(method,params)=>{
       if(method==='thread/turns/list'){
-        assert.equal(params.threadId,'external');assert.equal(params.itemsView,'full');assert.equal(params.sortDirection,'asc');historyReads++;
+        assert.equal(params.threadId,'external');assert.equal(params.sortDirection,'asc');historyReads++;
+        if(params.itemsView==='notLoaded'){
+          const identities=turns=>turns.map(({id,status})=>({id,status,items:[],itemsView:'notLoaded'}));
+          if(!paged)return {data:identities(history),nextCursor:null};
+          return params.cursor===null?{data:identities([older]),nextCursor:'next'}:{data:identities(history),nextCursor:switching==='cursor-loop'?'next':null};
+        }
+        assert.equal(params.itemsView,'full');
         if(!paged)return {data:structuredClone(history),nextCursor:null};
         return params.cursor===null?{data:[structuredClone(older)],nextCursor:'next'}:{data:structuredClone(history),nextCursor:switching==='cursor-loop'?'next':null};
       }
@@ -674,7 +680,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
         if(switching==='rejected')throw Object.assign(Error('This chat uses its original provider'),{jsonRpcCode:-32600});
         if(switching!=='ignored'){effectiveProvider=params.modelProvider;effectiveModel=params.model;}
         if(switching==='permission-drift') sandbox.networkAccess=true;
-        if(switching==='history-drift') history[0].items[0].content[0].text='changed synthetic history';
+        if(switching==='history-drift') history[0].status='failed';
         if(switching==='lost') await new Promise(resolve=>{lostRelease=resolve;});
       }
       return reply();
@@ -800,7 +806,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       assert.equal(switched.state,'uncertain',scenario+' cannot offer a fork or claim success');
       const blocked=new w.Event('submit',{bubbles:true,cancelable:true});visibleHost.dispatchEvent(blocked);
       assert.equal(blocked.defaultPrevented,true);
-      sandbox.networkAccess=false;history[0].items[0].content[0].text='synthetic history';
+      sandbox.networkAccess=false;history[0].status='completed';history[0].items[0].content[0].text='synthetic history';
       switched=await native.switchThreadStatus(id);
       assert.equal(switched.state,'committed',JSON.stringify(switched));
       await native.finishSwitch(id);
