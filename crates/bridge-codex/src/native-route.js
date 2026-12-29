@@ -797,9 +797,11 @@
     const root = document.getElementById('root');
     const key = root && Object.keys(root).find(k => k.startsWith('__reactContainer$'));
     const stack = [root?.[key]?.stateNode?.current ?? root?.[key]];
-    const result = []; let count = 0;
-    while (stack.length && count++ < 40000) {
+    const result = [], seen = new Set();
+    while (stack.length && result.length < 40000) {
       const f = stack.pop(); if (!f) continue;
+      if (seen.has(f)) continue;
+      seen.add(f);
       result.push(f); if (f.child) stack.push(f.child); if (f.sibling) stack.push(f.sibling);
     }
     if (stack.length) throw Error('Native tree outside bounds');
@@ -817,9 +819,11 @@
   }
   function hasVisibleComposer(f) {
     if (visibleComposerCache.has(f)) return visibleComposerCache.get(f);
-    const stack = [f.child]; let count = 0;
-    while (stack.length && count++ < 10000) {
+    const stack = [f.child], seen = new Set();
+    while (stack.length && seen.size < 10000) {
       const node = stack.pop();
+      if (!node || seen.has(node)) continue;
+      seen.add(node);
       const element = node?.stateNode;
       if (element?.querySelectorAll) {
         for (const editor of element.querySelectorAll('[contenteditable="true"]'))
@@ -909,6 +913,14 @@
   const armAttempts = new Map();
   let armed = null;
   let nativeComposer = null;
+  const contextReservations = new Map();
+  const releaseContextReservation = async operation => {
+    const reservation = contextReservations.get(operation);
+    if (!reservation) return;
+    contextReservations.delete(operation);
+    clearTimeout(reservation.timer);
+    await reservation.release();
+  };
   let providerAdmission = null;
   function syncProviderFocus() {
     void providerAdmission?.syncFocus().catch(error => {
@@ -1246,7 +1258,11 @@
     try {
       const next = identity();
       syncRoute();
-      if (lastIdentity !== undefined && next !== lastIdentity) signal();
+      if (lastIdentity !== undefined && next !== lastIdentity) {
+        const selected = threadAt(globalScope().get(shared.routeAtom)?.pathname);
+        for (const [operation,reservation] of contextReservations) if (reservation.thread !== selected) void releaseContextReservation(operation);
+        signal();
+      }
       if (lastIdentity !== next) syncProviderFocus();
       lastIdentity = next;
     } catch { /* Native navigation may temporarily have no composer. */ }
@@ -1327,6 +1343,7 @@
       alive = false; clearTimeout(timer); clearTimeout(identityTimer); observer.disconnect(); unwatch(); prepared.clear(); armAttempts.clear();
       metadataRouting?.dispose();
       window.removeEventListener('message',freshRouteFailed);
+      for (const operation of contextReservations.keys()) void releaseContextReservation(operation);
       providerAdmission?.dispose();
       document.removeEventListener('pointerdown',recoverQuotaOnInput,true);
       document.removeEventListener('keydown',recoverQuotaOnInput,true);
@@ -1621,7 +1638,41 @@
         return unavailable;
       return switchAvailability(native.thread, local);
     },
-    async portableHistory(thread, reviewCurrent = false) {
+    async reserveContext(thread, operation) {
+      if (!providerAdmission || contextReservations.has(operation)) return false;
+      let accepting = true, timer;
+      // Both the global admission lock and its read-only observations must
+      // settle before the surrounding CDP deadline. A late acquisition must
+      // never leave a reservation behind for a rejected helper operation.
+      const deadline = new Promise(resolve => {
+        timer = setTimeout(() => { accepting = false; resolve(null); }, 8000);
+      });
+      try {
+        const rpc = shared.rpcGetter(globalScope(), 'local');
+        const acquisition = providerAdmission.reserveSwitch(thread, operation, async () => {
+          if (!accepting || threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) return false;
+          const observed = await Promise.race([
+            Promise.all([rpc.sendRequest('thread/read', {threadId:thread,includeTurns:false}), rpc.getConversation(thread)]),
+            deadline
+          ]);
+          if (!accepting || !observed) return false;
+          const [native, local] = observed;
+          return native?.thread?.id === thread && threadAt(globalScope().get(shared.routeAtom)?.pathname) === thread && switchAvailability(native.thread,local).ready;
+        }).then(async release => {
+          if (!accepting || !alive || disposalRequested) { await release(); return null; }
+          return release;
+        }, () => null);
+        const release = await Promise.race([acquisition, deadline]);
+        if (!release) return false;
+        if (!alive || disposalRequested) { await release(); return false; }
+        const expiry = setTimeout(()=>void releaseContextReservation(operation),130000);
+        contextReservations.set(operation,{thread, release, timer:expiry});
+        return true;
+      } catch { return false; }
+      finally { accepting = false; clearTimeout(timer); }
+    },
+    async releaseContext(operation) { await releaseContextReservation(operation); return true; },
+    async portableHistory(thread, reviewCurrent = false, allowActive = false) {
       const rpc = shared.rpcGetter(globalScope(), 'local');
       const cursors = new Set(), ids = new Set(), turns = [];
       let cursor = null, compacted = false, size = 0, omitted = false;
@@ -1634,9 +1685,14 @@
         });
         if (!Array.isArray(page?.data)) throw Error('History unavailable');
         for (const turn of page.data) {
-          if (turn.status === 'inProgress' || !turn.id || ids.has(turn.id) || !Array.isArray(turn.items) ||
+          if ((!allowActive && turn.status === 'inProgress') || !turn.id || ids.has(turn.id) || !Array.isArray(turn.items) ||
               turn.itemsView && turn.itemsView !== 'full') throw Error('Incomplete history');
           ids.add(turn.id);
+          if (turn.status === "inProgress") {
+            omitted = true;
+            if (turn.items.some(item => ["contextCompaction", "compaction", "context_compaction", "compaction_summary"].includes(item.type))) compacted = true;
+            continue;
+          }
           const items = [];
           for (const item of turn.items) {
             if (['contextCompaction','compaction','context_compaction','compaction_summary'].includes(item.type)) compacted=true;
@@ -1657,34 +1713,6 @@
       } while(cursor !== null);
       if (threadAt(globalScope().get(shared.routeAtom)?.pathname) !== thread) throw Error('Selection changed');
       return compacted || reviewCurrent ? {thread:{id:thread,turns},omitted} : null;
-    },
-    async reviewPortableHistory(thread, text) {
-      const selected=()=>threadAt(globalScope().get(shared.routeAtom)?.pathname)===thread;
-      if(!selected()) return null;
-      const ru=navigator.language.startsWith('ru');
-      const dialog=document.createElement('dialog');
-      const title=document.createElement('h2'), detail=document.createElement('p');
-      title.textContent=ru?'Проверьте контекст перед переключением':'Review recovered context';
-      detail.textContent=ru?'История сжата. В резюме могут отсутствовать ранние сообщения, вложения и результаты инструментов. Проверьте текст перед передачей новой модели.':'History was compressed. Earlier messages, attachments and tool results may be missing. Review what the new model will receive.';
-      const editor=document.createElement('textarea');
-      editor.value=text; editor.rows=14; editor.maxLength=49152;
-      editor.setAttribute('aria-label',title.textContent);
-      editor.style.cssText='display:block;width:100%;margin:16px 0;padding:10px;font:inherit';
-      dialog.style.cssText='width:min(640px,90vw);padding:24px;border:1px solid #8886;border-radius:16px;color-scheme:light dark;margin:auto';
-      const cancel=document.createElement('button'), accept=document.createElement('button');
-      cancel.textContent=ru?'Отмена':'Cancel'; accept.textContent=ru?'Продолжить':'Continue';
-      for(const button of [cancel,accept]) button.style.cssText='padding:8px 14px;border:1px solid #8888;border-radius:8px;margin-right:8px';
-      dialog.append(title,detail,editor,cancel,accept);
-      document.body.append(dialog);
-      try {
-        dialog.showModal();
-        return await new Promise(resolve=>{
-          const timer=setTimeout(()=>finish(null),110000);
-          function finish(value){ clearTimeout(timer); resolve(value); }
-          dialog.oncancel=cancel.onclick=()=>finish(null);
-          accept.onclick=()=>{ if(editor.value.trim()) finish(selected()?editor.value.trim():null); };
-        });
-      } finally {dialog.remove();}
     },
     async switchThread(operation, params) {
       const attempts = switchAttempts;
@@ -1856,14 +1884,14 @@
           if (cursors.has(cursor)) throw Error('History pagination did not advance');
           cursors.add(cursor);
           const page = await observe(() => rpc.sendRequest('thread/turns/list', {
-            threadId:params.threadId, cursor, limit:100, itemsView:'full', sortDirection:'asc'
+            threadId:params.threadId, cursor, limit:100, itemsView:'notLoaded', sortDirection:'asc'
           }));
-          if (!Array.isArray(page?.data) || page.data.some(t=>t.itemsView && t.itemsView !== 'full'))
-            throw Error('Complete history could not be read');
-          turns.push(...page.data.map(({itemsView,...turn})=>turn));
+          if (!Array.isArray(page?.data) || page.data.some(t=>t.itemsView && t.itemsView !== 'notLoaded'))
+            throw Error('History identity could not be read');
+          turns.push(...page.data.map(turn=>({id:turn.id,status:turn.status})));
           cursor = page.nextCursor ?? null;
         } while (cursor !== null);
-        if (!turns.every(t=>typeof t.id === 'string' && Array.isArray(t.items)) ||
+        if (!turns.every(t=>typeof t.id === 'string' && typeof t.status === 'string') ||
             new Set(turns.map(t=>t.id)).size !== turns.length)
           throw Error('History identity could not be confirmed');
         if (capture) entry.historyCount = turns.length;
@@ -1974,7 +2002,12 @@
         let detached = false;
         try {
           requireSelected();
-          entry.releaseReservation = await providerAdmission.reserveSwitch(params.threadId, operation, async () => {
+          const contextReservation = contextReservations.get(operation);
+          if (contextReservation?.thread === params.threadId) {
+            contextReservations.delete(operation);
+            clearTimeout(contextReservation.timer);
+            entry.releaseReservation = contextReservation.release;
+          } else entry.releaseReservation = await providerAdmission.reserveSwitch(params.threadId, operation, async () => {
             requireSelected();
             const native = await readThread();
             const local = await readConversation();
@@ -2098,8 +2131,9 @@
     async forkContext(thread) {
       const scope = globalScope();
       if (threadAt(scope.get(shared.routeAtom)?.pathname) !== thread) throw Error('Selected source changed');
-      const rpc = shared.rpcGetter(scope, 'local'), source = await rpc.getConversation(thread);
-      return {cwd: source?.cwd ?? null, model: source?.latestThreadSettings?.model ?? source?.latestModel ?? null,
+      const rpc = shared.rpcGetter(scope, 'local');
+      const source = (await rpc.sendRequest('thread/read', {threadId: thread, includeTurns:false}))?.thread;
+      return {cwd: source?.cwd ?? null, model: source?.model ?? null,
         provider: knownProviders.get(thread) ?? source?.modelProvider ?? null};
     },
     async request(method, params) {
@@ -2109,8 +2143,10 @@
     },
     async fork(params, identity) {
       const rpc = shared.rpcGetter(globalScope(), 'local');
-      const source = await rpc.getConversation(params.threadId);
-      const cwd = params.cwd ?? source?.cwd;
+      // Routing already captured cwd from the source metadata. Avoid hydrating
+      // the complete conversation (which may contain a large tool history) just
+      // to recover the same directory before asking Desktop to fork it.
+      const cwd = params.cwd ?? (await rpc.getConversation(params.threadId))?.cwd;
       // Use the same operation as Desktop's Fork: native config resolution,
       // child hydration/resume, project placement and metadata synchronization.
       // A client method/property may be an asynchronous remote proxy. Resolve

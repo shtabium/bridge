@@ -74,6 +74,9 @@ pub enum RequestOutcome {
     Unknown,
 }
 pub trait MetadataSink: Send + Sync {
+    fn history_recovery_message(&self) -> String {
+        "This chat needs context preparation. Open Bridge and choose Review context, then send your message again.".into()
+    }
     fn reviewed_context(&self, _request: &FrozenRequest) -> Option<String> {
         None
     }
@@ -926,9 +929,10 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
         })
         .is_err()
         {
-            return reject(
+            return reject_detail(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "HISTORY_SIDECAR_UNAVAILABLE",
+                &state.sink.history_recovery_message(),
             );
         }
         let foreign = !matches!(
@@ -941,7 +945,7 @@ async fn responses(State(state): State<GatewayState>, request: axum::extract::Re
             return reject_detail(
                 StatusCode::CONFLICT,
                 "HISTORY_REVIEW_REQUIRED",
-                "This chat has compressed history. Open Bridge and choose Review context to recover this chat on the current route.",
+                &state.sink.history_recovery_message(),
             );
         }
         match serde_json::to_vec(&value) {

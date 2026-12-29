@@ -39,10 +39,10 @@ fn unavailable() -> SafeError {
         "New-chat recovery requires reconciliation; prepared context and source are retained",
     )
 }
-fn clock() -> Result<u64, SafeError> {
+pub(crate) fn clock() -> Result<u64, SafeError> {
     summaries::now().map_err(|_| unavailable())
 }
-fn vault(base: &Path) -> Result<SummaryVault<ProtectedSummaryFiles>, SafeError> {
+pub(crate) fn vault(base: &Path) -> Result<SummaryVault<ProtectedSummaryFiles>, SafeError> {
     Ok(SummaryVault::new(
         ProtectedSummaryFiles::new(base).map_err(|_| unavailable())?,
     ))
@@ -216,6 +216,12 @@ impl Control {
         };
         if load(&self.base, &request.operation_id)?.is_some() {
             return Err(unavailable());
+        }
+        if summary_id.0.starts_with("context-") {
+            return Err(error(
+                ErrorCode::InvalidRequest,
+                "This preview belongs to a route switch.",
+            ));
         }
         let content = vault(&self.base)?.get(summary_id, &source, clock()?)?;
         if content.version != *summary_version {

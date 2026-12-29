@@ -161,4 +161,5 @@ export const checkoutStyles = `.overlay[data-view="Top up"] .dialog.checkout-vie
   .topup-bonus{font-size:10px;padding-inline:4px}
 }
 .checkout-change-confirmation{display:grid;gap:8px;padding:12px;border:1px solid var(--bridge-line);border-radius:12px;background:var(--bridge-card)}.checkout-change-confirmation strong{font-size:12px}.checkout-change-confirmation p{margin:0;color:var(--bridge-muted);font-size:11px;line-height:1.5}.checkout-confirm-actions{display:flex;justify-content:flex-end;gap:6px}.checkout-confirm-actions button{padding:5px 9px;font-size:11px}.checkout-confirm-primary{background:var(--bridge-hover)}.checkout-confirm-cancel{color:var(--bridge-muted)}
+.topup-method .picker-trigger{min-height:40px;height:auto;text-align:start}.topup-method .picker-selection>span{white-space:normal;overflow-wrap:anywhere;line-height:1.35}.picker-menu small:empty{display:none}
 `;

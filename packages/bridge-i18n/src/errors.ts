@@ -22,6 +22,7 @@ const codes: Record<string, keyof MessageArguments> = {
   TURN_BUSY: "errors.turnBusy",
   AUTH_REQUIRED: "errors.auth",
   HISTORY_INCOMPATIBLE: "errors.history",
+  CONTEXT_PREPARATION_FAILED: "history.prepareFailed",
   POLICY_EXPIRED: "errors.conflict",
   INSUFFICIENT_BALANCE: "errors.balance",
   CODEX_FORK_FAILED: "errors.codexForkFailed",

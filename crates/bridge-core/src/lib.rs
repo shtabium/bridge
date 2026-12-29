@@ -468,6 +468,14 @@ pub enum ForkCleanup {
     Archive,
     Delete,
 }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ContextPreparation {
+    #[default]
+    Automatic,
+    Manual,
+    ReviewCurrent,
+}
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(
     tag = "command",
@@ -481,13 +489,25 @@ pub enum Command {
     RouteGet,
     RoutePrepare {
         destination: Destination,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        context_preparation: Option<ContextPreparation>,
     },
     RouteCommit {
+        prepared_operation_id: OperationId,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        context_version: Option<u32>,
+    },
+    ContextReviewCancel {
         prepared_operation_id: OperationId,
     },
     ReturnNative,
     ForkPrepare {
         destination: Destination,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        context_preparation: Option<ContextPreparation>,
         #[serde(default)]
         cleanup: ForkCleanup,
         /// Explicit consent for this one native response. Missing means keep running.
@@ -497,6 +517,9 @@ pub enum Command {
     },
     ForkCommit {
         prepared_operation_id: OperationId,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        context_version: Option<u32>,
     },
     SummaryPrepare,
     HostedPreferencesSet {
@@ -680,6 +703,7 @@ pub enum ErrorCode {
     TurnBusy,
     AuthRequired,
     HistoryIncompatible,
+    ContextPreparationFailed,
     PolicyExpired,
     InsufficientBalance,
     UpstreamUnavailable,
@@ -1098,7 +1122,7 @@ pub fn validate_request(
             return Err(ErrorCode::InvalidRequest);
         }
         Command::CheckoutCreate { amount, .. } => validate_money(amount)?,
-        Command::RoutePrepare { destination } | Command::ForkPrepare { destination, .. } => {
+        Command::RoutePrepare { destination, .. } | Command::ForkPrepare { destination, .. } => {
             validate_destination(destination)?
         }
         Command::NewChatCommit {

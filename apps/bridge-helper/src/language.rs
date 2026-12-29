@@ -41,6 +41,44 @@ pub fn read(base: &Path) -> UiLanguage {
         system_languages: system_languages(),
     }
 }
+pub fn history_recovery_message(language: Option<&UiLanguage>) -> String {
+    let choices = language
+        .map(|language| {
+            if language.preference == "system" {
+                language.system_languages.clone()
+            } else {
+                vec![language.preference.clone()]
+            }
+        })
+        .unwrap_or_default();
+    let locale = choices
+        .iter()
+        .find_map(|value| {
+            let normalized = value.replace('_', "-").to_ascii_lowercase();
+            let base = normalized.split('-').next()?;
+            match base {
+                "en" | "ru" | "uk" | "de" | "fr" | "it" => Some(base.to_owned()),
+                "zh" if normalized.starts_with("zh-hans")
+                    || normalized == "zh-cn"
+                    || normalized == "zh-sg" =>
+                {
+                    Some("zh-Hans".into())
+                }
+                _ => None,
+            }
+        })
+        .unwrap_or_else(|| "en".into());
+    let source = match locale.as_str() {
+        "ru" => include_str!("../../../packages/bridge-i18n/src/locales/ru.json"),
+        "uk" => include_str!("../../../packages/bridge-i18n/src/locales/uk.json"),
+        "de" => include_str!("../../../packages/bridge-i18n/src/locales/de.json"),
+        "fr" => include_str!("../../../packages/bridge-i18n/src/locales/fr.json"),
+        "it" => include_str!("../../../packages/bridge-i18n/src/locales/it.json"),
+        "zh-Hans" => include_str!("../../../packages/bridge-i18n/src/locales/zh-Hans.json"),
+        _ => include_str!("../../../packages/bridge-i18n/src/locales/en.json"),
+    };
+    serde_json::from_str::<serde_json::Value>(source).ok().and_then(|messages| messages["history.recoveryRequired"].as_str().map(str::to_owned)).unwrap_or_else(|| "This chat needs context preparation. Open Bridge and choose Review context, then send your message again.".into())
+}
 pub fn write(base: &Path, preference: &str, expected_revision: u32) -> Result<UiLanguage, String> {
     if !valid(preference) {
         return Err("Invalid language preference".into());

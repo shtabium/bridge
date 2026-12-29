@@ -126,6 +126,10 @@ const mountedQuota = process.argv.includes('--mounted-quota');
   const hiddenGlobal={...globalScope,get:atom=>atom===router?{pathname:'/chat'}:globalScope.get(atom)};
   const hiddenLocal={...localScope,value:{pathname:'/chat',clientThreadId:'hidden',routeConversationId:null}};
   const hiddenFiber={type:{name:'RenamedComposerForRuntimeDiscovery'},memoizedState:{memoizedState:{current:hiddenLocal},next:{memoizedState:{current:hiddenGlobal}}},sibling:visibleFiber};
+  // React's sibling chain is a list. The scanner must not enqueue each tail
+  // repeatedly while walking a wide native subtree.
+  let fiberTail=visibleFiber;
+  for(let i=0;i<20;i++)fiberTail=fiberTail.sibling={memoizedState:null};
   root.__reactContainer$test = {stateNode:{current:{memoizedState:{memoizedState:{current:globalScope}},child:hiddenFiber}}};
   visibleHost.__reactFiber$test = {return:visibleFiber};
   visibleFiber.return = root.__reactContainer$test.stateNode.current;
@@ -174,9 +178,9 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     let syncFocus=async()=>{}, providerBlocked=false;
     const switchReservations = new Set();
     w.__shtabiumInstallProviderAdmission=client=>({engineVersion:client.getAppServerVersion(),hasUnconfirmedRequest:()=>providerBlocked,
-      switchBlocked:async()=>providerBlocked,
+      switchBlocked:async()=>providerBlocked || switchReservations.size>0,
       reserveSwitch:async(_thread,operation,isIdle)=>{
-        if(providerBlocked || !await isIdle())throw Object.assign(Error('Chat is busy'),{admissionBlocked:true});
+        if(providerBlocked || switchReservations.size || !await isIdle())throw Object.assign(Error('Chat is busy'),{admissionBlocked:true});
         switchReservations.add(operation);
         return ()=>switchReservations.delete(operation);
       },syncFocus:async()=>syncFocus(),rememberThread:()=>{},dispose:()=>{},protocol:(_method,params,options,execute)=>execute(options,params),operation:async(method,params,execute,operation)=>{
@@ -300,17 +304,22 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     if (process.env.BRIDGE_FORK_PROBE_SCRIPT) {
       const originalSend=rpc.sendRequest, originalGet=rpc.getConversation;
       w.location.href='app://-/index.html';
-      let forkCalls=0, childReads=0, stopCalls=0;
+      let forkCalls=0, childReads=0, stopCalls=0, sourceReads=0;
       // Like the installed Desktop client: reading a method result before
       // awaiting it yields a callable remote proxy, never a plain object.
       const remote = value => new Proxy(function(){}, {get:(_t,key)=>key==='then'
         ? Promise.resolve(value).then.bind(Promise.resolve(value))
         : remote(value?.[key])});
-      rpc.getConversation=thread=>remote(thread==='child'
-        ? {cwd:'C:/work',latestModel:'native-model',latestThreadSettings:{model:'native-model',approvalPolicy:'on-request',sandboxPolicy:{type:'workspaceWrite'}}}
-        : {cwd:'C:/work',latestModel:'native-model',latestTurnStartMessageId:'response-1',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
+      rpc.getConversation=thread=>{
+        if(thread==='external')sourceReads++;
+        return remote(thread==='child'
+          ? {cwd:'C:/work',latestModel:'native-model',latestThreadSettings:{model:'native-model',approvalPolicy:'on-request',sandboxPolicy:{type:'workspaceWrite'}}}
+          : {cwd:'C:/work',latestModel:'native-model',latestTurnStartMessageId:'response-1',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
+      };
       rpc.sendRequest=async(method,params)=>{
-        assert.equal(method,'thread/read','fork must not manually resume/read/wait for source idle');
+        assert.equal(method,'thread/read','fork context uses the native metadata-only read');
+        assert.equal(params.includeTurns,false,'fork context must not request conversation turns');
+        if(params.threadId==='external')return {thread:{id:'external',cwd:'C:/work',model:'native-model',modelProvider:'openai'}};
         assert.equal(params.threadId,'child'); childReads++;
         return {thread:{id:'child',forkedFromId:'external',modelProvider:'openai'}};
       };
@@ -340,7 +349,12 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       }
       assert.equal(stopCalls,3,'native Stop is scoped and deduplicated');
       assert.equal(childReads,4);
-      assert.equal((await w.__shtabiumNativeRoute.forkContext('external')).cwd,'C:/work');
+      const readsBeforeForkContext=sourceReads;
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(await w.__shtabiumNativeRoute.forkContext('external'))),
+        {cwd:'C:/work',model:'native-model',provider:'shtabium_bridge_thread_test'},
+      );
+      assert.equal(sourceReads,readsBeforeForkContext,'fork context does not hydrate the full source conversation');
       delete rpc.forkConversationFromLatest;
       rpc.sendRequest=originalSend;rpc.getConversation=originalGet;
       delete rpc.interruptConversation;delete w.electronBridge;
@@ -609,7 +623,13 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     rpc.getConversation=async()=>({resumeState,threadRuntimeStatus:{type:'idle'},latestThreadSettings:{...reply(),modelProvider:undefined,sandboxPolicy:structuredClone(sandbox)},currentPermissions:{approvalPolicy:'on-request',sandboxPolicy:structuredClone(historicalPermissions??sandbox),approvalsReviewer:'user',activePermissionProfile:null,runtimeWorkspaceRoots:['C:/work']}});
     rpc.sendRequest=async(method,params)=>{
       if(method==='thread/turns/list'){
-        assert.equal(params.threadId,'external');assert.equal(params.itemsView,'full');assert.equal(params.sortDirection,'asc');historyReads++;
+        assert.equal(params.threadId,'external');assert.equal(params.sortDirection,'asc');historyReads++;
+        if(params.itemsView==='notLoaded'){
+          const identities=turns=>turns.map(({id,status})=>({id,status,items:[],itemsView:'notLoaded'}));
+          if(!paged)return {data:identities(history),nextCursor:null};
+          return params.cursor===null?{data:identities([older]),nextCursor:'next'}:{data:identities(history),nextCursor:switching==='cursor-loop'?'next':null};
+        }
+        assert.equal(params.itemsView,'full');
         if(!paged)return {data:structuredClone(history),nextCursor:null};
         return params.cursor===null?{data:[structuredClone(older)],nextCursor:'next'}:{data:structuredClone(history),nextCursor:switching==='cursor-loop'?'next':null};
       }
@@ -627,15 +647,15 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     assert.equal(recovered.thread.turns.length,2);
     assert.ok(JSON.stringify(recovered).includes('older synthetic history'));
     assert.ok(!JSON.stringify(recovered).includes('never-export'));
-    const review=native.reviewPortableHistory('external','original');
-    const modal=w.document.querySelector('dialog');
-    modal.querySelector('textarea').value='edited history';
-    modal.querySelectorAll('button')[1].click();
-    assert.equal(await review,'edited history');
-    const cancelled=native.reviewPortableHistory('external','draft');
-    w.document.querySelector('dialog button').click();
-    assert.equal(await cancelled,null);
-    assert.equal(w.document.querySelector('dialog'),null);
+    history[0].status = 'failed';
+    const failedTurn = await native.portableHistory('external',true,true);
+    assert.ok(failedTurn.thread.turns.some(turn=>turn.status==='failed'),'a failed turn still permits context preparation');
+    history[0].status = 'inProgress';
+    await assert.rejects(native.portableHistory('external'));
+    const activeFork = await native.portableHistory('external',false,true);
+    assert.equal(activeFork.omitted,true);
+    assert.ok(!activeFork.thread.turns.some(turn=>turn.status==='inProgress'));
+    history[0].status = 'completed';
     history[0].items.pop(); paged=false; historyReads=0;
     let stopsBeforeDetach=0;
     rpc.interruptConversation=async()=>{stopsBeforeDetach++;};
@@ -660,7 +680,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
         if(switching==='rejected')throw Object.assign(Error('This chat uses its original provider'),{jsonRpcCode:-32600});
         if(switching!=='ignored'){effectiveProvider=params.modelProvider;effectiveModel=params.model;}
         if(switching==='permission-drift') sandbox.networkAccess=true;
-        if(switching==='history-drift') history[0].items[0].content[0].text='changed synthetic history';
+        if(switching==='history-drift') history[0].status='failed';
         if(switching==='lost') await new Promise(resolve=>{lostRelease=resolve;});
       }
       return reply();
@@ -717,6 +737,22 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       await switchResumeGate;
       return originalResumeThread(request);
     };
+    const beforeContextRead = rpc.sendRequest;
+    w.setTimeout=(callback,delay,...args)=>schedule.call(w,callback,delay===8000?15:delay,...args);
+    let completeContextRead;
+    rpc.sendRequest=async(method,params)=>method==='thread/read'
+      ? new Promise(resolve=>{completeContextRead=()=>resolve(beforeContextRead(method,params));})
+      : beforeContextRead(method,params);
+    assert.equal(await native.reserveContext('external','stalled-context-read'),false);
+    completeContextRead();
+    rpc.sendRequest=beforeContextRead;
+    w.setTimeout=schedule;
+    assert.equal((await native.switchAvailability('external')).ready,true,'a timed-out context read cannot retain provider admission');
+    assert.equal(await native.reserveContext('external','cancelled-review'),true);
+    assert.equal((await native.switchAvailability('external')).ready,false);
+    await native.releaseContext('cancelled-review');
+    assert.equal((await native.switchAvailability('external')).ready,true);
+    assert.equal(await native.reserveContext('external','same-id-success'),true);
     const switchingTask=native.switchThread('same-id-success',switchParams);
     const switchRequest=await switchResumeEntered;
     const competingRpc=nativeService.forHost('local');
@@ -770,7 +806,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       assert.equal(switched.state,'uncertain',scenario+' cannot offer a fork or claim success');
       const blocked=new w.Event('submit',{bubbles:true,cancelable:true});visibleHost.dispatchEvent(blocked);
       assert.equal(blocked.defaultPrevented,true);
-      sandbox.networkAccess=false;history[0].items[0].content[0].text='synthetic history';
+      sandbox.networkAccess=false;history[0].status='completed';history[0].items[0].content[0].text='synthetic history';
       switched=await native.switchThreadStatus(id);
       assert.equal(switched.state,'committed',JSON.stringify(switched));
       await native.finishSwitch(id);

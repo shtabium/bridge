@@ -821,3 +821,9 @@ ${numberStyles}
 .support-mode .support-date-pill{margin-block:20px!important}
 ` +
   supportComposerStyles;
+
+// Top-layer dialog shares the Bridge theme and keeps the editor inside its owned root.
+export const contextReviewStyles = `
+.context-review{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:16px;border:1px solid var(--bridge-line);border-radius:16px;background:var(--bridge-bg);color:var(--bridge-fg);font:inherit;pointer-events:auto;overflow:auto;box-shadow:0 12px 40px #0004}
+.context-review[open]{display:flex;flex-direction:column;gap:12px}.context-review::backdrop{background:#0007}.context-review h2{font-size:16px;font-weight:600;margin:0}.context-review p{font-size:13px;line-height:1.5;color:var(--bridge-muted);margin:0}.context-review textarea{box-sizing:border-box;width:100%;min-height:100px;height:min(36dvh,260px);resize:vertical;border:1px solid var(--bridge-line);border-radius:10px;padding:12px;background:var(--bridge-card);color:var(--bridge-fg);font:inherit;line-height:1.5}.context-review .review-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.context-review button{font:inherit;min-height:36px;border:1px solid var(--bridge-line);border-radius:9px;padding:8px 14px;background:var(--bridge-card);color:var(--bridge-fg)}.context-review .primary-action{background:var(--bridge-fg);color:var(--bridge-bg)}.context-review button:disabled{opacity:.5}.context-review :is(button,textarea):focus-visible{outline:2px solid var(--bridge-muted);outline-offset:2px}
+`;
