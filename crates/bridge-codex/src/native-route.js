@@ -2138,8 +2138,10 @@
     },
     async fork(params, identity) {
       const rpc = shared.rpcGetter(globalScope(), 'local');
-      const source = await rpc.getConversation(params.threadId);
-      const cwd = params.cwd ?? source?.cwd;
+      // Routing already captured cwd from the source metadata. Avoid hydrating
+      // the complete conversation (which may contain a large tool history) just
+      // to recover the same directory before asking Desktop to fork it.
+      const cwd = params.cwd ?? (await rpc.getConversation(params.threadId))?.cwd;
       // Use the same operation as Desktop's Fork: native config resolution,
       // child hydration/resume, project placement and metadata synchronization.
       // A client method/property may be an asynchronous remote proxy. Resolve

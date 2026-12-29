@@ -247,11 +247,23 @@ impl DesktopUiSession {
         source: &str,
         await_promise: bool,
     ) -> Result<Value, String> {
+        self.evaluate_native_with_deadline(
+            source,
+            await_promise,
+            std::time::Duration::from_secs(if await_promise { 15 } else { 5 }),
+        )
+    }
+    pub(crate) fn evaluate_native_with_deadline(
+        &mut self,
+        source: &str,
+        await_promise: bool,
+        deadline: std::time::Duration,
+    ) -> Result<Value, String> {
         self.revalidate()?;
         self.connection.command_with_deadline(
             "Runtime.evaluate",
             json!({"expression":source,"uniqueContextId":self.main_world.unique_id,"awaitPromise":await_promise,"returnByValue":true}),
-            std::time::Duration::from_secs(if await_promise { 15 } else { 5 }),
+            deadline,
         )
     }
     pub(crate) fn native_input_text(&mut self, text: &str) -> Result<(), String> {
@@ -1533,7 +1545,7 @@ fn host_script_source(bundle: &str, data: &str, native_route_available: bool) ->
  globalThis.__shtabiumBridgeHost?.dispose();
  try{{globalThis.__shtabiumNativeRoute?.dispose();}}catch(_){{/* Reattach must not inherit a stale fresh-send gate. */}}
  const nativeRouteAvailable={native_route_available};const initial={data};const pending=new Map();let sequence=0;let alive=true;let mounted;const listeners=new Set();const languageListeners=new Set();let navigationTimer,latestNavigation;const navigation=e=>{{if(e.source!==window||e.data?.type!=='shtabium-bridge-navigation'||!alive||!Number.isSafeInteger(e.data.sequence))return;latestNavigation=e.data.sequence;if(navigationTimer!==undefined)return;navigationTimer=setTimeout(()=>{{navigationTimer=undefined;if(alive)for(const listener of listeners)listener({{event_id:'navigation-'+latestNavigation,context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}},32);}};window.addEventListener('message',navigation);
- const send=fields=>new Promise((resolve,reject)=>{{if(!alive)return reject(Error('Disposed'));const command=fields.envelope?.command?.command;const critical=['bridge_hide','bridge_quit','operation_get','auth_sign_out'].includes(command);if(pending.size>=8||(!critical&&pending.size>=6)||(fields.selection&&[...pending.values()].filter(p=>p.selection).length>=2))return reject(Error('Too many requests'));const request_id=String(++sequence)+'-'+String(initial.context.process_generation);const fileAction=fields.support?.action?.action==='files'?fields.support.action.request.action:null;const routeRequest=['operation_get','context_get','route_prepare','return_native','fork_prepare'].includes(command);const timeout=['commit','download'].includes(fileAction)?310000:routeRequest?8000:30000;const timer=setTimeout(()=>{{pending.delete(request_id);reject(Error('Request timed out; reconcile operation'));}},timeout);pending.set(request_id,{{resolve,reject,timer,selection:!!fields.selection}});globalThis[fields.language?'shtabiumBridgeLanguage':fields.selection?'shtabiumBridgeProviderSelection':'{BINDING}'](JSON.stringify({{request_id,generation:initial.context.process_generation,...fields}}));}});
+ const send=fields=>new Promise((resolve,reject)=>{{if(!alive)return reject(Error('Disposed'));const command=fields.envelope?.command?.command;const critical=['bridge_hide','bridge_quit','operation_get','auth_sign_out'].includes(command);if(pending.size>=8||(!critical&&pending.size>=6)||(fields.selection&&[...pending.values()].filter(p=>p.selection).length>=2))return reject(Error('Too many requests'));const request_id=String(++sequence)+'-'+String(initial.context.process_generation);const fileAction=fields.support?.action?.action==='files'?fields.support.action.request.action:null;const routeRequest=['operation_get','context_get','route_prepare','return_native','fork_prepare'].includes(command);const forkRequest=['fork_prepare','fork_commit'].includes(command);const timeout=['commit','download'].includes(fileAction)?310000:forkRequest?70000:command==='operation_get'?30000:routeRequest?8000:30000;const timer=setTimeout(()=>{{pending.delete(request_id);reject(Error('Request timed out; reconcile operation'));}},timeout);pending.set(request_id,{{resolve,reject,timer,selection:!!fields.selection}});globalThis[fields.language?'shtabiumBridgeLanguage':fields.selection?'shtabiumBridgeProviderSelection':'{BINDING}'](JSON.stringify({{request_id,generation:initial.context.process_generation,...fields}}));}});
  const providerSelection=e=>{{if(!alive||e.source!==window||e.data?.type!=='shtabium-provider-request'||typeof e.data.id!=='string'||e.data.id.length>128)return;const id=e.data.id;const selection=e.data.selection;if(!selection||typeof selection.operation_id!=='string'||selection.operation_id.length>128||!(selection.provider===null||typeof selection.provider==='string'&&selection.provider.length<=512)||!(selection.expected_revision===null||typeof selection.expected_revision==='string'&&selection.expected_revision.length<=512))return;send({{selection:{{operation_id:selection.operation_id,provider:selection.provider,expected_revision:selection.expected_revision,read_only:selection.read_only===true,invalidate_previous_revision:selection.invalidate_previous_revision===true}}}}).then(result=>window.postMessage({{type:'shtabium-provider-reply',id,result}},location.origin),error=>window.postMessage({{type:'shtabium-provider-reply',id,error:String(error?.message??error)}},location.origin));}};window.addEventListener('message',providerSelection);
  globalThis.__shtabiumBridgeHostUsageChanged=()=>{{if(!alive)return;for(const listener of listeners)listener({{event_id:'usage-'+(++sequence),context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}};
  globalThis.__shtabiumBridgeHostAccountChanged=()=>{{if(!alive)return;for(const listener of listeners)listener({{event_id:'account-'+(++sequence),context:initial.context,revision:initial.revision,timestamp:String(Date.now()),operation_id:null}});}};
@@ -1797,7 +1809,7 @@ let lookupTimeout;
 w.setTimeout=(callback,delay)=>{{lookupTimeout=delay;return originalTimeout(callback,1);}};
 const timedOut=await host.invoke({{command:{{command:'operation_get'}}}}).catch(error=>error.message);
 w.setTimeout=originalTimeout;
-if(lookupTimeout!==8000||timedOut!=='Request timed out; reconcile operation')throw Error('operation status has no short transport deadline');
+if(lookupTimeout!==30000||timedOut!=='Request timed out; reconcile operation')throw Error('operation status cannot wait for bounded fork reconciliation');
 const pending=host.invoke({{}}).catch(error=>error.message);
 let failed=false;try{{host.dispose();}}catch{{failed=true;}}
 if(!failed||w.__shtabiumBridgeHost!==host||await pending!=='Disposed')throw Error('failed cleanup lost retry ownership or pending request');

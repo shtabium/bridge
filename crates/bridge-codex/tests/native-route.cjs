@@ -300,15 +300,18 @@ const mountedQuota = process.argv.includes('--mounted-quota');
     if (process.env.BRIDGE_FORK_PROBE_SCRIPT) {
       const originalSend=rpc.sendRequest, originalGet=rpc.getConversation;
       w.location.href='app://-/index.html';
-      let forkCalls=0, childReads=0, stopCalls=0;
+      let forkCalls=0, childReads=0, stopCalls=0, sourceReads=0;
       // Like the installed Desktop client: reading a method result before
       // awaiting it yields a callable remote proxy, never a plain object.
       const remote = value => new Proxy(function(){}, {get:(_t,key)=>key==='then'
         ? Promise.resolve(value).then.bind(Promise.resolve(value))
         : remote(value?.[key])});
-      rpc.getConversation=thread=>remote(thread==='child'
-        ? {cwd:'C:/work',latestModel:'native-model',latestThreadSettings:{model:'native-model',approvalPolicy:'on-request',sandboxPolicy:{type:'workspaceWrite'}}}
-        : {cwd:'C:/work',latestModel:'native-model',latestTurnStartMessageId:'response-1',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
+      rpc.getConversation=thread=>{
+        if(thread==='external')sourceReads++;
+        return remote(thread==='child'
+          ? {cwd:'C:/work',latestModel:'native-model',latestThreadSettings:{model:'native-model',approvalPolicy:'on-request',sandboxPolicy:{type:'workspaceWrite'}}}
+          : {cwd:'C:/work',latestModel:'native-model',latestTurnStartMessageId:'response-1',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
+      };
       rpc.sendRequest=async(method,params)=>{
         assert.equal(method,'thread/read','fork must not manually resume/read/wait for source idle');
         assert.equal(params.threadId,'child'); childReads++;
@@ -340,6 +343,7 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       }
       assert.equal(stopCalls,3,'native Stop is scoped and deduplicated');
       assert.equal(childReads,4);
+      assert.equal(sourceReads,0,'known cwd avoids hydrating a tool-heavy source conversation');
       assert.equal((await w.__shtabiumNativeRoute.forkContext('external')).cwd,'C:/work');
       delete rpc.forkConversationFromLatest;
       rpc.sendRequest=originalSend;rpc.getConversation=originalGet;

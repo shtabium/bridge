@@ -3842,7 +3842,11 @@ export function mountBridgeUI(
   const switchNeedsManualCheck = () =>
     requiresSwitchReview() ||
     (!!pending &&
-      reconciliationAttempts >= 5 &&
+      reconciliationAttempts >=
+        (pendingCommand &&
+        ["fork_prepare", "fork_commit"].includes(pendingCommand.command)
+          ? 12
+          : 5) &&
       !!pendingCommand &&
       [
         "route_prepare",
@@ -12447,7 +12451,7 @@ export function mountBridgeUI(
     void refresh().finally(() => {
       checkingSwitchReadiness = false;
     });
-  }, 1200);
+  }, 3000);
 
   // Content-free preference observation also reaches idle injected windows.
   // It never calls render(), reads messages or changes thread/operation state.

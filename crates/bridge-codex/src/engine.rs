@@ -366,7 +366,16 @@ impl<'a> NativeDesktopProbe<'a> {
             return Err(err(ErrorCode::InvalidRequest, "Invalid probe ID"));
         }
         let source = rpc_script(method, &params, id, mutation, state_only)?;
-        let response = self.session.evaluate_native(&source, true).map_err(|_| {
+        let response = if method == "thread/fork" {
+            self.session.evaluate_native_with_deadline(
+                &source,
+                true,
+                std::time::Duration::from_secs(60),
+            )
+        } else {
+            self.session.evaluate_native(&source, true)
+        }
+        .map_err(|_| {
             err(
                 if mutation {
                     ErrorCode::OperationIndeterminate
@@ -1009,6 +1018,7 @@ fn rpc_script(
  const existing=registry.get(id);if(existing){{if(existing.fingerprint!==fingerprint)throw Error('Operation conflict');return existing.reply??{{status:'unknown'}};}}
  if(registry.size>=128)throw Error('Probe operation limit');
  const record={{fingerprint,reply:null,stage:'prepared'}};if(mutation)registry.set(id,record);
+ const request={encoded};
  return await new Promise(resolve=>{{let finished=false;let timer;let expiry;
  const clean=()=>{{window.removeEventListener('message',listener);clearTimeout(expiry);}};
  const finish=reply=>{{if(mutation)record.reply=reply;if(!finished){{finished=true;clearTimeout(timer);resolve(reply);}}clean();}};
@@ -1028,10 +1038,9 @@ fn rpc_script(
   }}else if(data.type==='mcp-request-delivery'&&data.update?.delivery?.requestId===id&&data.update.type==='failed'&&data.update.delivery.stage==='not-sent')finish({{status:'not_sent'}});
  }};
  window.addEventListener('message',listener);
- timer=setTimeout(()=>{{if(!finished){{finished=true;resolve({{status:'unknown'}});if(!mutation)clean();}}}},4000);
+ timer=setTimeout(()=>{{if(!finished){{finished=true;resolve({{status:'unknown'}});if(!mutation)clean();}}}},request.request.method==='thread/fork'?45000:4000);
  expiry=setTimeout(clean,15*60*1000);
  Promise.resolve().then(async()=>{{
-  const request={encoded};
   const native=globalThis.__shtabiumNativeRoute;
   if(request.request.method==='thread/fork'&&native?.fork){{
    record.stage='native_fork';
@@ -1075,6 +1084,33 @@ mod tests {
             .arg("crates/bridge-codex/tests/native-route.cjs")
             .current_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
             .env("BRIDGE_FORK_PROBE_SCRIPT", script)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    #[test]
+    fn slow_native_fork_is_waited_for_and_never_replayed() {
+        let script = rpc_script(
+            "thread/fork",
+            &json!({"threadId":"source","modelProvider":"openai","model":"native-model","excludeTurns":true,"config":{}}),
+            "slow-fork-once", true, false,
+        )
+        .unwrap();
+        let program = format!(
+            r#"
+const listeners=new Set();global.location={{href:'app://-/index.html'}};global.window=global;window.top=window;
+window.addEventListener=(_,fn)=>listeners.add(fn);window.removeEventListener=(_,fn)=>listeners.delete(fn);
+window.electronBridge={{sendMessageFromView:async()=>{{throw Error('Native fork must use the pinned Desktop method');}}}};
+let calls=0;globalThis.__shtabiumNativeRoute={{fork:async(params,identity)=>{{calls++;await new Promise(resolve=>setTimeout(resolve,5000));identity('child');return {{thread:{{id:'child',forkedFromId:'source',cwd:'C:/work',modelProvider:'openai',model:'native-model'}},cwd:'C:/work',modelProvider:'openai',model:'native-model'}};}}}};
+(async()=>{{const first=await {script};if(first.status!=='completed'||first.result.thread.id!=='child'||calls!==1)throw Error('Slow fork was not acknowledged');const second=await {script};if(second.status!=='completed'||calls!==1)throw Error('Reconciliation replayed native fork');}})().catch(error=>{{console.error(error);process.exitCode=1;}});
+"#
+        );
+        let output = std::process::Command::new("node")
+            .args(["-e", &program])
             .output()
             .unwrap();
         assert!(
