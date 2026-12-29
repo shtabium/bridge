@@ -797,9 +797,11 @@
     const root = document.getElementById('root');
     const key = root && Object.keys(root).find(k => k.startsWith('__reactContainer$'));
     const stack = [root?.[key]?.stateNode?.current ?? root?.[key]];
-    const result = []; let count = 0;
-    while (stack.length && count++ < 40000) {
+    const result = [], seen = new Set();
+    while (stack.length && result.length < 40000) {
       const f = stack.pop(); if (!f) continue;
+      if (seen.has(f)) continue;
+      seen.add(f);
       result.push(f); if (f.child) stack.push(f.child); if (f.sibling) stack.push(f.sibling);
     }
     if (stack.length) throw Error('Native tree outside bounds');
@@ -817,9 +819,11 @@
   }
   function hasVisibleComposer(f) {
     if (visibleComposerCache.has(f)) return visibleComposerCache.get(f);
-    const stack = [f.child]; let count = 0;
-    while (stack.length && count++ < 10000) {
+    const stack = [f.child], seen = new Set();
+    while (stack.length && seen.size < 10000) {
       const node = stack.pop();
+      if (!node || seen.has(node)) continue;
+      seen.add(node);
       const element = node?.stateNode;
       if (element?.querySelectorAll) {
         for (const editor of element.querySelectorAll('[contenteditable="true"]'))

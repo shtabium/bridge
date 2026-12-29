@@ -126,6 +126,10 @@ const mountedQuota = process.argv.includes('--mounted-quota');
   const hiddenGlobal={...globalScope,get:atom=>atom===router?{pathname:'/chat'}:globalScope.get(atom)};
   const hiddenLocal={...localScope,value:{pathname:'/chat',clientThreadId:'hidden',routeConversationId:null}};
   const hiddenFiber={type:{name:'RenamedComposerForRuntimeDiscovery'},memoizedState:{memoizedState:{current:hiddenLocal},next:{memoizedState:{current:hiddenGlobal}}},sibling:visibleFiber};
+  // React's sibling chain is a list. The scanner must not enqueue each tail
+  // repeatedly while walking a wide native subtree.
+  let fiberTail=visibleFiber;
+  for(let i=0;i<20;i++)fiberTail=fiberTail.sibling={memoizedState:null};
   root.__reactContainer$test = {stateNode:{current:{memoizedState:{memoizedState:{current:globalScope}},child:hiddenFiber}}};
   visibleHost.__reactFiber$test = {return:visibleFiber};
   visibleFiber.return = root.__reactContainer$test.stateNode.current;
