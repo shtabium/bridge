@@ -313,7 +313,9 @@ const mountedQuota = process.argv.includes('--mounted-quota');
           : {cwd:'C:/work',latestModel:'native-model',latestTurnStartMessageId:'response-1',threadRuntimeStatus:{type:'active',activeFlags:['waitingOnApproval']}});
       };
       rpc.sendRequest=async(method,params)=>{
-        assert.equal(method,'thread/read','fork must not manually resume/read/wait for source idle');
+        assert.equal(method,'thread/read','fork context uses the native metadata-only read');
+        assert.equal(params.includeTurns,false,'fork context must not request conversation turns');
+        if(params.threadId==='external')return {thread:{id:'external',cwd:'C:/work',model:'native-model',modelProvider:'openai'}};
         assert.equal(params.threadId,'child'); childReads++;
         return {thread:{id:'child',forkedFromId:'external',modelProvider:'openai'}};
       };
@@ -343,8 +345,12 @@ const mountedQuota = process.argv.includes('--mounted-quota');
       }
       assert.equal(stopCalls,3,'native Stop is scoped and deduplicated');
       assert.equal(childReads,4);
-      assert.equal(sourceReads,0,'known cwd avoids hydrating a tool-heavy source conversation');
-      assert.equal((await w.__shtabiumNativeRoute.forkContext('external')).cwd,'C:/work');
+      const readsBeforeForkContext=sourceReads;
+      assert.deepEqual(
+        JSON.parse(JSON.stringify(await w.__shtabiumNativeRoute.forkContext('external'))),
+        {cwd:'C:/work',model:'native-model',provider:'shtabium_bridge_thread_test'},
+      );
+      assert.equal(sourceReads,readsBeforeForkContext,'fork context does not hydrate the full source conversation');
       delete rpc.forkConversationFromLatest;
       rpc.sendRequest=originalSend;rpc.getConversation=originalGet;
       delete rpc.interruptConversation;delete w.electronBridge;

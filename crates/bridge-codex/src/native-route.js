@@ -2127,8 +2127,9 @@
     async forkContext(thread) {
       const scope = globalScope();
       if (threadAt(scope.get(shared.routeAtom)?.pathname) !== thread) throw Error('Selected source changed');
-      const rpc = shared.rpcGetter(scope, 'local'), source = await rpc.getConversation(thread);
-      return {cwd: source?.cwd ?? null, model: source?.latestThreadSettings?.model ?? source?.latestModel ?? null,
+      const rpc = shared.rpcGetter(scope, 'local');
+      const source = (await rpc.sendRequest('thread/read', {threadId: thread, includeTurns:false}))?.thread;
+      return {cwd: source?.cwd ?? null, model: source?.model ?? null,
         provider: knownProviders.get(thread) ?? source?.modelProvider ?? null};
     },
     async request(method, params) {

@@ -1077,7 +1077,7 @@ mod tests {
     fn native_fork_runs_despite_unconfirmed_stop_and_without_source_resume() {
         let script = rpc_script(
             "thread/fork",
-            &json!({"threadId":"external","modelProvider":"openai","model":"native-model","excludeTurns":true,"config":{}}),
+            &json!({"threadId":"external","cwd":"C:/work","modelProvider":"openai","model":"native-model","excludeTurns":true,"config":{}}),
             "force-fork-once", true, false,
         ).unwrap();
         let output = std::process::Command::new("node")
